@@ -8,7 +8,7 @@ import {
 } from "@/lib/menuHourly";
 
 const fmtMetric = (m: MetricKey, v: number) =>
-  m === "unitPrice" ? "¥" + Math.round(v).toLocaleString()
+  m === "unitPrice" || m === "sales" ? "¥" + Math.round(v).toLocaleString()
     : m === "qty" || m === "kyaku" ? Math.round(v).toLocaleString()
       : v.toFixed(2);
 
@@ -27,6 +27,7 @@ export default function MenuHourly() {
   const [sel, setSel] = useState<string | null>(null); // 選択メニュー名
   const [hover, setHover] = useState<number | null>(null); // hover中の時間(0-23)
   const [metric, setMetric] = useState<MetricKey>("qty"); // 表示指標
+  const [sort, setSort] = useState<"qty" | "sales">("qty"); // 明細の並び替え
 
   const activeCats = useMemo(() => MH_CAT_ORDER.filter((c) => cats.has(c) && store?.catHourly[c]), [cats, store]);
 
@@ -58,15 +59,16 @@ export default function MenuHourly() {
     }).sort((a, b) => b.total - a.total);
   }, [store]);
 
-  // メニュー明細（検索・カテゴリ絞り込み）
+  // メニュー明細（検索・カテゴリ絞り込み・並び替え）
   const menus = useMemo(() => {
     if (!store) return [];
     const kw = q.trim();
-    return store.menus
+    const list = store.menus
       .filter((m) => cats.has(m.cat))
-      .filter((m) => !kw || m.name.includes(kw))
-      .slice(0, 400);
-  }, [store, cats, q]);
+      .filter((m) => !kw || m.name.includes(kw));
+    const sorted = sort === "sales" ? [...list].sort((a, b) => b.sales - a.sales) : list;
+    return sorted.slice(0, 400);
+  }, [store, cats, q, sort]);
 
   const grandTotal = store ? store.hourlyTotal.reduce((s, v) => s + v, 0) : 0;
   const selMenu = useMemo(() => store?.menus.find((m) => m.name === sel) || null, [store, sel]);
@@ -200,7 +202,7 @@ export default function MenuHourly() {
                 });
               } else if (col.mv > 0) {
                 const h = (col.mv / chart.max) * plotH;
-                const color = metric === "perItem" ? "#f47230" : metric === "perDrink" ? "#00b894" : metric === "unitPrice" ? "#f2a600" : "#6b7482";
+                const color = metric === "perItem" ? "#f47230" : metric === "perDrink" ? "#00b894" : metric === "unitPrice" ? "#f2a600" : metric === "sales" ? "#257de0" : "#6b7482";
                 segs.push(<rect key="m" x={x} y={PADT + plotH - h} width={w} height={Math.max(0, h)} fill={color} rx={1} />);
               }
               return (
@@ -286,10 +288,17 @@ export default function MenuHourly() {
       {/* メニュー明細（1品1杯） */}
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         <div style={{ padding: "12px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <div style={{ fontSize: 13, fontWeight: 700 }}>メニュー明細 — 1品1杯ごとの時間分布</div>
-          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
-            <Icon name="Search" size={14} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="メニュー名で検索" style={{ padding: "5px 10px", borderRadius: 8, border: "1px solid var(--line,#e3e7ee)", background: "var(--surface,#fff)", color: "var(--ink,#1a2230)", fontSize: 12, width: 180 }} />
+          <div style={{ fontSize: 13, fontWeight: 700 }}>メニュー明細 — 単価・売上・時間分布</div>
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: 3 }}>
+              {([["qty", "出数順"], ["sales", "売上順"]] as const).map(([k, lab]) => (
+                <button key={k} onClick={() => setSort(k)} style={{ fontSize: 11, padding: "4px 9px", borderRadius: 7, cursor: "pointer", border: `1px solid ${sort === k ? "#257de0" : "var(--line,#e3e7ee)"}`, background: sort === k ? "#257de01a" : "var(--surface,#fff)", color: sort === k ? "var(--ink,#1a2230)" : "var(--muted,#8a93a0)", fontWeight: sort === k ? 700 : 400 }}>{lab}</button>
+              ))}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <Icon name="Search" size={14} />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="メニュー名で検索" style={{ padding: "5px 10px", borderRadius: 8, border: "1px solid var(--line,#e3e7ee)", background: "var(--surface,#fff)", color: "var(--ink,#1a2230)", fontSize: 12, width: 150 }} />
+            </div>
           </div>
         </div>
         <div style={{ overflowX: "auto", maxHeight: "56vh" }}>
@@ -299,6 +308,8 @@ export default function MenuHourly() {
                 <th style={{ textAlign: "left", padding: "8px 10px" }}>メニュー</th>
                 <th style={{ textAlign: "left", padding: "8px 10px", whiteSpace: "nowrap" }}>カテゴリ</th>
                 <th style={{ textAlign: "right", padding: "8px 10px", whiteSpace: "nowrap" }}>出数</th>
+                <th style={{ textAlign: "right", padding: "8px 10px", whiteSpace: "nowrap" }}>単価</th>
+                <th style={{ textAlign: "right", padding: "8px 10px", whiteSpace: "nowrap" }}>売上</th>
                 <th style={{ textAlign: "center", padding: "8px 10px", whiteSpace: "nowrap" }}>ピーク</th>
                 <th style={{ textAlign: "left", padding: "8px 10px", whiteSpace: "nowrap" }}>時間分布(10→9時)</th>
               </tr>
@@ -313,6 +324,8 @@ export default function MenuHourly() {
                     <td style={{ padding: "6px 10px", maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</td>
                     <td style={{ padding: "6px 10px" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: MH_CAT_COLOR[m.cat] }} />{MH_CAT_LAB[m.cat]}</span></td>
                     <td style={{ padding: "6px 10px", textAlign: "right", fontWeight: 700 }}>{m.total.toLocaleString()}</td>
+                    <td style={{ padding: "6px 10px", textAlign: "right", color: m.tanka ? "var(--ink,#1a2230)" : "var(--muted,#c2c9d2)" }}>{m.tanka ? "¥" + m.tanka.toLocaleString() : "—"}</td>
+                    <td style={{ padding: "6px 10px", textAlign: "right", fontWeight: 700, color: m.sales ? "#257de0" : "var(--muted,#c2c9d2)" }}>{m.sales ? "¥" + m.sales.toLocaleString() : "—"}</td>
                     <td style={{ padding: "6px 10px", textAlign: "center", whiteSpace: "nowrap" }}>{hh(pk)}時</td>
                     <td style={{ padding: "6px 10px" }}>
                       <svg width={168} height={22} style={{ display: "block" }}>
@@ -330,7 +343,7 @@ export default function MenuHourly() {
           </table>
         </div>
         <div style={{ padding: "8px 14px", fontSize: 11, color: "var(--muted,#8a93a0)" }}>
-          {menus.length}件表示{store.menus.filter((m) => cats.has(m.cat)).length > menus.length ? "（上位400件）" : ""} · 行クリックで上のチャートにその商品の時間分布を重ね表示
+          {menus.length}件表示{store.menus.filter((m) => cats.has(m.cat)).length > menus.length ? "（上位400件）" : ""} · 単価＝ABC分析と突合(売上/出数)、売上＝出数×単価(日平均)。「—」は突合不可(お通し等) · 行クリックで時間分布を重ね表示
         </div>
       </div>
     </div>

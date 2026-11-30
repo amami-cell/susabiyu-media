@@ -10,6 +10,8 @@ export interface MenuRow {
   cat: CatKey;
   hours: number[]; // 24要素 time00..time23 の出数
   total: number;
+  tanka: number;   // 単価(ABC突合: 売上/出数)。0=突合不可
+  sales: number;   // 売上(出数×単価・日平均)
 }
 export interface MhStore {
   cd: string;
@@ -30,7 +32,7 @@ interface RawStore {
   cd: string; nm: string; period: string;
   hourlyTotal: number[];
   catHourly: Record<string, number[]>;
-  menus: [string, CatKey, number[], number][];
+  menus: [string, CatKey, number[], number, number, number][];
   kyaku: number[]; uriage: number[]; hanbai: number[];
   perItem: number[]; perDrink: number[]; unitPrice: number[];
 }
@@ -81,16 +83,17 @@ export function getStore(cd: string): MhStore | null {
     cd: s.cd, nm: s.nm, period: s.period,
     hourlyTotal: s.hourlyTotal,
     catHourly: s.catHourly as Partial<Record<CatKey, number[]>>,
-    menus: s.menus.map(([name, cat, hours, total]) => ({ name, cat, hours, total })),
+    menus: s.menus.map(([name, cat, hours, total, tanka, sales]) => ({ name, cat, hours, total, tanka: tanka || 0, sales: sales || 0 })),
     kyaku: s.kyaku, uriage: s.uriage, hanbai: s.hanbai,
     perItem: s.perItem, perDrink: s.perDrink, unitPrice: s.unitPrice,
   };
 }
 
 // 時間別指標の定義
-export type MetricKey = "qty" | "perItem" | "perDrink" | "unitPrice" | "kyaku";
+export type MetricKey = "qty" | "sales" | "perItem" | "perDrink" | "unitPrice" | "kyaku";
 export const MH_METRICS: { key: MetricKey; label: string; unit: string; stacked: boolean }[] = [
   { key: "qty", label: "出数(品数)", unit: "点", stacked: true },
+  { key: "sales", label: "売上", unit: "円", stacked: false },
   { key: "perItem", label: "一人当たり出品数", unit: "点/人", stacked: false },
   { key: "perDrink", label: "一人当たり出杯数", unit: "杯/人", stacked: false },
   { key: "unitPrice", label: "一点単価", unit: "円", stacked: false },
@@ -99,6 +102,7 @@ export const MH_METRICS: { key: MetricKey; label: string; unit: string; stacked:
 export function metricAt(s: MhStore, m: MetricKey, h: number): number {
   switch (m) {
     case "qty": return s.hourlyTotal[h] || 0;
+    case "sales": return s.uriage[h] || 0;
     case "perItem": return s.perItem[h] || 0;
     case "perDrink": return s.perDrink[h] || 0;
     case "unitPrice": return s.unitPrice[h] || 0;

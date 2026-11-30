@@ -20,8 +20,6 @@ export const NAV: NavEntry[] = [
   { k: "dashboard", icon: "LayoutDashboard", t: "ホーム" },
   { sec: "調べる" },
   { k: "stores", icon: "Store", t: "店舗一覧" },
-  { k: "media", icon: "Megaphone", t: "媒体一覧" },
-  { k: "reviews", icon: "MessageSquareText", t: "口コミ" },
   { k: "abc", icon: "BarChart3", t: "ABC分析" },
   { k: "timeband", icon: "Clock", t: "時間帯別" },
   { k: "tbabc", icon: "Clock4", t: "時間帯別ABC" },

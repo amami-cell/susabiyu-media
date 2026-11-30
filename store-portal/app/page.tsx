@@ -8,8 +8,6 @@ import Login from "@/components/Login";
 import Dashboard from "@/components/pages/Dashboard";
 import Stores from "@/components/pages/Stores";
 import Schedule from "@/components/pages/Schedule";
-import Media from "@/components/pages/Media";
-import Reviews from "@/components/pages/Reviews";
 import Changes from "@/components/pages/Changes";
 import Tasks from "@/components/pages/Tasks";
 import Alerts from "@/components/pages/Alerts";
@@ -150,8 +148,6 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "dashboard": return <Dashboard />;
       case "stores": return <Stores onOpen={setDrawerStore} />;
       case "schedule": return <Schedule />;
-      case "media": return <Media />;
-      case "reviews": return <Reviews />;
       case "change": return <Changes />;
       case "tasks": return <Tasks />;
       case "alerts": return <Alerts />;

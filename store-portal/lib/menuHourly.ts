@@ -12,6 +12,8 @@ export interface MenuRow {
   total: number;
   tanka: number;   // 単価(ABC突合: 売上/出数)。0=突合不可
   sales: number;   // 売上(出数×単価・日平均)
+  genka: number;   // 原価率(%・ABC)。0=突合不可/異常値
+  arari: number;   // 粗利額(売上×(1-原価率))・日平均
 }
 export interface MhStore {
   cd: string;
@@ -32,7 +34,7 @@ interface RawStore {
   cd: string; nm: string; period: string;
   hourlyTotal: number[];
   catHourly: Record<string, number[]>;
-  menus: [string, CatKey, number[], number, number, number][];
+  menus: [string, CatKey, number[], number, number, number, number, number][];
   kyaku: number[]; uriage: number[]; hanbai: number[];
   perItem: number[]; perDrink: number[]; unitPrice: number[];
 }
@@ -83,7 +85,7 @@ export function getStore(cd: string): MhStore | null {
     cd: s.cd, nm: s.nm, period: s.period,
     hourlyTotal: s.hourlyTotal,
     catHourly: s.catHourly as Partial<Record<CatKey, number[]>>,
-    menus: s.menus.map(([name, cat, hours, total, tanka, sales]) => ({ name, cat, hours, total, tanka: tanka || 0, sales: sales || 0 })),
+    menus: s.menus.map(([name, cat, hours, total, tanka, sales, genka, arari]) => ({ name, cat, hours, total, tanka: tanka || 0, sales: sales || 0, genka: genka || 0, arari: arari || 0 })),
     kyaku: s.kyaku, uriage: s.uriage, hanbai: s.hanbai,
     perItem: s.perItem, perDrink: s.perDrink, unitPrice: s.unitPrice,
   };

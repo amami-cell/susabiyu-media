@@ -72,7 +72,7 @@ export default function AbcAnalysis() {
         <span className="sp">{ABC_PERIOD} · FW実データ(税抜) · イニシエート{ABC_STORES.length}店 · 商品単位のA/B/Cランク＋カテゴリ区分</span>
       </div>
 
-      {/* 部門未設定アラート（全店横断） */}
+      {/* 分析用コード未入力アラート（全店横断） */}
       {blankAlerts.length > 0 && (
         <div style={{ marginBottom: 14, border: "1px solid #f0c67a", background: "rgba(242,166,0,.08)", borderRadius: 10, overflow: "hidden" }}>
           <button
@@ -80,14 +80,14 @@ export default function AbcAnalysis() {
             style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", background: "transparent", border: 0, cursor: "pointer", textAlign: "left", color: "var(--ink,#1a2230)" }}
           >
             <Icon name="TriangleAlert" size={17} />
-            <span style={{ fontSize: 13.5, fontWeight: 700 }}>部門未設定アラート</span>
-            <span style={{ fontSize: 12, color: "var(--ink2,#5b6472)" }}>{blankAlerts.length}店 · 合計{blankTotal.toLocaleString()}品がFW部門名が空欄（カテゴリ分類不可）</span>
+            <span style={{ fontSize: 13.5, fontWeight: 700 }}>分析用コード未入力アラート</span>
+            <span style={{ fontSize: 12, color: "var(--ink2,#5b6472)" }}>{blankAlerts.length}店 · 合計{blankTotal.toLocaleString()}品がFWで分析用コード(部門)未入力・要設定</span>
             <span style={{ marginLeft: "auto" }}><Icon name={alertOpen ? "ChevronUp" : "ChevronDown"} size={16} /></span>
           </button>
           {alertOpen && (
             <div style={{ padding: "0 14px 12px" }}>
               <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)", marginBottom: 8 }}>
-                FW側の部門マスタ未整備の店舗です。該当品目はカテゴリ「未分類」に集約され、カテゴリ・部門区分に反映されません。店舗名クリックでその店に移動します。
+                FWで分析用コード（部門）が未入力の品目がある店舗です。該当品目は部門で割り振れず「分析コード未入力」に集約されます。店舗名クリックで該当店の品目一覧へ移動します（FW側で部門コードを設定すると解消します）。
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(230px,1fr))", gap: 8 }}>
                 {blankAlerts.map((a) => (

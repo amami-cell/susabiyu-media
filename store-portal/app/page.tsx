@@ -25,6 +25,7 @@ import TimebandAbc from "@/components/pages/TimebandAbc";
 import MenuHourly from "@/components/pages/MenuHourly";
 import Budget from "@/components/pages/Budget";
 import Dept from "@/components/pages/Dept";
+import DowTime from "@/components/pages/DowTime";
 import Promo from "@/components/pages/Promo";
 import Drawings from "@/components/pages/Drawings";
 import CapexPage from "@/components/pages/Capex";
@@ -166,6 +167,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "menuhourly": return <MenuHourly />;
       case "budget": return <Budget />;
       case "dept": return <Dept />;
+      case "dowtime": return <DowTime />;
       case "promoroi": return <Promo />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;

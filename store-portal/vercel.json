@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "D=store-portal; [ -d \"$D\" ] || D=.; git diff --quiet HEAD^ HEAD -- \"$D\""
+}

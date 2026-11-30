@@ -26,6 +26,7 @@ export const NAV: NavEntry[] = [
   { k: "timeband", icon: "Clock", t: "時間帯別" },
   { k: "tbabc", icon: "Clock4", t: "時間帯別ABC" },
   { k: "menuhourly", icon: "Soup", t: "時間帯別メニュー" },
+  { k: "budget", icon: "Landmark", t: "予算対比" },
   { sec: "販促" },
   { k: "promoroi", icon: "TicketPercent", t: "販促ROI" },
   { k: "pop", icon: "Images", t: "販促物POP" },

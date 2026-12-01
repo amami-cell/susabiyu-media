@@ -15,6 +15,10 @@ const PROD = process.env.NODE_ENV === "production";
 // 本番運用に切り替えるときは AUTH_SECRET と AUTH_USERS を設定すれば、このフラグに関わらず
 // 実資格情報での認証になる（下の checkCredentials/ DEV_AUTH 参照）。不要になれば false に戻す。
 const DEMO_AUTH = true;
+// 暫定パスワードゲート: DEMO/DEV 認証中でも、このパスワードに一致しないとログイン不可。
+// 「どんなパスワードでも通る」状態の暫定封じ。環境変数 AUTH_TEMP_PASSWORD で上書き可。
+// ※本番運用時は DEMO_AUTH=false + AUTH_SECRET + AUTH_USERS を設定（このゲートより優先）。
+const TEMP_PASSWORD = process.env.AUTH_TEMP_PASSWORD || "8888";
 const ALLOW_DEV = !PROD || process.env.ALLOW_DEV_AUTH === "true" || DEMO_AUTH;
 const TTL_SEC = 60 * 60 * 8; // 8時間
 
@@ -83,11 +87,11 @@ export function checkCredentials(email: string, password: string): SessionPayloa
   // 任意のメール＋パスワードでログインできる（Vercel の環境変数設定なしで push のみで有効）。
   // 本番運用に切り替えるときは DEMO_AUTH を false に戻し、AUTH_SECRET＋AUTH_USERS を設定する。
   if (DEMO_AUTH) {
-    return email && password ? { email, ...base, exp: 0 } : null;
+    return email && password === TEMP_PASSWORD ? { email, ...base, exp: 0 } : null;
   }
   if (DEV_AUTH) {
     if (!ALLOW_DEV) return null; // 本番・秘密鍵なし: フェイルクローズ
-    return email && password ? { email, ...base, exp: 0 } : null;
+    return email && password === TEMP_PASSWORD ? { email, ...base, exp: 0 } : null;
   }
   // AUTH_USERS="email:secret,email2:secret2"（secret は平文 or sha256hex）
   const users = (process.env.AUTH_USERS || "").split(",").map((s) => s.trim()).filter(Boolean);

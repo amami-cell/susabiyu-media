@@ -222,7 +222,7 @@ export default function MenuHourly() {
                 const y = PADT + plotH * (1 - (selMenu.hours[h] / mmax));
                 return `${x},${y}`;
               }).join(" ");
-              return <polyline points={pts} fill="none" stroke="#1a2230" strokeWidth={1.6} strokeDasharray="3 2" opacity={0.75} />;
+              return <polyline points={pts} fill="none" stroke="var(--ink,#1a2230)" strokeWidth={1.6} strokeDasharray="3 2" opacity={0.6} />;
             })()}
           </svg>
         </div>

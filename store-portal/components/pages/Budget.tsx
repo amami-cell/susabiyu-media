@@ -145,7 +145,7 @@ export default function Budget() {
                 <div style={{ width: 150, fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: on ? 700 : 400 }}>{r.nm}</div>
                 <div style={{ flex: 1, height: 16, background: "var(--surface2,#f0f2f6)", borderRadius: 4, position: "relative", overflow: "hidden" }}>
                   <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: Math.min(100, r.rate) + "%", background: rateColor(r.rate), opacity: 0.9 }} />
-                  <div style={{ position: "absolute", left: "100%", top: 0, bottom: 0, width: 1, background: "#1a2230", opacity: 0.25 }} />
+                  <div style={{ position: "absolute", left: "100%", top: 0, bottom: 0, width: 1, background: "var(--ink,#1a2230)", opacity: 0.22 }} />
                 </div>
                 <div style={{ width: 54, textAlign: "right", fontSize: 12, fontWeight: 700, color: rateColor(r.rate) }}>{r.rate.toFixed(1)}%</div>
               </div>

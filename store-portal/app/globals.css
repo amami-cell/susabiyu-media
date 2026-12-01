@@ -12,6 +12,8 @@
   --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7;
   --crit:#b91c1c; --crit-bg:#fee2e2; --purple:#6d28d9; --purple-bg:#ede9fe; --blue:#1d4ed8; --blue-bg:#dbeafe;
   --slate800:#1e293b;
+  /* 分析ページのインラインstyleが参照するトークン（従来は未定義→明色フォールバック） */
+  --surface:#ffffff; --surface2:#f5f7fa; --ink:#1a2230; --ink2:#5b6472; --line:#e3e7ee; --accent:#1f5fa6;
   --sb-bg:#111722; --sb-brand:#161a23; --sb-foot:#0d131d; --sb-line:#262e3d;
   --sb-text:#c3c9d4; --sb-muted:#8b93a3; --sb-sec:#8690a2;
   --sb-hover:#1a2333; --sb-hover-text:#d5e6f5; --sb-active:#1c2942; --sb-active-text:#ffffff;
@@ -440,3 +442,108 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .abc-hint { display: none; }
   .abc-field select { min-width: 150px; }
 }
+
+/* ============================================================
+   ダークモード（本文も含む全画面）
+   data-apptheme="ai-dark" 時だけ適用。ライト("ai")には無影響。
+   ============================================================ */
+.app[data-apptheme="ai-dark"] {
+  color-scheme: dark;
+  /* 本文トークンをダークへ差し替え */
+  --page-bg:#0c111a; --fg:#e6e9ef; --muted:#9aa4b2; --faint:#7c8696;
+  --card:#161c27; --card-bd:#28323f; --card-sh:0 1px 2px rgba(0,0,0,.45);
+  --primary:#4a90d9; --primary-700:#3a78bd;
+  --slate800:#e6e9ef;
+  --ok:#4ade80; --ok-bg:rgba(74,222,128,.15);
+  --warn:#fbbf24; --warn-bg:rgba(251,191,36,.15);
+  --crit:#f87171; --crit-bg:rgba(248,113,113,.15);
+  --purple:#b794f6; --purple-bg:rgba(183,148,246,.17);
+  --blue:#60a5fa; --blue-bg:rgba(96,165,250,.17);
+  /* 分析ページのインラインstyle用トークンもダーク化 */
+  --surface:#161c27; --surface2:#121926; --ink:#e6e9ef; --ink2:#aab4c2; --line:#28323f; --accent:#4a90d9;
+  background: var(--page-bg); min-height: 100vh;
+  /* body(=.app の親)は :root の明色 --fg を見てしまうため、.app で本文色を上書き */
+  color: var(--fg);
+}
+/* ページ地の明るいグラデーションをダークへ（body は .app の親なので :has で） */
+body:has(.app[data-apptheme="ai-dark"]) {
+  background: #0c111a;
+  background-image: linear-gradient(135deg,#0b1017 0%,#0e141e 45%,#121a28 100%);
+}
+
+/* 面（白 → ダークカード）*/
+.app[data-apptheme="ai-dark"] .tbl-wrap,
+.app[data-apptheme="ai-dark"] .drawer,
+.app[data-apptheme="ai-dark"] .modal,
+.app[data-apptheme="ai-dark"] .ev,
+.app[data-apptheme="ai-dark"] .alert-row,
+.app[data-apptheme="ai-dark"] .cl-card,
+.app[data-apptheme="ai-dark"] .tile,
+.app[data-apptheme="ai-dark"] .chip { background: var(--card); }
+.app[data-apptheme="ai-dark"] .btn.sec,
+.app[data-apptheme="ai-dark"] .search input,
+.app[data-apptheme="ai-dark"] .field input,
+.app[data-apptheme="ai-dark"] .field select,
+.app[data-apptheme="ai-dark"] .abc-field select { background: #10161f; color: var(--fg); border-color: #303b4b; }
+.app[data-apptheme="ai-dark"] .btn.sec:hover { background: #1a212c; }
+
+/* 入力フォーカス */
+.app[data-apptheme="ai-dark"] .search input:focus,
+.app[data-apptheme="ai-dark"] .field input:focus,
+.app[data-apptheme="ai-dark"] .field select:focus,
+.app[data-apptheme="ai-dark"] .abc-field select:focus { border-color: #4a90d9; box-shadow: 0 0 0 3px rgba(74,144,217,.25); }
+
+/* テーブル */
+.app[data-apptheme="ai-dark"] thead th { background: #121926; color: #aab4c2; border-bottom-color: #28323f; }
+.app[data-apptheme="ai-dark"] tbody tr { border-top-color: #222b38; }
+.app[data-apptheme="ai-dark"] tbody td { border-bottom-color: #222b38; }
+.app[data-apptheme="ai-dark"] tbody tr:nth-child(even) { background: #121824; }
+.app[data-apptheme="ai-dark"] tbody tr:hover,
+.app[data-apptheme="ai-dark"] .tbl-wrap tbody tr:hover { background: #1b2735; }
+
+/* ABC テーブル */
+.app[data-apptheme="ai-dark"] .abc-table thead th { background: #121926; color: var(--muted); }
+.app[data-apptheme="ai-dark"] .abc-table .rowh { background: var(--card); }
+.app[data-apptheme="ai-dark"] .abc-table thead .rowh { background: #121926; }
+.app[data-apptheme="ai-dark"] .abc-table .tot { background: #121824; }
+.app[data-apptheme="ai-dark"] .abc-table tr.sub td { background: #121824; }
+.app[data-apptheme="ai-dark"] .abc-table td.cur { background: rgba(96,165,250,.15); color: #8fc0ff; }
+.app[data-apptheme="ai-dark"] .abc-table thead th.cur { background: rgba(96,165,250,.25); color: #bcd8ff; }
+
+/* サマリーバー・トグル・ゼブラ地 */
+.app[data-apptheme="ai-dark"] .sumbar { background: #121926; color: #aab4c2; }
+.app[data-apptheme="ai-dark"] .sumbar .sep { color: #3a4556; }
+.app[data-apptheme="ai-dark"] .toggle { color: #aab4c2; }
+.app[data-apptheme="ai-dark"] .toggle .sw { background: #3a4556; }
+.app[data-apptheme="ai-dark"] .bar-track { background: #1c2533; }
+
+/* 区切り線・リスト */
+.app[data-apptheme="ai-dark"] .news li,
+.app[data-apptheme="ai-dark"] .rev { border-bottom-color: #222b38; }
+.app[data-apptheme="ai-dark"] .rev .txt { color: #c3ccd8; }
+.app[data-apptheme="ai-dark"] .agenda .day { border-bottom-color: #222b38; }
+
+/* チップ（選択中＝明色反転を回避）*/
+.app[data-apptheme="ai-dark"] .chip.on { background: #e6e9ef; color: #0c111a; border-color: #e6e9ef; }
+.app[data-apptheme="ai-dark"] .sp.x,
+.app[data-apptheme="ai-dark"] .sp.n { background: #28323f; color: #aab4c2; }
+
+/* ステータス淡色の中立グレー面（警告ボックス等）*/
+.app[data-apptheme="ai-dark"] .wbox { background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.4); }
+.app[data-apptheme="ai-dark"] .wbox .chiprow span { background: #161c27; border-color: rgba(248,113,113,.4); color: #f8a3a3; }
+.app[data-apptheme="ai-dark"] .alert-row.crit { background: rgba(248,113,113,.08); border-color: rgba(248,113,113,.35); }
+
+/* クイックアクセス系・ホームタイルの淡グラデ */
+.app[data-apptheme="ai-dark"] .qs-card { background: #141a24; border-color: #28323f; }
+.app[data-apptheme="ai-dark"] .tile { border-color: #28323f; }
+.app[data-apptheme="ai-dark"] .ti.a { background: rgba(99,102,241,.2); color: #a5b4fc; }
+.app[data-apptheme="ai-dark"] .ti.b { background: rgba(74,222,128,.15); color: #86efac; }
+.app[data-apptheme="ai-dark"] .ti.c { background: rgba(251,191,36,.15); color: #fcd34d; }
+.app[data-apptheme="ai-dark"] .ti.d { background: rgba(96,165,250,.17); color: #93c5fd; }
+
+/* 横断検索の hover */
+.app[data-apptheme="ai-dark"] .gsearch-item:hover { background: #1b2735; }
+
+/* プレースホルダ・空状態のアイコン */
+.app[data-apptheme="ai-dark"] .placeholder .ic { color: #3a4556; }
+.app[data-apptheme="ai-dark"] .stars .empty { color: #3a4556; }

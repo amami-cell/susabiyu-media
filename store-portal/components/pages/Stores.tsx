@@ -7,13 +7,6 @@ import { Icon } from "../Icon";
 import Modal from "../Modal";
 import type { Store } from "@/lib/types";
 
-const DEPT_CHIPS = [
-  { f: "all", label: "すべて", n: 142, cls: "" },
-  { f: "第一営業部", label: "第一営業部", n: 38, cls: "c-purple" },
-  { f: "第二営業部", label: "第二営業部", n: 41, cls: "c-blue" },
-  { f: "第三営業部", label: "第三営業部", n: 35, cls: "c-green" },
-  { f: "特販部", label: "特販部", n: 28, cls: "c-amber" },
-];
 const DEPTS = ["第一営業部", "第二営業部", "第三営業部", "特販部"];
 type SortKey = "name" | "code" | "open";
 
@@ -22,7 +15,6 @@ const EMPTY = { name: "", code: "", dept: "第一営業部", area: "", genre: ""
 export default function Stores({ onOpen }: { onOpen: (s: Store) => void }) {
   const stores = useStore((s) => s.collections.stores) ?? [];
   const create = useCreate();
-  const [dept, setDept] = useState("all");
   const [q, setQ] = useState("");
   const [compact, setCompact] = useState(false);
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 } | null>(null);
@@ -34,7 +26,6 @@ export default function Stores({ onOpen }: { onOpen: (s: Store) => void }) {
   const rows = useMemo(() => {
     const kw = q.trim().toLowerCase();
     let list = stores.filter((s) => {
-      if (dept !== "all" && s.dept !== dept) return false;
       if (kw && !(s.name + s.code + s.area + s.dept).toLowerCase().includes(kw)) return false;
       return true;
     });
@@ -45,7 +36,7 @@ export default function Stores({ onOpen }: { onOpen: (s: Store) => void }) {
       );
     }
     return list;
-  }, [stores, dept, q, sort]);
+  }, [stores, q, sort]);
 
   const toggleSort = (key: SortKey) =>
     setSort((s) => (s && s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
@@ -82,27 +73,9 @@ export default function Stores({ onOpen }: { onOpen: (s: Store) => void }) {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="店舗名・コード・エリアで検索" />
         </div>
 
-        <div className="chips">
-          {DEPT_CHIPS.map((c) => (
-            <button key={c.f} className={`chip ${c.cls}${dept === c.f ? " on" : ""}`} onClick={() => setDept(c.f)}>
-              {c.label}<span className="n">{c.n}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="chips">
-          <button className="chip c-green">営業中<span className="n">118</span></button>
-          <button className="chip c-purple">改装予定<span className="n">6</span></button>
-          <button className="chip c-amber">契約待ち<span className="n">8</span></button>
-          <button className="chip c-red">中止<span className="n">23</span></button>
-          <button className="chip c-red">クローズ<span className="n">1</span></button>
-        </div>
-
         <div className="sumbar">
-          <span>クローズ <b>1</b></span><span className="sep">｜</span>
-          <span>中止 <b>23</b></span><span className="sep">｜</span>
-          <span><Icon name="TriangleAlert" size={13} style={{ color: "var(--warn)", verticalAlign: -2 }} /> 許可あり <b>5</b></span><span className="sep">｜</span>
-          <span><Icon name="Square" size={12} style={{ verticalAlign: -1 }} /> 未入力あり <b>164</b></span>
+          <span>全 <b>{stores.length}</b> 店舗</span><span className="sep">｜</span>
+          <span>営業中 <b>{stores.filter((s) => s.statusKey === "g").length}</b></span>
           <label className={`toggle${compact ? " on" : ""}`} onClick={() => setCompact((v) => !v)}>
             <span>コンパクト</span><span className="sw" />
           </label>

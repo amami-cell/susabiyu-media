@@ -30,7 +30,7 @@ export const NAV: NavEntry[] = [
   { sec: "販促" },
   { k: "promoroi", icon: "TicketPercent", t: "販促ROI" },
   { k: "pop", icon: "Images", t: "販促物POP" },
-  { k: "schedule", icon: "CalendarDays", t: "スケジュール", g: true },
+  { k: "schedule", icon: "CalendarDays", t: "スケジュール" },
   { k: "promo", icon: "Presentation", t: "販促会議", soon: true },
   { k: "minutes", icon: "FileText", t: "議事録" },
   { sec: "外部ツール" },

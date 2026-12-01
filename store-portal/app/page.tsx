@@ -24,6 +24,8 @@ import MenuHourly from "@/components/pages/MenuHourly";
 import Budget from "@/components/pages/Budget";
 import Dept from "@/components/pages/Dept";
 import DowTime from "@/components/pages/DowTime";
+import UnitPrice from "@/components/pages/UnitPrice";
+import DrinkAttach from "@/components/pages/DrinkAttach";
 import Promo from "@/components/pages/Promo";
 import Drawings from "@/components/pages/Drawings";
 import CapexPage from "@/components/pages/Capex";
@@ -164,6 +166,8 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "budget": return <Budget />;
       case "dept": return <Dept />;
       case "dowtime": return <DowTime />;
+      case "unitprice": return <UnitPrice />;
+      case "drinkattach": return <DrinkAttach />;
       case "promoroi": return <Promo />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;

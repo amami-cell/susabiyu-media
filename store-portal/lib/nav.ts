@@ -27,6 +27,8 @@ export const NAV: NavEntry[] = [
   { k: "budget", icon: "Landmark", t: "予算対比" },
   { k: "dept", icon: "PieChart", t: "部門別売上" },
   { k: "dowtime", icon: "CalendarClock", t: "曜日×時間帯" },
+  { k: "unitprice", icon: "Coins", t: "客単価トレンド" },
+  { k: "drinkattach", icon: "Wine", t: "ドリンク比率" },
   { sec: "販促" },
   { k: "promoroi", icon: "TicketPercent", t: "販促ROI" },
   { k: "pop", icon: "Images", t: "販促物POP" },

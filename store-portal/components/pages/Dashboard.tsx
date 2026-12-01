@@ -10,6 +10,8 @@ const TILES: { k: string; icon: string; t: string; d: string }[] = [
   { k: "timeband", icon: "Clock", t: "時間帯別", d: "時間帯の売上・客数" },
   { k: "tbabc", icon: "Clock4", t: "時間帯別ABC", d: "帯別の一人当たり出数" },
   { k: "dowtime", icon: "CalendarClock", t: "曜日×時間帯", d: "来店ヒートマップ" },
+  { k: "unitprice", icon: "Coins", t: "客単価トレンド", d: "人単価＝品数×単価" },
+  { k: "drinkattach", icon: "Wine", t: "ドリンク比率", d: "一人当たり杯数" },
   { k: "budget", icon: "Landmark", t: "予算対比", d: "予算/実績/前年比" },
   { k: "dept", icon: "PieChart", t: "部門別売上", d: "カテゴリ別の月次推移" },
   { k: "promoroi", icon: "TicketPercent", t: "販促ROI", d: "値引・クーポンの効果" },

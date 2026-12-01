@@ -73,7 +73,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [appTheme, setAppTheme] = useState<"ai-dark" | "ai">("ai-dark");
   const [drawerStore, setDrawerStore] = useState<Store | null>(null);
-  const [build, setBuild] = useState<{ commit: string; builtAt: string }>({ commit: "pop-perf-live", builtAt: "11/28 16:20" });
+  const [build, setBuild] = useState<{ commit: string; builtAt: string }>({ commit: "", builtAt: "" });
   const [updateAvailable, setUpdateAvailable] = useState(false);
 
   useEffect(() => {

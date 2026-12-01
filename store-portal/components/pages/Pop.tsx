@@ -75,7 +75,7 @@ export default function Pop() {
           <div key={it.id} className="card" style={{ padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
             <button
               onClick={() => setPreview(it)}
-              style={{ border: 0, padding: 0, cursor: "pointer", background: "#f3f5f8", display: "block", position: "relative", aspectRatio: "3 / 4", overflow: "hidden" }}
+              style={{ border: 0, padding: 0, cursor: "pointer", background: "var(--surface2,#f3f5f8)", display: "block", position: "relative", aspectRatio: "3 / 4", overflow: "hidden" }}
               title="プレビュー"
             >
               <img

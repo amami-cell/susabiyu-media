@@ -14,11 +14,9 @@ interface Src {
 const S = (v: unknown) => String(v ?? "");
 
 // 横断検索の対象。pageAccess で遮断されたコレクションはクライアント state に無いので自動的に対象外。
-// 販促ベースの横断検索対象（店舗・議事録・予定）に限定。
+// 自動取得できる実データ（店舗）のみに限定。議事録・予定は空運用のため検索対象外。
 const SRC: Src[] = [
   { col: "stores", page: "stores", label: (x) => S(x.name), sub: (x) => `店舗 · ${S(x.dept)}/${S(x.area)}` },
-  { col: "minutes", page: "minutes", label: (x) => S(x.title), sub: () => "議事録" },
-  { col: "schedule", page: "schedule", label: (x) => S(x.title), sub: (x) => `予定 · ${S(x.date)}` },
 ];
 
 export default function GlobalSearch() {
@@ -60,7 +58,7 @@ export default function GlobalSearch() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="横断検索：店舗・議事録・予定から探す"
+          placeholder="店舗名・コード・エリアから探す"
           aria-label="横断検索"
         />
       </div>

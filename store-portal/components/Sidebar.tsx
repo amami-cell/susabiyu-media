@@ -79,7 +79,7 @@ export default function Sidebar({
           <button className={appTheme === "ai" ? "on" : ""} onClick={() => onSetTheme("ai")}>ライト</button>
         </div>
         <div className="sb-build">
-          <span className="full">最終更新 {build.builtAt} · </span>v <span className="v">{build.commit}</span>
+          {build.builtAt && <span className="full">最終更新 {build.builtAt} · </span>}v <span className="v">{build.commit}</span>
         </div>
       </div>
     </aside>

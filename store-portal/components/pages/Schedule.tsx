@@ -11,27 +11,30 @@ export default function Schedule() {
     <div className="pg">
       <div className="page-head">
         <h2>スケジュール</h2>
-        <span className="sp b" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-          <span className="gicon">G</span>Google カレンダー連携中
-        </span>
       </div>
       <div className="card">
-        <div className="agenda">
-          {days.map((d) => (
-            <div key={d}>
-              <div className="day">2026/{d}（{["日", "月", "火", "水", "木", "金", "土"][new Date(2026, Number(d.split("/")[0]) - 1, Number(d.split("/")[1])).getDay()]}）</div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
-                {events.filter((e) => e.date === d).map((e) => (
-                  <div className="ev" key={e.id}>
-                    <span className="tm">{e.time}</span>
-                    <span><span className="evt">{e.title}</span><br /><span className="evs">{e.store}</span></span>
-                    <span className="kind"><span className={`sp ${KIND[e.kind]}`}>{e.kind}</span></span>
-                  </div>
-                ))}
+        {events.length === 0 ? (
+          <div style={{ padding: "28px 16px", textAlign: "center", color: "var(--muted,#8a93a0)", fontSize: 13 }}>
+            登録された予定はありません。
+          </div>
+        ) : (
+          <div className="agenda">
+            {days.map((d) => (
+              <div key={d}>
+                <div className="day">2026/{d}（{["日", "月", "火", "水", "木", "金", "土"][new Date(2026, Number(d.split("/")[0]) - 1, Number(d.split("/")[1])).getDay()]}）</div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+                  {events.filter((e) => e.date === d).map((e) => (
+                    <div className="ev" key={e.id}>
+                      <span className="tm">{e.time}</span>
+                      <span><span className="evt">{e.title}</span><br /><span className="evs">{e.store}</span></span>
+                      <span className="kind"><span className={`sp ${KIND[e.kind]}`}>{e.kind}</span></span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

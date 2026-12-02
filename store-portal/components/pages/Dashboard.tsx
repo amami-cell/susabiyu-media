@@ -17,6 +17,7 @@ const TILES: { k: string; icon: string; t: string; d: string }[] = [
   { k: "bandmix", icon: "Clock4", t: "時間帯バンド構成", d: "昼/夜/深夜の構成" },
   { k: "catmap", icon: "LayoutGrid", t: "店舗×カテゴリ", d: "各店の強みカテゴリ" },
   { k: "positioning", icon: "Target", t: "客単価ポジショニング", d: "単価×集客の4象限" },
+  { k: "deadstock", icon: "TriangleAlert", t: "死に筋抽出", d: "Cランク×低出数の改廃候補" },
   { k: "budget", icon: "Landmark", t: "予算対比", d: "予算/実績/前年比" },
   { k: "dept", icon: "PieChart", t: "部門別売上", d: "カテゴリ別の月次推移" },
   { k: "promoroi", icon: "TicketPercent", t: "販促ROI", d: "値引・クーポンの効果" },

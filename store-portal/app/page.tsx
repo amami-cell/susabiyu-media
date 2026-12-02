@@ -34,6 +34,7 @@ import Positioning from "@/components/pages/Positioning";
 import DeadStock from "@/components/pages/DeadStock";
 import Holiday from "@/components/pages/Holiday";
 import Weather from "@/components/pages/Weather";
+import NewMenu from "@/components/pages/NewMenu";
 import Promo from "@/components/pages/Promo";
 import Drawings from "@/components/pages/Drawings";
 import CapexPage from "@/components/pages/Capex";
@@ -184,6 +185,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "deadstock": return <DeadStock />;
       case "holiday": return <Holiday />;
       case "weather": return <Weather />;
+      case "newmenu": return <NewMenu />;
       case "promoroi": return <Promo />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;

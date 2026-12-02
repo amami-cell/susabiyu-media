@@ -20,6 +20,7 @@ const TILES: { k: string; icon: string; t: string; d: string }[] = [
   { k: "deadstock", icon: "TriangleAlert", t: "死に筋抽出", d: "Cランク×低出数の改廃候補" },
   { k: "holiday", icon: "CalendarClock", t: "連休・祝前日効果", d: "休前日は平日比+52%" },
   { k: "weather", icon: "CloudRain", t: "天候×日商", d: "大雨/寒波の影響" },
+  { k: "newmenu", icon: "TrendingUp", t: "新メニュー立ち上がり", d: "新商品の初速・定着" },
   { k: "budget", icon: "Landmark", t: "予算対比", d: "予算/実績/前年比" },
   { k: "dept", icon: "PieChart", t: "部門別売上", d: "カテゴリ別の月次推移" },
   { k: "promoroi", icon: "TicketPercent", t: "販促ROI", d: "値引・クーポンの効果" },

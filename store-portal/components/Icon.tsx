@@ -6,7 +6,7 @@ import {
   BookOpen, Database, History, Instagram, ExternalLink, ChevronsLeft, ChevronsRight,
   X, Menu, Plus, Search, TriangleAlert, Square, Zap, Activity, PencilRuler, LogOut,
   BarChart3, Soup, Info, Clock, Clock4, Images, TicketPercent, PieChart, CalendarClock,
-  Coins, Tag, Users, Wine, GlassWater, Beer, TableProperties, Trophy, LayoutGrid, Target, CloudRain,
+  Coins, Tag, Users, Wine, GlassWater, Beer, TableProperties, Trophy, LayoutGrid, Target, CloudRain, TrendingUp,
   type LucideProps,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -18,7 +18,7 @@ const MAP: Record<string, ComponentType<LucideProps>> = {
   BookOpen, Database, History, Instagram, ExternalLink, ChevronsLeft, ChevronsRight,
   X, Menu, Plus, Search, TriangleAlert, Square, Zap, Activity, PencilRuler, LogOut,
   BarChart3, Soup, Info, Clock, Clock4, Images, TicketPercent, PieChart, CalendarClock,
-  Coins, Tag, Users, Wine, GlassWater, Beer, TableProperties, Trophy, LayoutGrid, Target, CloudRain,
+  Coins, Tag, Users, Wine, GlassWater, Beer, TableProperties, Trophy, LayoutGrid, Target, CloudRain, TrendingUp,
 };
 
 export function Icon({ name, size = 17, strokeWidth = 1.7, ...rest }: { name: string } & LucideProps) {

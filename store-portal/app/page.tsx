@@ -32,6 +32,8 @@ import BandMix from "@/components/pages/BandMix";
 import CatMap from "@/components/pages/CatMap";
 import Positioning from "@/components/pages/Positioning";
 import DeadStock from "@/components/pages/DeadStock";
+import Holiday from "@/components/pages/Holiday";
+import Weather from "@/components/pages/Weather";
 import Promo from "@/components/pages/Promo";
 import Drawings from "@/components/pages/Drawings";
 import CapexPage from "@/components/pages/Capex";
@@ -180,6 +182,8 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "catmap": return <CatMap />;
       case "positioning": return <Positioning />;
       case "deadstock": return <DeadStock />;
+      case "holiday": return <Holiday />;
+      case "weather": return <Weather />;
       case "promoroi": return <Promo />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;

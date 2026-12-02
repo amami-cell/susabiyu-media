@@ -35,6 +35,8 @@ export const NAV: NavEntry[] = [
   { k: "catmap", icon: "LayoutGrid", t: "店舗×カテゴリ" },
   { k: "positioning", icon: "Target", t: "客単価ポジショニング" },
   { k: "deadstock", icon: "TriangleAlert", t: "死に筋抽出" },
+  { k: "holiday", icon: "CalendarClock", t: "連休・祝前日効果" },
+  { k: "weather", icon: "CloudRain", t: "天候×日商" },
   { sec: "販促" },
   { k: "promoroi", icon: "TicketPercent", t: "販促ROI" },
   { k: "pop", icon: "Images", t: "販促物POP" },

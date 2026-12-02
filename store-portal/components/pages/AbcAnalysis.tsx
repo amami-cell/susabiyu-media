@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import {
   ABC_STORES, ABC_PERIOD, ABC_CATS, CAT_LABEL, getStoreDetail, getBlankDeptAlerts, yen,
   type AbcRow, type Rank, type CatKey,
@@ -71,6 +72,13 @@ export default function AbcAnalysis() {
         <h2>ABC分析（メニュー別）</h2>
         <span className="sp">{ABC_PERIOD} · FW実データ(税抜) · イニシエート{ABC_STORES.length}店 · 商品単位のA/B/Cランク＋カテゴリ区分</span>
       </div>
+
+      {detail.total > 0 && (
+        <InsightBar>
+          「{store}」は上位 <b>A品 {detail.abc.A}品</b>（全{detail.count}品中）で売上の <b>{Math.round((detail.abcSales.A / detail.total) * 100)}%</b> を占めます。
+          売れ筋に集中しており、A品の欠品・値付けが売上を大きく左右します。
+        </InsightBar>
+      )}
 
       {/* 分析用コード未入力アラート（全店横断） */}
       {blankAlerts.length > 0 && (

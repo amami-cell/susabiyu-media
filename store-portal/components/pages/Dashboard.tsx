@@ -2,6 +2,8 @@
 import { useStore } from "@/lib/store";
 import { Icon } from "../Icon";
 import GlobalSearch from "../GlobalSearch";
+import HomeKpi from "../HomeKpi";
+import HomeAlerts from "../HomeAlerts";
 
 type Tile = { k: string; icon: string; t: string; d: string };
 type Group = { sec: string; color: string; tiles: Tile[] };
@@ -66,6 +68,10 @@ export default function Dashboard() {
         <b>こんにちは、{user?.name?.split(" ")[0] ?? "ゲスト"}さん</b>
         <div className="s">全23店舗の販促データを{total}の分析ページで深掘りできます。</div>
       </div>
+
+      <HomeKpi />
+
+      <HomeAlerts />
 
       <GlobalSearch />
 

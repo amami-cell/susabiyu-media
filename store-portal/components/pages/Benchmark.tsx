@@ -2,6 +2,8 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { BM_PERIOD, BM_NOTE, BM_ROWS, BM_GROUP, BM_METRICS, type MetricKey, type BenchRow } from "@/lib/benchmark";
+import { drillToStore } from "@/lib/ui";
+import { InsightBar } from "@/components/InsightBar";
 
 export default function Benchmark() {
   const [sortKey, setSortKey] = useState<MetricKey>("getsusho");
@@ -42,6 +44,19 @@ export default function Benchmark() {
         <span style={{ fontSize: 11.5, color: "var(--faint,#687486)" }}>{BM_PERIOD}・全{BM_ROWS.length}店をKPIで横比較</span>
       </div>
 
+      {(() => {
+        const gMet = BM_METRICS.find((x) => x.key === "getsusho");
+        if (!gMet) return null;
+        const top = [...BM_ROWS].sort((a, b) => b.getsusho - a.getsusho)[0];
+        const avg = BM_GROUP.getsusho;
+        if (!top || !avg) return null;
+        return (
+          <InsightBar>
+            月商トップは <b>{top.nm}</b>（{gMet.fmt(top.getsusho)}）。全社平均 {gMet.fmt(avg)} の <b>{(top.getsusho / avg).toFixed(1)}倍</b>。店舗名クリックでその店の部門別へ。
+          </InsightBar>
+        );
+      })()}
+
       <div className="card" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
         <span style={{ fontSize: 12, color: "var(--muted,#8a93a0)", fontWeight: 600 }}>ランキング指標</span>
         {BM_METRICS.map((m) => (
@@ -61,7 +76,11 @@ export default function Benchmark() {
           {ranked.map((r, i) => (
             <div className="bar-row" key={r.cd}>
               <span style={{ width: 150, flex: "0 0 auto", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 12 }}>
-                <b style={{ color: "var(--muted,#8a93a0)", marginRight: 6 }}>{i + 1}</b>{r.nm}
+                <b style={{ color: "var(--muted,#8a93a0)", marginRight: 6 }}>{i + 1}</b>
+                <span className="drill-link" role="link" tabIndex={0}
+                  onClick={() => drillToStore(r.cd, "dept")}
+                  onKeyDown={(e) => { if (e.key === "Enter") drillToStore(r.cd, "dept"); }}
+                  title={`${r.nm} の部門別売上へ`}>{r.nm}</span>
               </span>
               <span className="bar-track" style={{ position: "relative" }}>
                 <span className="bar-fill" style={{ width: (r[metric] / maxV * 100) + "%", background: met.color }} />
@@ -91,7 +110,15 @@ export default function Benchmark() {
             <tbody>
               {sorted.map((r) => (
                 <tr key={r.cd}>
-                  <td style={{ fontWeight: 600 }}>{r.nm}</td>
+                  <td style={{ fontWeight: 600 }}>
+                    <button
+                      className="drill-link"
+                      onClick={() => drillToStore(r.cd, "dept")}
+                      title={`${r.nm} の部門別売上へ（店舗フィルター連動）`}
+                    >
+                      {r.nm}<Icon name="ArrowUpRight" size={12} />
+                    </button>
+                  </td>
                   {BM_METRICS.map((m) => (
                     <td key={m.key} style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", background: tint(r, m.key) }}>{r[m.key] > 0 ? m.fmt(r[m.key]) : "—"}</td>
                   ))}

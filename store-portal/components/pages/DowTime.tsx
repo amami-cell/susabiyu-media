@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
 import {
   DT_PERIOD, DT_WD, DT_STORES, getView, matrix, openHours, maxVal, yen, hh,
@@ -20,7 +21,7 @@ function cellBg(t: number) {
 const cellFg = (t: number) => (t > 0.55 ? "#fff" : "var(--ink,#1a2230)");
 
 export default function DowTime() {
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
   const [metric, setMetric] = useState<DtMetric>("kyaku");
   const view = useMemo(() => getView(cd), [cd]);
   const mat = useMemo(() => matrix(view, metric), [view, metric]);

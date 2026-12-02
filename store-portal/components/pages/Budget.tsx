@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import {
   BG_PERIOD, BG_STORES, BG_CAT_ORDER, BG_CAT_LAB, BG_CAT_COLOR,
   getStore, getAll, storeRanking, yen, oku, fmtYm, num,
@@ -10,7 +12,7 @@ import {
 const rateColor = (r: number) => r >= 100 ? "#00b894" : r >= 95 ? "#f2a600" : "#f47230";
 
 export default function Budget() {
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
   const view = useMemo(() => cd === "all" ? getAll() : getStore(cd), [cd]);
   const ranking = useMemo(() => storeRanking(), []);
   const [hover, setHover] = useState<number | null>(null);
@@ -35,6 +37,13 @@ export default function Budget() {
         <h2>予算対比</h2>
         <span className="sp">{BG_PERIOD} · 予算／実績／達成率／前年比 · 月次</span>
       </div>
+
+      {latest && (
+        <InsightBar>
+          {cd === "all" ? "全社" : "この店舗"}の最新月（{fmtYm(latest.ym)}）は達成率 <b>{latest.rate}%</b>・前年比 <b>{num(latest.preRate)}%</b>。
+          {latest.rate >= 100 ? "予算を達成しています。" : `予算に対し ${yen(Math.abs(latest.sales - latest.budget))} 不足。`}
+        </InsightBar>
+      )}
 
       {/* ツールバー */}
       <div className="card" style={{ padding: "12px 14px", marginBottom: 14, display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-end" }}>

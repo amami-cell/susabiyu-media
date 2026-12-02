@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import {
   DA_PERIOD, DA_NOTE, DA_STORES, daView, daYms, fmtYm, yen,
   type DAMonth,
@@ -65,7 +67,7 @@ function MultiLine({ yms, series, fmt, h = 180 }: { yms: string[]; series: { nam
 }
 
 export default function DrinkAttach() {
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
   const view = useMemo(() => daView(cd), [cd]);
   const yms = useMemo(() => daYms(view.months), [view]);
   const rows = yms.map((ym) => view.months[ym] as DAMonth);
@@ -86,6 +88,13 @@ export default function DrinkAttach() {
         <h2>ドリンク・アタッチ率</h2>
         <span style={{ fontSize: 11.5, color: "var(--faint,#687486)" }}>{DA_PERIOD}・ドリンク構成比と一人当たり杯数</span>
       </div>
+
+      {last && (
+        <InsightBar>
+          {cd === "all" ? "全社" : "この店舗"}の直近 ドリンク比率は <b>{pct(last.drinkRatio)}</b>、一人当たり <b>{last.cups.toFixed(2)}杯</b>。
+          ドリンクは粗利率が高く、1杯の底上げが利益に直結します。
+        </InsightBar>
+      )}
 
       <div className="card" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <label style={{ fontSize: 12, color: "var(--muted,#8a93a0)", fontWeight: 600 }}>店舗

@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
 import MonthLine from "@/components/charts/MonthLine";
 import { BD_PERIOD, BD_NOTE, BD_STORES, bdView, bdYms, fmtYm, type BandMonth } from "@/lib/band";
@@ -7,7 +8,7 @@ import { BD_PERIOD, BD_NOTE, BD_STORES, bdView, bdYms, fmtYm, type BandMonth } f
 const LC = "#f47230", DC = "#257de0", NC = "#6b7482";
 
 export default function BandMix() {
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
   const view = useMemo(() => bdView(cd), [cd]);
   const yms = useMemo(() => bdYms(view.months), [view]);
   const rows = yms.map((ym) => view.months[ym] as BandMonth);

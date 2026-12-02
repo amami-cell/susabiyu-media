@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import {
   DP_PERIOD, DP_STORES, DP_CAT_ORDER, DP_CAT_LAB, DP_CAT_COLOR,
   getView, sortedYms, deptRanking, yen, oku, fmtYm,
@@ -8,7 +10,7 @@ import {
 } from "@/lib/dept";
 
 export default function Dept() {
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
   const view = useMemo(() => getView(cd), [cd]);
   const yms = useMemo(() => sortedYms(view.months), [view]);
   const ranking = useMemo(() => cd === "all" ? [] : deptRanking(cd), [cd]);
@@ -49,6 +51,17 @@ export default function Dept() {
         <h2>部門別売上</h2>
         <span className="sp">{DP_PERIOD} · カテゴリ／部門別の月次推移 · 税抜</span>
       </div>
+
+      {comp.tot > 0 && (() => {
+        const top = DP_CAT_ORDER.map((c) => ({ c, v: comp.agg[c] || 0 })).sort((a, b) => b.v - a.v)[0];
+        if (!top || !top.v) return null;
+        return (
+          <InsightBar>
+            {cd === "all" ? "全社" : "この店舗"}で最も売上構成比が高い部門は <b>{DP_CAT_LAB[top.c]}</b>（<b>{Math.round((top.v / comp.tot) * 100)}%</b>）。
+            主力部門の価格・品揃えが全体の売上を左右します。
+          </InsightBar>
+        );
+      })()}
 
       <div className="card" style={{ padding: "12px 14px", marginBottom: 14, display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-end" }}>
         <label style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--ink2,#5b6472)" }}>

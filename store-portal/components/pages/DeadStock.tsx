@@ -1,13 +1,15 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import { DS_PERIOD, DS_NOTE, DS_STORES, CAT_LAB, type DeadStore } from "@/lib/deadstock";
 
 const THS = [1, 2, 3, 5];
 
 export default function DeadStock() {
   const [th, setTh] = useState(1);
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
 
   const ranking = useMemo(() => [...DS_STORES].sort((a, b) => b.th[th] - a.th[th]), [th]);
   const totalDead = useMemo(() => DS_STORES.reduce((x, s) => x + s.th[th], 0), [th]);
@@ -21,6 +23,13 @@ export default function DeadStock() {
         <h2>死に筋抽出（改廃候補）</h2>
         <span style={{ fontSize: 11.5, color: "var(--faint,#687486)" }}>{DS_PERIOD}・Cランク×低出数</span>
       </div>
+
+      {ranking.length > 0 && (
+        <InsightBar>
+          全23店で出数 ≤{th}点/月 の改廃候補は <b>{totalDead.toLocaleString()}品</b>。最多は <b>{ranking[0].nm}</b>（{ranking[0].th[th]}品）。
+          整理でメニュー数を絞ると、オペレーション負荷と食材ロスを減らせます。
+        </InsightBar>
+      )}
 
       <div className="card" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <span style={{ fontSize: 12, color: "var(--muted,#8a93a0)", fontWeight: 600 }}>出数しきい値</span>

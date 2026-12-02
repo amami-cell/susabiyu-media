@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import {
   UP_PERIOD, UP_NOTE, UP_STORES, upView, upYms, fmtYm, yen, oku,
   type UPMonth,
@@ -73,7 +75,7 @@ function MiniTrend({ title, yms, vals, color, fmt, unit }: { title: string; yms:
 }
 
 export default function UnitPrice() {
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
   const view = useMemo(() => upView(cd), [cd]);
   const yms = useMemo(() => upYms(view.months), [view]);
   const rows = yms.map((ym) => view.months[ym] as UPMonth);
@@ -94,6 +96,14 @@ export default function UnitPrice() {
         <h2>客単価トレンド＆分解</h2>
         <span style={{ fontSize: 11.5, color: "var(--faint,#687486)" }}>{UP_PERIOD}・人単価=一人当たり品数×一品単価</span>
       </div>
+
+      {last && (
+        <InsightBar>
+          {cd === "all" ? "全社" : "この店舗"}の直近 人単価は <b>{nin(last.ninTanka)}</b>
+          {prev ? `（前月比 ${delta(last.ninTanka, prev.ninTanka) >= 0 ? "+" : "−"}${nin(Math.abs(delta(last.ninTanka, prev.ninTanka)))}）` : ""}。
+          一人当たり <b>{last.perItem.toFixed(2)}点</b> × 一品 <b>{nin(last.itemPrice)}</b> の分解。品数と単価どちらで伸ばすかが施策の分かれ目です。
+        </InsightBar>
+      )}
 
       <div className="card" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
         <label style={{ fontSize: 12, color: "var(--muted,#8a93a0)", fontWeight: 600 }}>店舗

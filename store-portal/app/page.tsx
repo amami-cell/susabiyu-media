@@ -154,6 +154,21 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
     onLogout();
   }, [onLogout]);
 
+  // 会議用エクスポート：印刷ダイアログ（PDF保存可）。印刷時は視認性のため一時的にライトへ。
+  const exportPrint = useCallback(() => {
+    setAppTheme((prev) => {
+      if (prev !== "ai") {
+        setTimeout(() => {
+          window.print();
+          setAppTheme(prev);
+        }, 300);
+        return "ai";
+      }
+      setTimeout(() => window.print(), 100);
+      return prev;
+    });
+  }, []);
+
   const renderPage = () => {
     switch (page) {
       case "dashboard": return <Dashboard />;
@@ -234,6 +249,13 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       />
 
       <main className="main">{renderPage()}</main>
+
+      {page !== "dashboard" && (
+        <button className="print-fab" onClick={exportPrint} title="この画面を印刷／PDFで保存（会議用）" aria-label="印刷・PDF出力">
+          <Icon name="Printer" size={16} />
+          <span>PDF / 印刷</span>
+        </button>
+      )}
 
       {mobileOpen && <div className="scrim show" onClick={() => setMobileOpen(false)} style={{ zIndex: 35 }} />}
 

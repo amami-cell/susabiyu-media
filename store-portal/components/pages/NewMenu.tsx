@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import MonthLine from "@/components/charts/MonthLine";
 import { NM_NOTE, NM_RANGE, NM_MONTHS, NM_COUNT, NM_ITEMS, fmtYm, type NewItem } from "@/lib/newmenu";
 
@@ -39,6 +40,16 @@ export default function NewMenu() {
         <h2>新メニュー立ち上がり</h2>
         <span style={{ fontSize: 11.5, color: "var(--faint,#687486)" }}>{NM_RANGE[0]}〜{NM_RANGE[1]}・全社・品目別月次出数</span>
       </div>
+
+      {NM_ITEMS.length > 0 && (() => {
+        const top = [...NM_ITEMS].sort((a, b) => b.recent3 - a.recent3)[0];
+        return (
+          <InsightBar>
+            期間中に <b>{NM_COUNT.toLocaleString()}品</b> の新メニューが登場。直近3ヶ月の出数が最も多いのは <b>{top.nm}</b>（{top.recent3.toLocaleString()}点）。
+            初速が出た商品は早めに定番化、伸びない商品は差し替えの判断を。
+          </InsightBar>
+        );
+      })()}
       <div className="card" style={{ fontSize: 11.5, color: "var(--faint,#687486)", display: "inline-flex", alignItems: "center", gap: 5 }}>
         <Icon name="Info" size={13} />{NM_NOTE}
       </div>

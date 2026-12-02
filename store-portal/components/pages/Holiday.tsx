@@ -1,5 +1,6 @@
 "use client";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import { HL_NOTE, HL_RANGE, HL_DAYS, HL_CLASS, HL_DOW, HL_EVES, HL_ORDER, oku } from "@/lib/holiday";
 
 const WD = ["月", "火", "水", "木", "金", "土", "日"];
@@ -17,6 +18,13 @@ export default function Holiday() {
         <h2>連休・祝前日 効果</h2>
         <span style={{ fontSize: 11.5, color: "var(--faint,#687486)" }}>{HL_RANGE[0]}〜{HL_RANGE[1]}・全社日商を日区分で集計</span>
       </div>
+
+      {eve && sat && (
+        <InsightBar>
+          休前日（翌日休）の日商は平日比 <b>+{eve.upliftVsWeekday}%</b>、土曜は +{sat.upliftVsWeekday}%。
+          連休前・祝前日は仕込み・シフト・予約枠を厚くすると取りこぼしを防げます。
+        </InsightBar>
+      )}
       <div className="card" style={{ fontSize: 11.5, color: "var(--faint,#687486)", display: "inline-flex", alignItems: "center", gap: 5 }}>
         <Icon name="Info" size={13} />{HL_NOTE}（{HL_DAYS}日分）
       </div>

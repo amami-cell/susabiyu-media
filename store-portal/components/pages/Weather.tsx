@@ -1,5 +1,6 @@
 "use client";
 import { Icon } from "@/components/Icon";
+import { InsightBar } from "@/components/InsightBar";
 import { WX_NOTE, WX_LOC, WX_RANGE, WX_RAIN, WX_TEMP, WX_RAIN_ORDER, WX_TEMP_ORDER, type WxClass } from "@/lib/weather";
 
 const RCOL: Record<string, string> = { dry: "#f2a600", light: "#60a5fa", rain: "#257de0", heavy: "#1e3a8a" };
@@ -33,6 +34,13 @@ export default function Weather() {
         <h2>天候 × 日商</h2>
         <span style={{ fontSize: 11.5, color: "var(--faint,#687486)" }}>{WX_RANGE[0]}〜{WX_RANGE[1]}・{WX_LOC}基準・曜日調整後</span>
       </div>
+
+      {cold && heavy && (
+        <InsightBar>
+          日商が最も落ちるのは <b>寒い日（10℃未満）で ▲{(100 - cold.idx).toFixed(1)}%</b>、大雨（30mm+）の日は ▲{(100 - heavy.idx).toFixed(1)}%（曜日平均比）。
+          荒天・寒波予報の日は予約／デリバリー強化や温メニュー訴求が有効です。
+        </InsightBar>
+      )}
       <div className="card" style={{ fontSize: 11.5, color: "var(--faint,#687486)", display: "inline-flex", alignItems: "center", gap: 5 }}>
         <Icon name="Info" size={13} />{WX_NOTE}
       </div>

@@ -1,11 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
 import MonthLine from "@/components/charts/MonthLine";
 import { CO_PERIOD, CO_NOTE, CO_STORES, coView, coYms, fmtYm, oku, type CourseMonth } from "@/lib/course";
 
 export default function Course() {
-  const [cd, setCd] = useState("all");
+  const [cd, setCd] = useStoreFilter();
   const view = useMemo(() => coView(cd), [cd]);
   const yms = useMemo(() => coYms(view.months), [view]);
   const rows = yms.map((ym) => view.months[ym] as CourseMonth);

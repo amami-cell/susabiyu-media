@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { CM_PERIOD, CM_NOTE, CM_CATS, CM_LAB, CM_ROWS, CM_GSHARE, type CatRow } from "@/lib/catmap";
+import { drillToStore } from "@/lib/ui";
 
 export default function CatMap() {
   const [sortCat, setSortCat] = useState<string>("total");
@@ -43,7 +44,11 @@ export default function CatMap() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.cd}>
-                  <td style={{ fontWeight: 600 }}>{r.nm}</td>
+                  <td style={{ fontWeight: 600 }}>
+                    <button className="drill-link" onClick={() => drillToStore(r.cd, "dept")} title={`${r.nm} の部門別売上へ`}>
+                      {r.nm}<Icon name="ArrowUpRight" size={12} />
+                    </button>
+                  </td>
                   <td style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", color: "var(--muted,#8a93a0)" }}>¥{oku(r.total)}</td>
                   {CM_CATS.map((c) => { const cs = cell(r, c); return (
                     <td key={c} style={{ textAlign: "right", fontVariantNumeric: "tabular-nums", background: cs.bg, color: cs.strong ? "#fff" : undefined, fontWeight: cs.strong ? 700 : 400 }}>

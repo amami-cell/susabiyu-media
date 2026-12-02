@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useStoreFilter } from "@/lib/ui";
 import { Icon } from "@/components/Icon";
 import { InsightBar } from "@/components/InsightBar";
+import ExportCsv from "@/components/ExportCsv";
 import { DS_PERIOD, DS_NOTE, DS_STORES, CAT_LAB, type DeadStore } from "@/lib/deadstock";
 
 const THS = [1, 2, 3, 5];
@@ -79,7 +80,16 @@ export default function DeadStock() {
         </div>
       ) : (
         <div className="card">
-          <h3><Icon name="TableProperties" size={15} />{store.nm} の改廃候補（出数≤{th}・{items.length}品／全{store.total}品）</h3>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <h3 style={{ margin: 0, flex: 1 }}><Icon name="TableProperties" size={15} />{store.nm} の改廃候補（出数≤{th}・{items.length}品／全{store.total}品）</h3>
+            <ExportCsv
+              filename={`改廃候補_${store.nm}`}
+              rows={() => [
+                ["メニュー", "カテゴリ", "出数", "売上", "原価率(%)"],
+                ...items.map((it) => [it.n, CAT_LAB[it.cat] || it.cat, it.q, it.s, it.c]),
+              ]}
+            />
+          </div>
           <div className="tbl-wrap" style={{ boxShadow: "none" }}>
             <table style={{ minWidth: 560 }}>
               <thead><tr><th>メニュー</th><th>カテゴリ</th><th style={{ textAlign: "right" }}>出数</th><th style={{ textAlign: "right" }}>売上</th><th style={{ textAlign: "right" }}>原価率</th></tr></thead>

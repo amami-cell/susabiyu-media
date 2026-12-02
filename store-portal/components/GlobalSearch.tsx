@@ -106,6 +106,7 @@ export default function GlobalSearch() {
           placeholder="ページ・指標・店舗から探す（例：客単価 / 死に筋 / 店舗名）"
           aria-label="横断検索"
         />
+        {!q && <kbd className="search-kbd" title="「/」で検索にフォーカス">/</kbd>}
       </div>
       {q.trim() && (
         <div className="gsearch-res">

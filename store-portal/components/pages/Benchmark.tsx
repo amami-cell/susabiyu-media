@@ -4,6 +4,7 @@ import { Icon } from "@/components/Icon";
 import { BM_PERIOD, BM_NOTE, BM_ROWS, BM_GROUP, BM_METRICS, type MetricKey, type BenchRow } from "@/lib/benchmark";
 import { drillToStore } from "@/lib/ui";
 import { InsightBar } from "@/components/InsightBar";
+import ExportCsv from "@/components/ExportCsv";
 
 export default function Benchmark() {
   const [sortKey, setSortKey] = useState<MetricKey>("getsusho");
@@ -52,7 +53,7 @@ export default function Benchmark() {
         if (!top || !avg) return null;
         return (
           <InsightBar>
-            月商トップは <b>{top.nm}</b>（{gMet.fmt(top.getsusho)}）。全社平均 {gMet.fmt(avg)} の <b>{(top.getsusho / avg).toFixed(1)}倍</b>。店舗名クリックでその店の部門別へ。
+            月商トップは <b>{top.nm}</b>（{gMet.fmt(top.getsusho)}）。全社平均 {gMet.fmt(avg)} の <b>{(top.getsusho / avg).toFixed(1)}倍</b>。店舗名クリックでその店の店舗カルテへ。
           </InsightBar>
         );
       })()}
@@ -78,9 +79,9 @@ export default function Benchmark() {
               <span style={{ width: 150, flex: "0 0 auto", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 12 }}>
                 <b style={{ color: "var(--muted,#8a93a0)", marginRight: 6 }}>{i + 1}</b>
                 <span className="drill-link" role="link" tabIndex={0}
-                  onClick={() => drillToStore(r.cd, "dept")}
-                  onKeyDown={(e) => { if (e.key === "Enter") drillToStore(r.cd, "dept"); }}
-                  title={`${r.nm} の部門別売上へ`}>{r.nm}</span>
+                  onClick={() => drillToStore(r.cd, "storecard")}
+                  onKeyDown={(e) => { if (e.key === "Enter") drillToStore(r.cd, "storecard"); }}
+                  title={`${r.nm} の店舗カルテへ`}>{r.nm}</span>
               </span>
               <span className="bar-track" style={{ position: "relative" }}>
                 <span className="bar-fill" style={{ width: (r[metric] / maxV * 100) + "%", background: met.color }} />
@@ -94,7 +95,16 @@ export default function Benchmark() {
 
       {/* 全指標テーブル */}
       <div className="card">
-        <h3><Icon name="TableProperties" size={15} />全指標テーブル（列クリックで並替。<span style={{ color: "var(--ok,#15803d)" }}>緑=上位</span>／<span style={{ color: "var(--warn,#b45309)" }}>橙=下位</span>）</h3>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+          <h3 style={{ margin: 0, flex: 1 }}><Icon name="TableProperties" size={15} />全指標テーブル（列クリックで並替。<span style={{ color: "var(--ok,#15803d)" }}>緑=上位</span>／<span style={{ color: "var(--warn,#b45309)" }}>橙=下位</span>）</h3>
+          <ExportCsv
+            filename="店舗間ベンチマーク"
+            rows={() => [
+              ["店舗コード", "店舗", ...BM_METRICS.map((m) => m.label)],
+              ...sorted.map((r) => [r.cd, r.nm, ...BM_METRICS.map((m) => r[m.key])]),
+            ]}
+          />
+        </div>
         <div className="tbl-wrap" style={{ boxShadow: "none" }}>
           <table style={{ minWidth: 720 }}>
             <thead>
@@ -113,8 +123,8 @@ export default function Benchmark() {
                   <td style={{ fontWeight: 600 }}>
                     <button
                       className="drill-link"
-                      onClick={() => drillToStore(r.cd, "dept")}
-                      title={`${r.nm} の部門別売上へ（店舗フィルター連動）`}
+                      onClick={() => drillToStore(r.cd, "storecard")}
+                      title={`${r.nm} の店舗カルテへ`}
                     >
                       {r.nm}<Icon name="ArrowUpRight" size={12} />
                     </button>

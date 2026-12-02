@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { InsightBar } from "@/components/InsightBar";
+import ExportCsv from "@/components/ExportCsv";
 import {
   ABC_STORES, ABC_PERIOD, ABC_CATS, CAT_LABEL, getStoreDetail, getBlankDeptAlerts, yen,
   type AbcRow, type Rank, type CatKey,
@@ -235,6 +236,15 @@ export default function AbcAnalysis() {
       )}
 
       {/* 明細テーブル */}
+      <div style={{ display: "flex", justifyContent: "flex-end", margin: "0 0 8px" }}>
+        <ExportCsv
+          filename={`ABC分析_${store}`}
+          rows={() => [
+            ["メニュー", "カテゴリ", "部門", "販売数", "売上(税抜)", "原価率(%)", "構成比(%)", "累計構成比(%)", "ランク"],
+            ...rows.map((x) => [x.menu, CAT_LABEL[x.cat], x.dept, x.qty, x.sales, x.cost, x.kosei, x.cum, x.rank]),
+          ]}
+        />
+      </div>
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         <div style={{ overflowX: "auto", maxHeight: "58vh" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>

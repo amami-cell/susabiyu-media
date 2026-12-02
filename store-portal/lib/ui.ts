@@ -43,6 +43,53 @@ export function drillToStore(cd: string, page = "dept") {
   }
 }
 
+// ── お気に入り & 最近見たページ（クイックアクセス） ───────────────
+const FAV_KEY = "nav-favorites";
+const REC_KEY = "nav-recents";
+const REC_MAX = 6;
+
+function loadArr(key: string): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+interface NavMemState {
+  favorites: string[];
+  recents: string[];
+  toggleFav: (k: string) => void;
+  pushRecent: (k: string) => void;
+}
+
+export const useNavMem = create<NavMemState>((set, get) => ({
+  favorites: [],
+  recents: [],
+  toggleFav: (k) => {
+    const cur = get().favorites;
+    const next = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(next)); } catch { /* no-op */ }
+    set({ favorites: next });
+  },
+  pushRecent: (k) => {
+    if (!k || k === "dashboard") return;
+    const next = [k, ...get().recents.filter((x) => x !== k)].slice(0, REC_MAX);
+    try { localStorage.setItem(REC_KEY, JSON.stringify(next)); } catch { /* no-op */ }
+    set({ recents: next });
+  },
+}));
+
+let navMemHydrated = false;
+export function useNavMemHydrate() {
+  useEffect(() => {
+    if (navMemHydrated) return;
+    navMemHydrated = true;
+    useNavMem.setState({ favorites: loadArr(FAV_KEY), recents: loadArr(REC_KEY) });
+  }, []);
+}
+
 let hydrated = false;
 
 // useState と同じ戻り値の形で使えるフック。全社=「all」。

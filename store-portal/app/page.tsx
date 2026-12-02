@@ -1,12 +1,16 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useSync } from "@/lib/useSync";
+import { useNavMem, useNavMemHydrate } from "@/lib/ui";
 import { PAGE_TITLES, NAV } from "@/lib/nav";
 import Sidebar from "@/components/Sidebar";
 import Drawer from "@/components/Drawer";
 import Login from "@/components/Login";
 import Dashboard from "@/components/pages/Dashboard";
 import Stores from "@/components/pages/Stores";
+import StoreCard from "@/components/pages/StoreCard";
+import Compare from "@/components/pages/Compare";
+import RelatedLinks from "@/components/RelatedLinks";
 import Schedule from "@/components/pages/Schedule";
 import Changes from "@/components/pages/Changes";
 import Tasks from "@/components/pages/Tasks";
@@ -87,10 +91,14 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
   const [build, setBuild] = useState<{ commit: string; builtAt: string }>({ commit: "", builtAt: "" });
   const [updateAvailable, setUpdateAvailable] = useState(false);
 
+  useNavMemHydrate();
+
   useEffect(() => {
     const read = () => {
       const h = location.hash.slice(1);
-      setPage(VALID.has(h) ? h : "dashboard");
+      const valid = VALID.has(h) ? h : "dashboard";
+      setPage(valid);
+      useNavMem.getState().pushRecent(valid);
       window.scrollTo(0, 0);
       setMobileOpen(false);
     };
@@ -102,6 +110,45 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
   useEffect(() => {
     try {
       if (document.documentElement.hasAttribute("data-nav-collapsed")) setCollapsed(true);
+    } catch {}
+  }, []);
+
+  // キーボードショートカット：「/」で検索、「h」でホーム（入力中は無効）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const tag = (t?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || t?.isContentEditable) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        const h = location.hash.slice(1);
+        if (h && h !== "dashboard") location.hash = "dashboard";
+        setTimeout(() => {
+          const el = document.querySelector<HTMLInputElement>(".gsearch input");
+          el?.focus();
+        }, 130);
+      } else if (e.key === "h" || e.key === "H") {
+        location.hash = "dashboard";
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // テーマ記憶：前回選択したダーク/ライトを復元
+  useEffect(() => {
+    try {
+      const t = localStorage.getItem("app-theme");
+      if (t === "ai" || t === "ai-dark") setAppTheme(t);
+    } catch {}
+  }, []);
+
+  // ユーザーのテーマ切替は永続化（印刷時の一時トグルは setAppTheme を直接使い永続化しない）
+  const setTheme = useCallback((t: "ai-dark" | "ai") => {
+    setAppTheme(t);
+    try {
+      localStorage.setItem("app-theme", t);
     } catch {}
   }, []);
 
@@ -132,6 +179,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
     try {
       navigator.sendBeacon?.("/api/access", new Blob([JSON.stringify({ page: k, at: Date.now() })], { type: "application/json" }));
     } catch {}
+    useNavMem.getState().pushRecent(k);
     if (location.hash.slice(1) !== k) location.hash = k;
     else setPage(k);
   }, []);
@@ -173,6 +221,8 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
     switch (page) {
       case "dashboard": return <Dashboard />;
       case "stores": return <Stores onOpen={setDrawerStore} />;
+      case "storecard": return <StoreCard />;
+      case "compare": return <Compare />;
       case "schedule": return <Schedule />;
       case "change": return <Changes />;
       case "tasks": return <Tasks />;
@@ -243,12 +293,15 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
         onNavigate={navigate}
         onToggleCollapse={toggleCollapse}
         onCloseMobile={() => setMobileOpen(false)}
-        onSetTheme={setAppTheme}
+        onSetTheme={setTheme}
         onLogout={doLogout}
         build={build}
       />
 
-      <main className="main">{renderPage()}</main>
+      <main className="main">
+        {renderPage()}
+        {page !== "dashboard" && <RelatedLinks page={page} />}
+      </main>
 
       {page !== "dashboard" && (
         <button className="print-fab" onClick={exportPrint} title="この画面を印刷／PDFで保存（会議用）" aria-label="印刷・PDF出力">

@@ -1,9 +1,11 @@
 "use client";
 import { useStore } from "@/lib/store";
+import { useNavMem } from "@/lib/ui";
 import { Icon } from "../Icon";
 import GlobalSearch from "../GlobalSearch";
 import HomeKpi from "../HomeKpi";
 import HomeAlerts from "../HomeAlerts";
+import QuickAccess from "../QuickAccess";
 
 type Tile = { k: string; icon: string; t: string; d: string };
 type Group = { sec: string; color: string; tiles: Tile[] };
@@ -60,6 +62,8 @@ const GROUPS: Group[] = [
 
 export default function Dashboard() {
   const user = useStore((s) => s.collections.user);
+  const favorites = useNavMem((s) => s.favorites);
+  const toggleFav = useNavMem((s) => s.toggleFav);
   const total = GROUPS.reduce((n, g) => n + g.tiles.length, 0);
 
   return (
@@ -73,6 +77,8 @@ export default function Dashboard() {
 
       <HomeAlerts />
 
+      <QuickAccess />
+
       <GlobalSearch />
 
       {GROUPS.map((g) => (
@@ -83,17 +89,28 @@ export default function Dashboard() {
             <span style={{ fontSize: 11, color: "var(--muted,#8a93a0)" }}>{g.tiles.length}</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(210px,1fr))", gap: 12 }}>
-            {g.tiles.map((t) => (
-              <a key={t.k} href={`#${t.k}`} className="card" style={{ textDecoration: "none", color: "inherit", padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
-                <span style={{ width: 38, height: 38, borderRadius: 10, background: g.color + "1a", color: g.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <Icon name={t.icon} size={20} />
-                </span>
-                <span style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: 14 }}>{t.t}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--muted,#8a93a0)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.d}</div>
-                </span>
-              </a>
-            ))}
+            {g.tiles.map((t) => {
+              const fav = favorites.includes(t.k);
+              return (
+                <a key={t.k} href={`#${t.k}`} className="card tile-card" style={{ textDecoration: "none", color: "inherit", padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer", position: "relative" }}>
+                  <span style={{ width: 38, height: 38, borderRadius: 10, background: g.color + "1a", color: g.color, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <Icon name={t.icon} size={20} />
+                  </span>
+                  <span style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>{t.t}</div>
+                    <div style={{ fontSize: 11.5, color: "var(--muted,#8a93a0)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.d}</div>
+                  </span>
+                  <button
+                    className={`tile-fav${fav ? " on" : ""}`}
+                    title={fav ? "お気に入りから外す" : "お気に入りに追加"}
+                    aria-label="お気に入り"
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleFav(t.k); }}
+                  >
+                    <Icon name="Star" size={15} />
+                  </button>
+                </a>
+              );
+            })}
           </div>
         </div>
       ))}

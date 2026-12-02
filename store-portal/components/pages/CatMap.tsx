@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { CM_PERIOD, CM_NOTE, CM_CATS, CM_LAB, CM_ROWS, CM_GSHARE, type CatRow } from "@/lib/catmap";
 import { drillToStore } from "@/lib/ui";
+import ExportCsv from "@/components/ExportCsv";
 
 export default function CatMap() {
   const [sortCat, setSortCat] = useState<string>("total");
@@ -30,6 +31,15 @@ export default function CatMap() {
         <Icon name="Info" size={13} />{CM_NOTE} 列見出しクリックでその比率順に並替。
       </div>
       <div className="card">
+        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 8 }}>
+          <ExportCsv
+            filename="店舗別カテゴリ構成比"
+            rows={() => [
+              ["店舗コード", "店舗", "月商", ...CM_CATS.map((c) => CM_LAB[c] || c)],
+              ...rows.map((r) => [r.cd, r.nm, r.total, ...CM_CATS.map((c) => r.share[c] || 0)]),
+            ]}
+          />
+        </div>
         <div className="tbl-wrap" style={{ boxShadow: "none" }}>
           <table style={{ minWidth: 680 }}>
             <thead>
@@ -45,7 +55,7 @@ export default function CatMap() {
               {rows.map((r) => (
                 <tr key={r.cd}>
                   <td style={{ fontWeight: 600 }}>
-                    <button className="drill-link" onClick={() => drillToStore(r.cd, "dept")} title={`${r.nm} の部門別売上へ`}>
+                    <button className="drill-link" onClick={() => drillToStore(r.cd, "storecard")} title={`${r.nm} の店舗カルテへ`}>
                       {r.nm}<Icon name="ArrowUpRight" size={12} />
                     </button>
                   </td>

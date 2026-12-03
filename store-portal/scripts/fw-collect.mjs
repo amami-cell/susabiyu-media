@@ -85,19 +85,24 @@ function classifyDept(name) {
       // fn28 ABC（メニュー明細）
       const abc = await post({ tenpoCd: "'" + cd + "'", fromDate: FROM, toDate: TO, weekCdCsv: "", isHoliday: false, displayFlag: 0, zeroOut: 1, analysisType: 1, groupType: 0, sortType: 0, functionId: 28, phpCallClassName: "SearchAbcAnalysis", category: "sales", requestMethod: "POST" });
       const items = (abc.detailData || [])[0] || [];
-      // fn214 日報（月別・前年付き）：客数・売上・前年を合算
+      // fn214 日報（月別・前年付き）：客数・売上・前年を合算、曜日別客数も集計
       let kyaku = 0, salesTax = 0, preKyaku = 0, preSales = 0;
+      const dow = { 月: 0, 火: 0, 水: 0, 木: 0, 金: 0, 土: 0, 日: 0 };
       for (const m of months) {
         try {
           const j = await post({ tenpoCd: cd, salesType: "0", compareType: "0", franchise: "0", year, month: m, functionId: 214, phpCallClassName: "SearchMonthlyDailySalesEachDay", category: "sales", requestMethod: "POST" });
-          for (const d of j.eachDayData || []) { kyaku += +d.kyaku_su || 0; salesTax += +d.sales || 0; preKyaku += +d.pre_kyaku_su || 0; preSales += +d.pre_sales || 0; }
+          for (const d of j.eachDayData || []) {
+            const k = +d.kyaku_su || 0;
+            kyaku += k; salesTax += +d.sales || 0; preKyaku += +d.pre_kyaku_su || 0; preSales += +d.pre_sales || 0;
+            const w = d.week; if (w && dow[w] !== undefined) dow[w] += k;
+          }
         } catch (e) {}
         await new Promise((z) => setTimeout(z, 60));
       }
       // fn27 時間帯（レンジ集計）：時刻別客数
       let hours = [];
       try { const j = await post({ tenpoCd: cd, fromDate: FROM, toDate: TO, functionId: 27, phpCallClassName: "SalesHourly", category: "sales", requestMethod: "POST" }); hours = (j.data || []).map((x) => ({ h: +x.jikan, kyaku: +x.kyaku_su || 0 })); } catch (e) {}
-      return { items, kyaku, salesTax, preKyaku, preSales, hours };
+      return { items, kyaku, salesTax, preKyaku, preSales, hours, dow };
     }, { cd, FROM, TO, year, months });
 
     // ABC集計
@@ -132,6 +137,7 @@ function classifyDept(name) {
       yoyKyaku: raw.preKyaku > 0 ? Math.round((kyaku / raw.preKyaku) * 1000) / 10 : null,
       yoySales: raw.preSales > 0 ? Math.round((raw.salesTax / raw.preSales) * 1000) / 10 : null,
       bands,
+      dow: raw.dow,
       collectedAt: new Date().toISOString(),
     };
     const s = snap[cd];
@@ -158,6 +164,7 @@ function classifyDept(name) {
     "  kyaku: number; salesTaxIncl: number; kyakutanka: number;\n" +
     "  yoyKyaku: number | null; yoySales: number | null;\n" +
     "  bands: { lunch: number; idle: number; dinner: number; late: number };\n" +
+    "  dow: Record<string, number>;\n" +
     "  collectedAt: string;\n};\n" +
     "export const FW_SNAPSHOTS: Record<string, FwSnapshot> = ";
   writeFileSync(TS, head + JSON.stringify(merged, null, 1) + ";\n");

@@ -7,6 +7,7 @@ export type FwSnapshot = {
   kyaku: number; salesTaxIncl: number; kyakutanka: number;
   yoyKyaku: number | null; yoySales: number | null;
   bands: { lunch: number; idle: number; dinner: number; late: number };
+  dow: Record<string, number>;
   collectedAt: string;
 };
 export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
@@ -81,7 +82,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 92021,
    "late": 49182
   },
-  "collectedAt": "2026-12-03T09:42:44.727Z"
+  "dow": {
+   "月": 19369,
+   "火": 19037,
+   "水": 20088,
+   "木": 21216,
+   "金": 29340,
+   "土": 34170,
+   "日": 26538
+  },
+  "collectedAt": "2026-12-03T09:50:15.924Z"
  },
  "0001001": {
   "period": "2026/01/01〜2026/10/31",
@@ -154,7 +164,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 63222,
    "late": 35629
   },
-  "collectedAt": "2026-12-03T09:32:38.614Z"
+  "dow": {
+   "月": 13808,
+   "火": 13423,
+   "水": 14042,
+   "木": 13861,
+   "金": 22263,
+   "土": 25853,
+   "日": 19410
+  },
+  "collectedAt": "2026-12-03T09:52:22.815Z"
  },
  "0001089": {
   "period": "2026/01/01〜2026/10/31",
@@ -227,7 +246,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 28380,
    "late": 477
   },
-  "collectedAt": "2026-12-03T09:32:44.296Z"
+  "dow": {
+   "月": 3717,
+   "火": 3888,
+   "水": 3864,
+   "木": 3942,
+   "金": 6309,
+   "土": 6674,
+   "日": 4788
+  },
+  "collectedAt": "2026-12-03T09:52:27.977Z"
  },
  "0001725": {
   "period": "2026/01/01〜2026/10/31",
@@ -300,7 +328,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 75522,
    "late": 6058
   },
-  "collectedAt": "2026-12-03T09:32:50.240Z"
+  "dow": {
+   "月": 15905,
+   "火": 16399,
+   "水": 16200,
+   "木": 16687,
+   "金": 22497,
+   "土": 27016,
+   "日": 20678
+  },
+  "collectedAt": "2026-12-03T09:52:33.703Z"
  },
  "0001006": {
   "period": "2026/01/01〜2026/10/31",
@@ -373,7 +410,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 43590,
    "late": 6373
   },
-  "collectedAt": "2026-12-03T09:42:37.955Z"
+  "dow": {
+   "月": 7014,
+   "火": 7382,
+   "水": 7534,
+   "木": 7408,
+   "金": 13065,
+   "土": 14724,
+   "日": 9607
+  },
+  "collectedAt": "2026-12-03T09:50:09.559Z"
  },
  "0001069": {
   "period": "2026/01/01〜2026/10/31",
@@ -446,7 +492,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 15382,
    "late": 245
   },
-  "collectedAt": "2026-12-03T09:42:50.643Z"
+  "dow": {
+   "月": 3139,
+   "火": 3201,
+   "水": 3490,
+   "木": 3307,
+   "金": 5045,
+   "土": 4530,
+   "日": 3169
+  },
+  "collectedAt": "2026-12-03T09:50:21.555Z"
  },
  "0001097": {
   "period": "2026/01/01〜2026/10/31",
@@ -519,7 +574,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 46116,
    "late": 14198
   },
-  "collectedAt": "2026-12-03T09:42:56.821Z"
+  "dow": {
+   "月": 7376,
+   "火": 6875,
+   "水": 6720,
+   "木": 7143,
+   "金": 12951,
+   "土": 14939,
+   "日": 10011
+  },
+  "collectedAt": "2026-12-03T09:50:27.483Z"
  },
  "0001111": {
   "period": "2026/01/01〜2026/10/31",
@@ -592,7 +656,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 36337,
    "late": 15701
   },
-  "collectedAt": "2026-12-03T09:43:02.992Z"
+  "dow": {
+   "月": 6802,
+   "火": 6905,
+   "水": 6653,
+   "木": 7001,
+   "金": 11231,
+   "土": 12067,
+   "日": 8548
+  },
+  "collectedAt": "2026-12-03T09:50:33.441Z"
  },
  "0001131": {
   "period": "2026/01/01〜2026/10/31",
@@ -665,7 +738,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 18482,
    "late": 308
   },
-  "collectedAt": "2026-12-03T09:43:10.708Z"
+  "dow": {
+   "月": 4252,
+   "火": 4246,
+   "水": 4088,
+   "木": 4003,
+   "金": 5734,
+   "土": 8213,
+   "日": 6669
+  },
+  "collectedAt": "2026-12-03T09:50:39.386Z"
  },
  "0001137": {
   "period": "2026/01/01〜2026/10/31",
@@ -738,7 +820,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 29349,
    "late": 6698
   },
-  "collectedAt": "2026-12-03T09:43:16.848Z"
+  "dow": {
+   "月": 4920,
+   "火": 5379,
+   "水": 5563,
+   "木": 5853,
+   "金": 8456,
+   "土": 8245,
+   "日": 5990
+  },
+  "collectedAt": "2026-12-03T09:50:45.426Z"
  },
  "0001151": {
   "period": "2026/01/01〜2026/10/31",
@@ -811,7 +902,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 12809,
    "late": 1939
   },
-  "collectedAt": "2026-12-03T09:43:24.328Z"
+  "dow": {
+   "月": 1951,
+   "火": 1932,
+   "水": 1977,
+   "木": 1971,
+   "金": 4328,
+   "土": 4683,
+   "日": 2931
+  },
+  "collectedAt": "2026-12-03T09:50:52.714Z"
  },
  "0001154": {
   "period": "2026/01/01〜2026/10/31",
@@ -884,7 +984,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 9216,
    "late": 127
   },
-  "collectedAt": "2026-12-03T09:43:29.522Z"
+  "dow": {
+   "月": 1267,
+   "火": 1396,
+   "水": 1403,
+   "木": 1443,
+   "金": 1864,
+   "土": 2322,
+   "日": 1747
+  },
+  "collectedAt": "2026-12-03T09:50:57.694Z"
  },
  "0001160": {
   "period": "2026/01/01〜2026/10/31",
@@ -957,7 +1066,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 12730,
    "late": 2
   },
-  "collectedAt": "2026-12-03T09:43:34.636Z"
+  "dow": {
+   "月": 7856,
+   "火": 7128,
+   "水": 7935,
+   "木": 7176,
+   "金": 7968,
+   "土": 12301,
+   "日": 12260
+  },
+  "collectedAt": "2026-12-03T09:51:04.941Z"
  },
  "0001162": {
   "period": "2026/01/01〜2026/10/31",
@@ -1030,7 +1148,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 20343,
    "late": 3676
   },
-  "collectedAt": "2026-12-03T09:43:40.655Z"
+  "dow": {
+   "月": 3311,
+   "火": 3356,
+   "水": 3392,
+   "木": 3488,
+   "金": 5608,
+   "土": 5854,
+   "日": 3926
+  },
+  "collectedAt": "2026-12-03T09:51:10.921Z"
  },
  "0001163": {
   "period": "2026/01/01〜2026/10/31",
@@ -1103,7 +1230,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 27619,
    "late": 4870
   },
-  "collectedAt": "2026-12-03T09:43:46.010Z"
+  "dow": {
+   "月": 4022,
+   "火": 4255,
+   "水": 4418,
+   "木": 4279,
+   "金": 6515,
+   "土": 9023,
+   "日": 6702
+  },
+  "collectedAt": "2026-12-03T09:51:16.267Z"
  },
  "0001168": {
   "period": "2026/01/01〜2026/10/31",
@@ -1176,7 +1312,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 29137,
    "late": 348
   },
-  "collectedAt": "2026-12-03T09:43:52.163Z"
+  "dow": {
+   "月": 10918,
+   "火": 10709,
+   "水": 10698,
+   "木": 10859,
+   "金": 12109,
+   "土": 15165,
+   "日": 14390
+  },
+  "collectedAt": "2026-12-03T09:51:22.175Z"
  },
  "0001169": {
   "period": "2026/01/01〜2026/10/31",
@@ -1249,7 +1394,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 26009,
    "late": 1428
   },
-  "collectedAt": "2026-12-03T09:43:57.937Z"
+  "dow": {
+   "月": 4674,
+   "火": 4728,
+   "水": 4795,
+   "木": 4622,
+   "金": 6911,
+   "土": 8784,
+   "日": 6796
+  },
+  "collectedAt": "2026-12-03T09:51:27.957Z"
  },
  "0001712": {
   "period": "2026/01/01〜2026/10/31",
@@ -1322,7 +1476,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 18747,
    "late": 333
   },
-  "collectedAt": "2026-12-03T09:44:03.452Z"
+  "dow": {
+   "月": 3650,
+   "火": 3665,
+   "水": 3823,
+   "木": 3919,
+   "金": 4269,
+   "土": 4749,
+   "日": 4748
+  },
+  "collectedAt": "2026-12-03T09:51:33.383Z"
  },
  "0001713": {
   "period": "2026/01/01〜2026/10/31",
@@ -1395,7 +1558,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 10256,
    "late": 19
   },
-  "collectedAt": "2026-12-03T09:44:09.688Z"
+  "dow": {
+   "月": 8062,
+   "火": 6941,
+   "水": 7843,
+   "木": 7353,
+   "金": 7909,
+   "土": 13739,
+   "日": 15818
+  },
+  "collectedAt": "2026-12-03T09:51:39.428Z"
  },
  "0001728": {
   "period": "2026/01/01〜2026/10/31",
@@ -1468,7 +1640,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 17013,
    "late": 401
   },
-  "collectedAt": "2026-12-03T09:44:15.441Z"
+  "dow": {
+   "月": 5385,
+   "火": 5615,
+   "水": 5754,
+   "木": 5859,
+   "金": 7220,
+   "土": 7519,
+   "日": 7005
+  },
+  "collectedAt": "2026-12-03T09:51:45.039Z"
  },
  "0001729": {
   "period": "2026/01/01〜2026/10/31",
@@ -1541,7 +1722,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 13208,
    "late": 271
   },
-  "collectedAt": "2026-12-03T09:44:20.484Z"
+  "dow": {
+   "月": 2223,
+   "火": 2221,
+   "水": 2305,
+   "木": 2261,
+   "金": 3160,
+   "土": 4290,
+   "日": 3466
+  },
+  "collectedAt": "2026-12-03T09:51:50.001Z"
  },
  "0001739": {
   "period": "2026/01/01〜2026/10/31",
@@ -1614,7 +1804,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 16565,
    "late": 310
   },
-  "collectedAt": "2026-12-03T09:44:25.249Z"
+  "dow": {
+   "月": 4798,
+   "火": 4966,
+   "水": 5096,
+   "木": 5207,
+   "金": 6402,
+   "土": 6535,
+   "日": 5869
+  },
+  "collectedAt": "2026-12-03T09:51:54.856Z"
  },
  "0001742": {
   "period": "2026/01/01〜2026/10/31",
@@ -1687,7 +1886,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 20486,
    "late": 369
   },
-  "collectedAt": "2026-12-03T09:44:30.642Z"
+  "dow": {
+   "月": 3131,
+   "火": 3026,
+   "水": 3028,
+   "木": 3106,
+   "金": 4780,
+   "土": 6946,
+   "日": 5959
+  },
+  "collectedAt": "2026-12-03T09:52:00.198Z"
  },
  "0001743": {
   "period": "2026/01/01〜2026/10/31",
@@ -1760,7 +1968,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 47906,
    "late": 24643
   },
-  "collectedAt": "2026-12-03T09:44:36.390Z"
+  "dow": {
+   "月": 13192,
+   "火": 13084,
+   "水": 12938,
+   "木": 14033,
+   "金": 15818,
+   "土": 17949,
+   "日": 15994
+  },
+  "collectedAt": "2026-12-03T09:52:05.989Z"
  },
  "0001770": {
   "period": "2026/01/01〜2026/10/31",
@@ -1833,7 +2050,16 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 1215,
    "late": 6
   },
-  "collectedAt": "2026-12-03T09:44:40.619Z"
+  "dow": {
+   "月": 300,
+   "火": 271,
+   "水": 0,
+   "木": 759,
+   "金": 292,
+   "土": 888,
+   "日": 626
+  },
+  "collectedAt": "2026-12-03T09:52:10.137Z"
  },
  "0002004": {
   "period": "2026/01/01〜2026/10/31",
@@ -1906,6 +2132,15 @@ export const FW_SNAPSHOTS: Record<string, FwSnapshot> = {
    "dinner": 16955,
    "late": 2578
   },
-  "collectedAt": "2026-12-03T09:44:46.827Z"
+  "dow": {
+   "月": 5091,
+   "火": 5547,
+   "水": 5620,
+   "木": 5583,
+   "金": 9822,
+   "土": 8150,
+   "日": 5118
+  },
+  "collectedAt": "2026-12-03T09:52:16.249Z"
  }
 };

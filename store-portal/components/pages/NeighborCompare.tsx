@@ -22,6 +22,7 @@ const BANDS: [keyof FwSnapshot["bands"], string][] = [
   ["dinner", "ディナー(17-22)"],
   ["late", "深夜・早朝(22-10)"],
 ];
+const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 
 const norm = (s: string) => s.replace(/[\s　]/g, "");
 const CD_BY_NORM: Record<string, string> = Object.fromEntries(FW_STORES.map((s) => [norm(s.name), s.cd]));
@@ -218,6 +219,32 @@ export default function NeighborCompare() {
             </table>
           </div>
           <div className="abc-note">※ 時刻別客数(fn27)を4区分に集約した構成比。ディナー偏重／昼稼働の有無が店ごとに読み取れる。</div>
+        </div>
+      )}
+
+      {/* 曜日別構成 */}
+      {snapCols.length > 0 && (
+        <div className="card abc-detail">
+          <h3><span className="emoji">📅</span>曜日別構成（客数比・{period}）</h3>
+          <div className="tbl-wrap">
+            <table className="abc-table np-matrix">
+              <thead>
+                <tr><th className="rowh">曜日</th>{snapCols.map((c) => <th key={c.key} className={c.isTarget ? "cur" : ""}>{c.name}</th>)}</tr>
+              </thead>
+              <tbody>
+                {DOW.map((w) => (
+                  <tr key={w} className="sub">
+                    <td className="rowh" style={{ color: w === "土" || w === "日" ? "var(--crit)" : undefined }}>{w}</td>
+                    {snapCols.map((c) => {
+                      const dw = c.s!.dow; const tot = Object.values(dw).reduce((a, b) => a + b, 0);
+                      return <td key={c.key} className={c.isTarget ? "cur" : ""}>{tot > 0 ? pct(dw[w] ?? 0, tot).toFixed(1) + "%" : "—"}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="abc-note">※ 日報(fn214)の日別客数を曜日で集約した構成比。土日比率の高低・平日の谷が店ごとに読み取れる。</div>
         </div>
       )}
 

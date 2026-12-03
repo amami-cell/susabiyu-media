@@ -69,40 +69,73 @@ function classifyDept(name) {
   await p.locator("text=店舗業務").first().click({ force: true }).catch(() => {}); await p.waitForTimeout(1000);
   await p.locator("text=ABC分析").first().click({ force: true, timeout: 5000 }).catch(() => {}); await p.waitForTimeout(2000);
 
+  // fn214(日報・前年) の対象：year と months（FROM〜TO を同一年の月レンジとみなす）
+  const year = FROM.split("/")[0];
+  const mFrom = +FROM.split("/")[1], mTo = +TO.split("/")[1];
+  const months = [];
+  for (let m = mFrom; m <= mTo; m++) months.push(String(m));
+  // 時間帯バンド（時刻→帯）
+  const BANDS = { lunch: [10, 11, 12, 13], idle: [14, 15, 16], dinner: [17, 18, 19, 20, 21], late: [22, 23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9] };
+
   const snap = {};
   for (const cd of CDS) {
-    const data = await p.evaluate(async ({ cd, FROM, TO }) => {
+    const raw = await p.evaluate(async ({ cd, FROM, TO, year, months }) => {
       const URL = "https://www2.pros-asp.net/prosfj2/release/index/sales/gateway.php";
-      const r = await fetch(URL, { method: "POST", headers: { "content-type": "application/json" }, credentials: "include",
-        body: JSON.stringify({ tenpoCd: "'" + cd + "'", fromDate: FROM, toDate: TO, weekCdCsv: "", isHoliday: false, displayFlag: 0, zeroOut: 1, analysisType: 1, groupType: 0, sortType: 0, functionId: 28, phpCallClassName: "SearchAbcAnalysis", category: "sales", requestMethod: "POST" }) });
-      const j = await r.json();
-      return (j.detailData || [])[0] || [];
-    }, { cd, FROM, TO });
+      const post = (body) => fetch(URL, { method: "POST", headers: { "content-type": "application/json" }, credentials: "include", body: JSON.stringify(body) }).then((r) => r.json());
+      // fn28 ABC（メニュー明細）
+      const abc = await post({ tenpoCd: "'" + cd + "'", fromDate: FROM, toDate: TO, weekCdCsv: "", isHoliday: false, displayFlag: 0, zeroOut: 1, analysisType: 1, groupType: 0, sortType: 0, functionId: 28, phpCallClassName: "SearchAbcAnalysis", category: "sales", requestMethod: "POST" });
+      const items = (abc.detailData || [])[0] || [];
+      // fn214 日報（月別・前年付き）：客数・売上・前年を合算
+      let kyaku = 0, salesTax = 0, preKyaku = 0, preSales = 0;
+      for (const m of months) {
+        try {
+          const j = await post({ tenpoCd: cd, salesType: "0", compareType: "0", franchise: "0", year, month: m, functionId: 214, phpCallClassName: "SearchMonthlyDailySalesEachDay", category: "sales", requestMethod: "POST" });
+          for (const d of j.eachDayData || []) { kyaku += +d.kyaku_su || 0; salesTax += +d.sales || 0; preKyaku += +d.pre_kyaku_su || 0; preSales += +d.pre_sales || 0; }
+        } catch (e) {}
+        await new Promise((z) => setTimeout(z, 60));
+      }
+      // fn27 時間帯（レンジ集計）：時刻別客数
+      let hours = [];
+      try { const j = await post({ tenpoCd: cd, fromDate: FROM, toDate: TO, functionId: 27, phpCallClassName: "SalesHourly", category: "sales", requestMethod: "POST" }); hours = (j.data || []).map((x) => ({ h: +x.jikan, kyaku: +x.kyaku_su || 0 })); } catch (e) {}
+      return { items, kyaku, salesTax, preKyaku, preSales, hours };
+    }, { cd, FROM, TO, year, months });
 
-    let sales = 0, cost = 0, otoshi = 0, nomi = 0, items = 0;
+    // ABC集計
+    let sales = 0, cost = 0, otoshi = 0, nomi = 0, itemsN = 0;
     const byCat = { arakaruto: 0, lunch: 0, enkai: 0, tabehodai: 0, nomihodai: 0 };
     let hasDept = false;
     const menus = [];
-    for (const it of data) {
+    for (const it of raw.items) {
       const u = +it.uriage_gaku || 0, g = +it.genka_gaku || 0, q = +it.hanbai_su || 0;
       const nm = it.menu_name || "";
-      sales += u; cost += g; items++;
+      sales += u; cost += g; itemsN++;
       if (/お通し/.test(nm)) otoshi += q;
       if (/飲み放題|飲放|放題/.test(nm) && !/食べ放題/.test(nm)) nomi += q;
       if (it.deptname) { hasDept = true; byCat[classifyDept(it.deptname)] += u; }
       menus.push({ nm, q, sales: u });
     }
     menus.sort((a, c) => c.sales - a.sales);
+    // 時間帯バンド（客数）
+    const bands = { lunch: 0, idle: 0, dinner: 0, late: 0 };
+    for (const hr of raw.hours) for (const [band, hs] of Object.entries(BANDS)) if (hs.includes(hr.h)) bands[band] += hr.kyaku;
+    const kyaku = raw.kyaku;
     snap[cd] = {
       period: FROM + "〜" + TO,
       salesPretax: Math.round(sales),
       costRate: sales > 0 ? Math.round((cost / sales) * 1000) / 10 : 0,
-      otoshi, nomi, itemCount: items,
+      otoshi, nomi, itemCount: itemsN,
       byCat: hasDept ? byCat : null,
       top: menus.slice(0, 10),
+      kyaku,
+      salesTaxIncl: Math.round(raw.salesTax),
+      kyakutanka: kyaku > 0 ? Math.round(raw.salesTax / kyaku) : 0,
+      yoyKyaku: raw.preKyaku > 0 ? Math.round((kyaku / raw.preKyaku) * 1000) / 10 : null,
+      yoySales: raw.preSales > 0 ? Math.round((raw.salesTax / raw.preSales) * 1000) / 10 : null,
+      bands,
       collectedAt: new Date().toISOString(),
     };
-    console.log(`${cd}: 税抜¥${snap[cd].salesPretax.toLocaleString()} 原価率${snap[cd].costRate}% お通し${otoshi} 飲放${nomi} 部門${hasDept ? "有" : "無"}`);
+    const s = snap[cd];
+    console.log(`${cd}: 税抜¥${s.salesPretax.toLocaleString()} 原価率${s.costRate}% 客数${kyaku.toLocaleString()} 客単価¥${s.kyakutanka} YoY客数${s.yoyKyaku ?? "-"}% 時間帯[昼${bands.lunch}/夜${bands.dinner}] 部門${hasDept ? "有" : "無"}`);
     await new Promise((z) => setTimeout(z, 400));
   }
   await b.close();
@@ -121,7 +154,11 @@ function classifyDept(name) {
     "export type FwSnapshot = {\n" +
     "  period: string; salesPretax: number; costRate: number; otoshi: number; nomi: number;\n" +
     "  itemCount: number; byCat: Record<string, number> | null;\n" +
-    "  top: { nm: string; q: number; sales: number }[]; collectedAt: string;\n};\n" +
+    "  top: { nm: string; q: number; sales: number }[];\n" +
+    "  kyaku: number; salesTaxIncl: number; kyakutanka: number;\n" +
+    "  yoyKyaku: number | null; yoySales: number | null;\n" +
+    "  bands: { lunch: number; idle: number; dinner: number; late: number };\n" +
+    "  collectedAt: string;\n};\n" +
     "export const FW_SNAPSHOTS: Record<string, FwSnapshot> = ";
   writeFileSync(TS, head + JSON.stringify(merged, null, 1) + ";\n");
   console.log("書き出し:", OUT, "/", TS, "全", Object.keys(merged).length, "店");

@@ -1,4 +1,5 @@
 import type { Collections, Versions } from "./types";
+import { COUPON_PROMO_SEED } from "./couponData";
 
 // サーバー側のモックデータ。実アプリでは DB/外部APIに差し替える。
 // 店舗名は susabiyu-media グループの実店舗をデモとして使用。
@@ -14,7 +15,7 @@ export const DEPT_COLOR: Record<string, string> = {
 const PAGE_ACCESS: Record<string, boolean> = {
   dashboard: true, schedule: true, stores: true, media: true, reviews: true, idpw: true,
   vendors: true, equipment: true, vehicles: true, drawings: true, capex: true, properties: true,
-  promo: true, minutes: true, tasks: true, alerts: true, ms: true, change: true,
+  promo: true, minutes: true, tasks: true, alerts: true, ms: true, change: true, coupon: true, neighbor: true, abc: true,
   workflow: true, userreq: true, feedback: true, manual: true, corp: true, history: true, instagram: true,
 };
 
@@ -58,6 +59,7 @@ export const collections: Collections = {
     { id: "m5", store: "熊の鳥焼", source: "Google", rating: 4.5, reviews: 642, synced: true },
     { id: "m6", store: "梅田GOLD", source: "Instagram", rating: 0, reviews: 5400, synced: true },
   ],
+  couponPromo: COUPON_PROMO_SEED,
   reviews: [
     { id: "r1", store: "熊の鳥焼", source: "Google", rating: 5, date: "10/24", author: "K. Tanaka", text: "薪焼きの鶏が絶品。接客も丁寧で満足でした。" },
     { id: "r2", store: "すさび湯 梅田本店", source: "食べログ", rating: 4, date: "10/23", author: "ゲスト", text: "忘年会で利用。コスパ良い。個室が静かで良かった。" },

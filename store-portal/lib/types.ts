@@ -41,6 +41,21 @@ export interface MediaRow {
   synced: boolean;
 }
 
+export interface CouponPromo {
+  id: string;          // = cd
+  cd: string;          // FW tenpoCd
+  store: string;       // 店名（ABC分析と同じ表記）
+  kyakutanka: number;  // FW客単価(税込・期間平均)。クーポン関与売上の係数
+  tabelog: string;     // 食べログ クーポン打ち出し
+  gnavi: string;       // ぐるなび クーポン打ち出し
+  hotpepper: string;   // ホットペッパー クーポン打ち出し
+  google: string;      // Google／その他
+  enkaiPlan: string;   // 宴会・コース打ち出し内容
+  sources: string;     // 参照URL・メモ
+  counts: Record<string, number>; // 月(YYYY-MM)→クーポン利用件数(手入力)
+  updatedAt: string;
+}
+
 export interface Review {
   id: string;
   store: string;
@@ -219,6 +234,7 @@ export interface Collections {
   notices: Notice[];
   schedule: ScheduleEvent[];
   media: MediaRow[];
+  couponPromo: CouponPromo[];
   reviews: Review[];
   changes: ChangeRequest[];
   tasks: Task[];

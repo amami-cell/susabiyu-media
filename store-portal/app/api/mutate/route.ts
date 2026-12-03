@@ -7,7 +7,7 @@ import { COLLECTION_TO_PAGE } from "@/lib/server/access";
 export const dynamic = "force-dynamic";
 
 const MUTABLE = new Set([
-  "stores", "notices", "schedule", "media", "reviews", "changes", "tasks", "alerts",
+  "stores", "notices", "schedule", "media", "couponPromo", "reviews", "changes", "tasks", "alerts",
   "vendors", "equipment", "vehicles", "credentials", "minutes",
   "drawings", "capex", "properties", "ms", "userreq", "feedback", "corp", "history", "manual",
 ]);

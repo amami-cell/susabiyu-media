@@ -1,0 +1,278 @@
+[
+  {
+    "cd": "0001015",
+    "store": "すさび湯 歌舞伎町",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "実在・同定は確認（『すし酒場 すさび湯 歌舞伎町店』新宿歌舞伎町・すし酒場/hamoni・autoreserve）。4媒体（食べログ/ぐるなび/ホットペッパー/Google）での現行クーポン・コースの実ページは確認できず。autoreserveに『8品120分飲み放題3000円コース』の記載はあるが予約代行サイト・英語・現行性未検証のため不採用。"
+  },
+  {
+    "cd": "0001743",
+    "store": "すさび湯 新宿東口店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": "https://r.gnavi.co.jp/emab13wd0000/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "ぐるなび『大衆寿司酒場 すさび湯 新宿東口店』(新宿3-24-8/関西で話題のすし酒場)で同定済。ただしクーポン・ご宴会コースはリンクのみで具体的文言・料金はページ上に非掲載（『飲み放題メニューあり』『ドリンク全120種うち85種187円』等の案内のみ）。"
+  },
+  {
+    "cd": "0001168",
+    "store": "GOLD京都ポルタ店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "Retty『フレンチ酒場 GOLD 京都ポルタ店』(京都駅B1F/フレンチ酒場・ビストロ/TEL075-334-6764)で実在・同定確認。Rettyはfetch不可(406)、4媒体の現行クーポン・コース実ページは確認できず。"
+  },
+  {
+    "cd": "0001006",
+    "store": "大衆寿司酒場すさび湯",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": "https://r.gnavi.co.jp/ke3t305/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": true, "plan": "ぐるなび記載：ご宴会コース3,000円～（複数コース、全て120分飲み放題付き、宴会平均予算4,000円）。加えて平日限定『90分おまかせ食べ放題コース』（中とろ・ズワイ蟹の寿司、海老・季節の天ぷら等が食べ放題）。", "source_url": "https://r.gnavi.co.jp/ke3t305/"},
+    "notes": "ぐるなび『大衆寿司酒場 すさび湯 梅田東通り店』(北区小松原町/寿司酒場)で同定。クーポンは『ネット予約クーポン対応』『ランチならクーポン利用でお得に◎』の案内のみで割引の具体的文言は非掲載のためクーポンはfound:false。"
+  },
+  {
+    "cd": "0001097",
+    "store": "ARATA",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "候補として『寿司と天ぷら鶴松新 ARATA グラングリーン大阪店』(ホットペッパー, 寿司食べ放題5,980円2時間飲み放題コース等)が存在するが、当グループ運営店である確証が持てず（エリア・業態の照合情報が不足）、取り違え防止のため不採用。"
+  },
+  {
+    "cd": "0001163",
+    "store": "フレンチ酒場GOLD",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": "https://r.gnavi.co.jp/m74ebt6y0000/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": true, "plan": "ぐるなび記載：『【飲み放題付き♪】GOLDコース！』GOLDの名物料理が勢ぞろい。生ハムやステーキ、渡り蟹トマトクリームパスタなど料理全8品。生ビール・カクテル・ハイボールを含む全30種類以上の120分飲み放題付き（料金はページ上では末尾省略で未確認）。", "source_url": "https://r.gnavi.co.jp/m74ebt6y0000/"},
+    "notes": "FWコード0001163『フレンチ酒場GOLD』を大阪梅田店（東通り・堂山/創作フレンチ）と推定同定。クーポンはリンクのみで具体的文言非掲載のためfound:false。"
+  },
+  {
+    "cd": "0001169",
+    "store": "すさび湯三宮店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": true, "coupon": "【宴会にピッタリ】クーポン利用予約で単品飲み放題が980円◎", "source_url": "https://r.gnavi.co.jp/4asxtg140000/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": true, "plan": "ぐるなび記載：2時間飲み放題付き宴会コース3,000円～（3,000円～5,500円）。別途『ストップ！食べ飲み放題コース』（お鮨も天婦羅も）5,000円～。", "source_url": "https://r.gnavi.co.jp/4asxtg140000/"},
+    "notes": "ぐるなび『大衆寿司酒場 すさび湯 三宮店』(神戸市中央区/すし酒場)で同定。クーポン文言はトップページのトピック見出しから採取（詳細条件はクーポンページ側で要確認）。"
+  },
+  {
+    "cd": "0001712",
+    "store": "すさび湯京都烏丸",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": "https://r.gnavi.co.jp/b2bmtcu40000/"},
+      "hotpepper": {"found": true, "coupon": "①【忘新年会コース早割】17:59までに宴会スタートで<1>コース500円OFF <2>月～木限定2時間→3時間 ②【飲み放題500円割引】◇月～木限定◇2時間飲み放題2000円⇒1500円 ③【宴会飲み放題時間延長】◇月～木限定◇17:59までにコーススタートで通常120分→180分へ延長", "source_url": "https://www.hotpepper.jp/strJ003474642/"},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": true, "plan": "『料理長厳選のお寿司や神戸牛ステーキ付！会席コース』8,000円／1名（中トロ造り・天ぷら・寿司九種盛・神戸牛ステーキ陶板焼・デザート）。+2,000円(税込)で飲み放題付に変更可。別に『すさび湯コース』5,000円～全7品（おまかせ握り・八寸盛り合わせ等）。", "source_url": "https://r.gnavi.co.jp/b2bmtcu40000/menu4/"},
+    "notes": "ホットペッパー『鮨処 すさび湯 京都烏丸店』(下京区仏光寺通烏丸東入/和食・寿司)＋ぐるなび(b2bmtcu40000)で同定。ぐるなびは『早割クーポン有』表記のみで割引具体額が無いためgnaviクーポンはfound:false、ホットペッパー側で割引文言を採取。"
+  },
+  {
+    "cd": "0001713",
+    "store": "門真Largo",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "門真のイタリアンバル『Largo』を各媒体で特定できず。門真の同名候補はカフェ・喫茶(純喫茶ラルゴ等)で業態不一致。確証が持てないため全てfound:false。"
+  },
+  {
+    "cd": "0001742",
+    "store": "すさび湯 京都三条店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": true, "coupon": "12月末迄オープン記念：18時迄の来店で2時間飲み放題を1000円でご提供", "source_url": "https://r.gnavi.co.jp/3v2t23ce0000/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": true, "plan": "ぐるなび記載：ご宴会コース3,000円～（握り寿司／揚げ物／逸品料理を堪能できる各種ご宴会コース）。", "source_url": "https://r.gnavi.co.jp/3v2t23ce0000/"},
+    "notes": "ぐるなび『大衆寿司酒場 すさび湯 河原町三条店』(中京区河原町通三条上ル/京都三条×寿司居酒屋)を京都三条店(0001742)と推定同定（京都三条エリア一致）。来店特典(2時間飲み放題1000円)はオープン記念の期間限定でクーポン枠に記載。"
+  },
+  {
+    "cd": "0001111",
+    "store": "ちゃーちゃん",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "店名『ちゃーちゃん』の該当店を各媒体で特定できず（エリア・業態の手掛かりが無く、同名の無関係店との区別がつかない）。確証なしのため全てfound:false。"
+  },
+  {
+    "cd": "0001160",
+    "store": "ルクアLargo",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "ぐるなび(ke3t308)で見つかる『パフェ＆ジェラート LARGO ルクアイーレ店』はカフェ業態で、タスクの『イタリアンバル』と業態不一致。当グループ店との確証が持てないため不採用（取り違え回避）。"
+  },
+  {
+    "cd": "0001131",
+    "store": "CRAFTMAN UMAMI",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "『CRAFTMAN UMAMI』として一致する店舗ページを特定できず。日本酒店『UMAMI』等の別候補はあるが同一店の確証なし。全てfound:false。"
+  },
+  {
+    "cd": "0002004",
+    "store": "んだんだ",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "候補『個室×宴会 北国酒場 んだんだ 新宿三丁目店』(東北料理/ぐるなび・食べログ)が存在し2時間飲み放題付きコース等の掲載もあるが、当グループ(大阪拠点のHASSIN)運営店である確証が持てず（FWコードも0002番台で他店と系列が異なる可能性）、取り違え防止のため不採用。"
+  },
+  {
+    "cd": "0001137",
+    "store": "料理と酒 たいだい",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "『料理と酒 たいだい』の該当店ページを各媒体で特定できず。全てfound:false。"
+  },
+  {
+    "cd": "0001728",
+    "store": "すさび湯 天満橋店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": "https://r.gnavi.co.jp/keffghjy0000/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "ぐるなび『大衆寿司酒場 すさび湯 天満橋店』(中央区天満橋京町/寿司・居酒屋)で同定済。クーポン・コースはリンクのみで具体的内容は非掲載（『ドリンク全品170円均一』の単品価格案内のみ）。"
+  },
+  {
+    "cd": "0001729",
+    "store": "フレンチ酒場GOLDお初",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": true, "coupon": "【公式サイトからのご予約限定】当店名物の極薄生ハムをプレゼント♪", "source_url": "https://r.gnavi.co.jp/ke3t318/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "ぐるなび『フレンチ酒場GOLD お初天神店』(東梅田・お初天神/フレンチ酒場)で同定。クーポン(生ハムプレゼント)はぐるなびページ上の予約特典として掲載（公式予約限定）。ご宴会コースはトップページに具体的料金が無くfound:false（autoreserveに全7品・全8品コース掲載あるが媒体外・料金未確認のため不採用）。"
+  },
+  {
+    "cd": "0001162",
+    "store": "味のたぬきや",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "『味のたぬきや』の該当店ページを各媒体で特定できず（同名の無関係店のみ）。全てfound:false。"
+  },
+  {
+    "cd": "0001739",
+    "store": "ぎふや 天満橋店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": "https://r.gnavi.co.jp/gm2eazjn0000/"},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "ぐるなび『大衆酒場ぎふや パナンテ京阪天満橋店』(中央区天満橋京町/串かつ・大衆居酒屋)で同定。『ぎふや』はHASSIN運営ブランドと確認済。ただしクーポン・コースはリンクのみで具体的内容は非掲載（串カツ1本55円～等の単品価格案内のみ）。"
+  },
+  {
+    "cd": "0001154",
+    "store": "熊の鳥焼",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "食べログ(osaka 27138256)に『熊の鳥焼』(梅田/薪と炭の鳥焼・焼鳥、『熊の焼鳥』の新業態)が実在する可能性が高いが、食べログがbot対策(HTTP403)で実ページを取得できず内容を確認できないため全てfound:false。検索要約では土日祝ランチ限定コース3,000円・飲み放題+2,000円との情報があるが未検証のため不採用。"
+  },
+  {
+    "cd": "0001069",
+    "store": "ひよこ飯店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": true, "coupon": "①【今年の締めくくりはひよこ飯店で！】飲み放題付き忘年会コース、全員500円引き！！◎ ②【ご宴会に◎】早割り宴会コース18時までスタートで300円引き ③【ご宴会に◎日～木限定】各コース3h飲み放題", "source_url": "https://www.hotpepper.jp/strJ001146624/"},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": true, "plan": "ホットペッパー記載：『【120分飲み放題付】当店イチオシ♪蒸し小籠包や麻婆豆腐など全8品！』3,980円(税込)。ほか忘年会・歓送迎会向けコース複数（例：お気軽中華コース2,980円(税込)5品、北京コース7品、忘年会コース4,480円等）。", "source_url": "https://www.hotpepper.jp/strJ001146624/"},
+    "notes": "ホットペッパー『大衆中華酒場 ひよこ飯店』(北区堂山町8-10/中華)で同定。堂山町はHASSINグループ本拠エリアで業態(中華)も一致。※設備欄は『飲み放題:なし』表記で宴会飲放と矛盾があり、現行条件は要確認。"
+  },
+  {
+    "cd": "0001151",
+    "store": "NagaGutsu",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": "https://r.gnavi.co.jp/ke3t322/"},
+      "hotpepper": {"found": true, "coupon": "①【宴会特典】早割★18時までにコーススタートで500円オフ♪ ②【宴会特典】曜日割★日～木限定で飲み放題2H⇒3Hに！ ③【ご予約様がお得！】☆月～木限定☆サワー・ハイボールが55円、生ビールが165円♪", "source_url": "https://www.hotpepper.jp/strJ004591215/"},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": true, "plan": "ホットペッパー記載：『前菜と窯焼きナンで楽しむカジュアルバルコース』4,000円(税込)、120分飲み放題付き（前菜盛合せ／フライドポテト プロシュート添え／チキンケバブと焼きたてナン／自家製トマトソースパスタ）。", "source_url": "https://www.hotpepper.jp/strJ004591215/"},
+    "notes": "ホットペッパー『Italian Bar NagaGutsu ナガグツ』(北区堂山町8-8 梅田エイトビル1F/イタリアン)で同定。堂山町はHASSINグループ本拠エリアで業態(イタリアンバル)も一致。"
+  },
+  {
+    "cd": "0001770",
+    "store": "フレンチ酒場GOLD 横浜ジョイナス店",
+    "media": {
+      "tabelog":   {"found": false, "coupon": "", "source_url": ""},
+      "gnavi":     {"found": false, "coupon": "", "source_url": ""},
+      "hotpepper": {"found": false, "coupon": "", "source_url": ""},
+      "google":    {"found": false, "coupon": "", "source_url": ""}
+    },
+    "enkai": {"found": false, "plan": "", "source_url": ""},
+    "notes": "横浜ジョイナス(相鉄ジョイナス)の『フレンチ酒場GOLD』を各媒体で確認できず（新規出店の可能性）。GOLDの既存掲載は大阪(堂山・梅田・お初天神)と京都ポルタのみ確認。全てfound:false。"
+  }
+]

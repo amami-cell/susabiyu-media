@@ -90,8 +90,8 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "gnavi": "",
   "hotpepper": "",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "ぐるなび記載：ご宴会コース3,000円～（複数コース、全て120分飲み放題付き、宴会平均予算4,000円）。加えて平日限定『90分おまかせ食べ放題コース』（中とろ・ズワイ蟹の寿司、海老・季節の天ぷら等が食べ放題）。",
+  "sources": "https://r.gnavi.co.jp/ke3t305/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -104,7 +104,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001097",
@@ -140,8 +140,8 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "gnavi": "",
   "hotpepper": "",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "ぐるなび記載：『【飲み放題付き♪】GOLDコース！』GOLDの名物料理が勢ぞろい。生ハムやステーキ、渡り蟹トマトクリームパスタなど料理全8品。生ビール・カクテル・ハイボールを含む全30種類以上の120分飲み放題付き（料金はページ上では末尾省略で未確認）。",
+  "sources": "https://r.gnavi.co.jp/m74ebt6y0000/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -154,7 +154,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001169",
@@ -162,11 +162,11 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "store": "すさび湯三宮店",
   "kyakutanka": 3106,
   "tabelog": "",
-  "gnavi": "",
+  "gnavi": "【宴会にピッタリ】クーポン利用予約で単品飲み放題が980円◎",
   "hotpepper": "",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "ぐるなび記載：2時間飲み放題付き宴会コース3,000円～（3,000円～5,500円）。別途『ストップ！食べ飲み放題コース』（お鮨も天婦羅も）5,000円～。",
+  "sources": "https://r.gnavi.co.jp/4asxtg140000/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -179,7 +179,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001712",
@@ -188,10 +188,10 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "kyakutanka": 4398,
   "tabelog": "",
   "gnavi": "",
-  "hotpepper": "",
+  "hotpepper": "①【忘新年会コース早割】17:59までに宴会スタートで<1>コース500円OFF <2>月～木限定2時間→3時間 ②【飲み放題500円割引】◇月～木限定◇2時間飲み放題2000円⇒1500円 ③【宴会飲み放題時間延長】◇月～木限定◇17:59までにコーススタートで通常120分→180分へ延長",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "『料理長厳選のお寿司や神戸牛ステーキ付！会席コース』8,000円／1名（中トロ造り・天ぷら・寿司九種盛・神戸牛ステーキ陶板焼・デザート）。+2,000円(税込)で飲み放題付に変更可。別に『すさび湯コース』5,000円～全7品（おまかせ握り・八寸盛り合わせ等）。",
+  "sources": "https://www.hotpepper.jp/strJ003474642/ / https://r.gnavi.co.jp/b2bmtcu40000/menu4/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -204,7 +204,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001713",
@@ -237,11 +237,11 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "store": "すさび湯　京都三条店",
   "kyakutanka": 3119,
   "tabelog": "",
-  "gnavi": "",
+  "gnavi": "12月末迄オープン記念：18時迄の来店で2時間飲み放題を1000円でご提供",
   "hotpepper": "",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "ぐるなび記載：ご宴会コース3,000円～（握り寿司／揚げ物／逸品料理を堪能できる各種ご宴会コース）。",
+  "sources": "https://r.gnavi.co.jp/3v2t23ce0000/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -254,7 +254,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001111",
@@ -412,11 +412,11 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "store": "フレンチ酒場GOLDお初",
   "kyakutanka": 2977,
   "tabelog": "",
-  "gnavi": "",
+  "gnavi": "【公式サイトからのご予約限定】当店名物の極薄生ハムをプレゼント♪",
   "hotpepper": "",
   "google": "",
   "enkaiPlan": "",
-  "sources": "",
+  "sources": "https://r.gnavi.co.jp/ke3t318/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -429,7 +429,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001162",
@@ -513,10 +513,10 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "kyakutanka": 2168,
   "tabelog": "",
   "gnavi": "",
-  "hotpepper": "",
+  "hotpepper": "①【今年の締めくくりはひよこ飯店で！】飲み放題付き忘年会コース、全員500円引き！！◎ ②【ご宴会に◎】早割り宴会コース18時までスタートで300円引き ③【ご宴会に◎日～木限定】各コース3h飲み放題",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "ホットペッパー記載：『【120分飲み放題付】当店イチオシ♪蒸し小籠包や麻婆豆腐など全8品！』3,980円(税込)。ほか忘年会・歓送迎会向けコース複数（例：お気軽中華コース2,980円(税込)5品、北京コース7品、忘年会コース4,480円等）。",
+  "sources": "https://www.hotpepper.jp/strJ001146624/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -529,7 +529,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001151",
@@ -538,10 +538,10 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "kyakutanka": 2514,
   "tabelog": "",
   "gnavi": "",
-  "hotpepper": "",
+  "hotpepper": "①【宴会特典】早割★18時までにコーススタートで500円オフ♪ ②【宴会特典】曜日割★日～木限定で飲み放題2H⇒3Hに！ ③【ご予約様がお得！】☆月～木限定☆サワー・ハイボールが55円、生ビールが165円♪",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "ホットペッパー記載：『前菜と窯焼きナンで楽しむカジュアルバルコース』4,000円(税込)、120分飲み放題付き（前菜盛合せ／フライドポテト プロシュート添え／チキンケバブと焼きたてナン／自家製トマトソースパスタ）。",
+  "sources": "https://www.hotpepper.jp/strJ004591215/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -554,7 +554,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001770",

@@ -16,13 +16,41 @@ const cdByNorm = Object.fromEntries(fw.map((s) => [norm(s.name), s.cd]));
 const MONTHS = ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"];
 const zeroCounts = () => Object.fromEntries(MONTHS.map((m) => [m, 0]));
 
+// 実地調査結果（scripts/coupon_research.json）: 実ページで確認できた found:true のみ流し込む。
+// 捏造防止のため、found:false の媒体は空欄のまま（本部が手編集）。
+let research = {};
+try {
+  const arr = JSON.parse(readFileSync(resolve(__dirname, "coupon_research.json"), "utf8"));
+  research = Object.fromEntries(arr.map((r) => [r.cd, r]));
+} catch { /* 調査ファイルが無ければ全店空欄 */ }
+
+const RESEARCH_DATE = "2026-12-03";
+function fromResearch(cd) {
+  const r = research[cd];
+  const blank = { tabelog: "", gnavi: "", hotpepper: "", google: "", enkaiPlan: "", sources: "", updatedAt: "" };
+  if (!r) return blank;
+  const m = r.media || {};
+  const pick = (k) => (m[k] && m[k].found ? m[k].coupon : "");
+  const urls = [];
+  for (const k of ["tabelog", "gnavi", "hotpepper", "google"]) if (m[k] && m[k].found && m[k].source_url) urls.push(m[k].source_url);
+  const enkaiPlan = r.enkai && r.enkai.found ? r.enkai.plan : "";
+  if (r.enkai && r.enkai.found && r.enkai.source_url) urls.push(r.enkai.source_url);
+  const any = pick("tabelog") || pick("gnavi") || pick("hotpepper") || pick("google") || enkaiPlan;
+  return {
+    tabelog: pick("tabelog"), gnavi: pick("gnavi"), hotpepper: pick("hotpepper"), google: pick("google"),
+    enkaiPlan, sources: [...new Set(urls)].join(" / "), updatedAt: any ? RESEARCH_DATE : "",
+  };
+}
+
 const seed = abc.map((store) => {
   const cd = cdByNorm[norm(store)] || "";
   const kt = snap[cd]?.kyakutanka || 0;
+  const r = fromResearch(cd);
   return {
     id: cd || store, cd, store, kyakutanka: kt,
-    tabelog: "", gnavi: "", hotpepper: "", google: "", enkaiPlan: "", sources: "",
-    counts: zeroCounts(), updatedAt: "",
+    tabelog: r.tabelog, gnavi: r.gnavi, hotpepper: r.hotpepper, google: r.google,
+    enkaiPlan: r.enkaiPlan, sources: r.sources,
+    counts: zeroCounts(), updatedAt: r.updatedAt,
   };
 });
 

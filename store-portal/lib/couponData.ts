@@ -390,8 +390,8 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "gnavi": "",
   "hotpepper": "",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "【ぐるなび】いずれも120分飲み放題付：赤海老の海老しゃぶ忘新年会コース 5,000円(全8品)／忘年会お造りコース 4,500円(全8品)／大浴場コース 3,800円(全8品)／極み岩盤浴コース 5,500円(全8品)。平日限定の二次会歓迎コース 3,800円も。",
+  "sources": "https://r.gnavi.co.jp/keffghjy0000/ / https://r.gnavi.co.jp/keffghjy0000/menu3/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -404,7 +404,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001729",
@@ -487,11 +487,11 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "store": "熊の鳥焼",
   "kyakutanka": 5603,
   "tabelog": "",
-  "gnavi": "",
+  "gnavi": "公式サイトからの予約限定：単品飲み放題 500円引き／堪能コースは来店時間により 500円引き（土日祝12:00〜16:30・平日17:00〜17:30入店）",
   "hotpepper": "",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "",
+  "enkaiPlan": "【ぐるなび】熊の鳥焼 堪能コース 5,000円(全10品／+2,000円で120分飲み放題)／忘年会コース 6,000円(全10品)／名古屋コーチンコース 7,000円／季節の釜めしシンプルコース 3,800円(〜12/17)。土日祝昼割で堪能コース5,000円も。",
+  "sources": "https://r.gnavi.co.jp/mkgtcb0x0000/ / https://r.gnavi.co.jp/mkgtcb0x0000/menu1/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -504,7 +504,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001069",

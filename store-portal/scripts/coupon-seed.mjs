@@ -19,7 +19,7 @@ const zeroCounts = () => Object.fromEntries(MONTHS.map((m) => [m, 0]));
 // 実地調査結果: 実ページで確認できた found:true のみ流し込む（捏造防止・未確認は空欄で本部が手編集）。
 //  - coupon_research.json … 食べログ/ぐるなび/HPG/Google＋宴会(ぐるなび)の初回調査
 //  - hpg_research.json   … ホットペッパーグルメ特化の追い直し（strJ店舗ページ・クーポン＋コース）
-let research = {}, hpg = {};
+let research = {}, hpg = {}, manual = {};
 try {
   const arr = JSON.parse(readFileSync(resolve(__dirname, "coupon_research.json"), "utf8"));
   research = Object.fromEntries(arr.map((r) => [r.cd, r]));
@@ -27,6 +27,11 @@ try {
 try {
   const arr = JSON.parse(readFileSync(resolve(__dirname, "hpg_research.json"), "utf8"));
   hpg = Object.fromEntries(arr.map((r) => [r.cd, r]));
+} catch { /* 無ければ空 */ }
+// 手動補完（人手で確認した実データ。自動調査より優先。coupon_manual.json）
+try {
+  const arr = JSON.parse(readFileSync(resolve(__dirname, "coupon_manual.json"), "utf8"));
+  manual = Object.fromEntries(arr.map((r) => [r.cd, r]));
 } catch { /* 無ければ空 */ }
 
 const RESEARCH_DATE = "2026-12-03";
@@ -44,11 +49,23 @@ function fromResearch(cd) {
   if (h.found && h.source_url) urls.push(h.source_url);
   else if (m.hotpepper && m.hotpepper.found && m.hotpepper.source_url) urls.push(m.hotpepper.source_url);
   if (r.enkai && r.enkai.found && r.enkai.source_url) urls.push(r.enkai.source_url);
-  const tabelog = pick("tabelog"), gnavi = pick("gnavi"), google = pick("google");
-  const any = tabelog || gnavi || hotpepper || google || enkaiPlan;
+  let tabelog = pick("tabelog"), gnavi = pick("gnavi"), google = pick("google");
+  let hp = hotpepper, en = enkaiPlan;
+  let srcList = [...urls];
+  // 手動補完（最優先・非空のみ上書き）
+  const mn = manual[cd];
+  if (mn) {
+    if (mn.tabelog) tabelog = mn.tabelog;
+    if (mn.gnavi) gnavi = mn.gnavi;
+    if (mn.hotpepper) hp = mn.hotpepper;
+    if (mn.google) google = mn.google;
+    if (mn.enkaiPlan) en = mn.enkaiPlan;
+    if (mn.sources) srcList.push(mn.sources);
+  }
+  const any = tabelog || gnavi || hp || google || en;
   return {
-    tabelog, gnavi, hotpepper, google,
-    enkaiPlan, sources: [...new Set(urls)].join(" / "), updatedAt: any ? RESEARCH_DATE : "",
+    tabelog, gnavi, hotpepper: hp, google,
+    enkaiPlan: en, sources: [...new Set(srcList)].join(" / "), updatedAt: any ? RESEARCH_DATE : "",
   };
 }
 

@@ -1,7 +1,7 @@
 // pageAccess（ページ権限）とデータコレクションの対応表。
 // read(/api/state) と write(/api/mutate) の双方で同じ表を使って権限を強制する。
 export const PAGE_TO_COLLECTION: Record<string, string> = {
-  stores: "stores", schedule: "schedule", media: "media", coupon: "couponPromo", reviews: "reviews",
+  stores: "stores", schedule: "schedule", media: "media", coupon: "couponPromo", promo: "campaigns", reviews: "reviews",
   idpw: "credentials", vendors: "vendors", equipment: "equipment", vehicles: "vehicles",
   capex: "capex", properties: "properties", minutes: "minutes", tasks: "tasks",
   alerts: "alerts", ms: "ms", change: "changes", userreq: "userreq", feedback: "feedback",

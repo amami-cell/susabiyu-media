@@ -56,6 +56,21 @@ export interface CouponPromo {
   updatedAt: string;
 }
 
+export interface Campaign {
+  id: string;
+  name: string;         // 施策名
+  start: string;        // 開始 YYYY-MM-DD
+  end: string;          // 終了 YYYY-MM-DD
+  stores: string;       // 対象店（「全店」またはカンマ区切り）
+  media: string;        // 媒体（HPG／ぐるなび／食べログ／SNS 等）
+  budget: number;       // 予算（円）
+  kpiTarget: string;    // 目標KPI（自由記述・例：来店+300組）
+  actualSales: number;  // 実績：関与売上（円・手入力 or クーポン連動）
+  costRate: number;     // 原価率%（粗利貢献の算出用。既定30）
+  status: "計画" | "実施中" | "終了";
+  memo: string;
+}
+
 export interface Review {
   id: string;
   store: string;
@@ -235,6 +250,7 @@ export interface Collections {
   schedule: ScheduleEvent[];
   media: MediaRow[];
   couponPromo: CouponPromo[];
+  campaigns: Campaign[];
   reviews: Review[];
   changes: ChangeRequest[];
   tasks: Task[];

@@ -27,7 +27,7 @@ export const NAV: NavEntry[] = [
   { k: "capex", icon: "Landmark", t: "CAPEX" },
   { k: "properties", icon: "Building2", t: "募集物件・賃料相場" },
   { sec: "マーケティング" },
-  { k: "promo", icon: "Presentation", t: "販促会議", soon: true },
+  { k: "promo", icon: "Target", t: "販促ハブ" },
   { k: "minutes", icon: "FileText", t: "議事録" },
   { k: "abc", icon: "BarChart3", t: "ABC分析" },
   { k: "neighbor", icon: "Scale", t: "近隣比較" },

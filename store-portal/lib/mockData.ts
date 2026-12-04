@@ -60,6 +60,12 @@ export const collections: Collections = {
     { id: "m6", store: "梅田GOLD", source: "Instagram", rating: 0, reviews: 5400, synced: true },
   ],
   couponPromo: COUPON_PROMO_SEED,
+  // 施策台帳の初期値：実在する販促の骨子（期間・対象・媒体）。予算/実績は本部が入力。
+  campaigns: [
+    { id: "cmp1", name: "忘新年会キャンペーン2026", start: "2026-11-01", end: "2027-01-31", stores: "全店", media: "ホットペッパー／ぐるなび", budget: 0, kpiTarget: "", actualSales: 0, costRate: 30, status: "実施中", memo: "各店の忘年会コース・飲み放題を媒体で一斉訴求。予算・実績を入力してください。" },
+    { id: "cmp2", name: "門真Largo クリスマスフェア", start: "2026-11-24", end: "2026-12-25", stores: "門真Largo", media: "ホットペッパー", budget: 0, kpiTarget: "", actualSales: 0, costRate: 30, status: "実施中", memo: "クリスマスコース120分食べ飲み放題 全80品2,680円（平日限定）。" },
+    { id: "cmp3", name: "GOLD京都ポルタ 早割・ハッピーアワー", start: "2026-01-01", end: "2026-12-31", stores: "GOLD京都ポルタ店", media: "ぐるなび", budget: 0, kpiTarget: "", actualSales: 0, costRate: 30, status: "実施中", memo: "早割20%OFF・全時間帯ハッピーアワー等 全5枚のクーポン。" },
+  ],
   reviews: [
     { id: "r1", store: "熊の鳥焼", source: "Google", rating: 5, date: "10/24", author: "K. Tanaka", text: "薪焼きの鶏が絶品。接客も丁寧で満足でした。" },
     { id: "r2", store: "すさび湯 梅田本店", source: "食べログ", rating: 4, date: "10/23", author: "ゲスト", text: "忘年会で利用。コスパ良い。個室が静かで良かった。" },

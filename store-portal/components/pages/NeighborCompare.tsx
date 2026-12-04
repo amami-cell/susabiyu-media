@@ -27,6 +27,8 @@ const BANDS: [keyof FwSnapshot["bands"], string][] = [
 ];
 const DOW = ["月", "火", "水", "木", "金", "土", "日"];
 
+// 近隣自動提案用のエリア辞書（店名に含まれる地名トークン）
+const AREAS = ["歌舞伎町", "新宿", "梅田", "北新地", "難波", "心斎橋", "天満橋", "天満", "堂山", "お初", "曽根崎", "門真", "京橋", "京都", "烏丸", "河原町", "三条", "四条", "祇園", "神戸", "三宮", "元町", "横浜", "札幌", "名古屋", "福岡", "天神", "博多", "仙台", "広島", "ルクア", "ポルタ", "ジョイナス", "小松原", "東通"];
 const norm = (s: string) => s.replace(/[\s　]/g, "");
 const CD_BY_NORM: Record<string, string> = Object.fromEntries(FW_STORES.map((s) => [norm(s.name), s.cd]));
 const cdOf = (name: string) => CD_BY_NORM[norm(name)];
@@ -57,6 +59,7 @@ export default function NeighborCompare() {
   const [iniOnly, setIniOnly] = useState(false);
   const [gotOnly, setGotOnly] = useState(false);     // 収集済のみ表示
   const [nSort, setNSort] = useState<SortKey>("none"); // 近隣店の並べ替え
+  const [suggestBasis, setSuggestBasis] = useState(""); // 自動提案の根拠表示
 
   const list = useMemo(() => {
     const kw = norm(q);
@@ -118,6 +121,28 @@ export default function NeighborCompare() {
 
   const pct = (v: number, tot: number) => (tot > 0 ? (v / tot) * 100 : 0);
 
+  // 近隣自動提案：対象店のエリア（店名の地名）が一致する収集済店を優先し、客単価の近い順に最大6店
+  const suggest = () => {
+    const tcd = cdOf(target);
+    const tkt = (tcd ? FW_SNAPSHOTS[tcd]?.kyakutanka : 0) ?? 0;
+    const toks = AREAS.filter((a) => norm(target).includes(norm(a)));
+    const scored = FW_STORES
+      .filter((s) => s.cd !== tcd && !!snapOf(s.name, s.cd))
+      .map((s) => ({
+        cd: s.cd,
+        area: toks.some((t) => norm(s.name).includes(norm(t))) ? 1 : 0,
+        ktDiff: tkt ? Math.abs((FW_SNAPSHOTS[s.cd]?.kyakutanka ?? 0) - tkt) : 1e9,
+      }))
+      .sort((a, b) => b.area - a.area || a.ktDiff - b.ktDiff);
+    const hasArea = scored.slice(0, 6).some((x) => x.area === 1);
+    setPicked(scored.slice(0, 6).map((x) => x.cd));
+    setSuggestBasis(
+      hasArea ? `同エリア（${toks.join("・")}）＋客単価が近い収集済店`
+      : toks.length ? `同エリア（${toks.join("・")}）の収集済店が無いため、客単価が近い収集済店`
+      : "客単価が近い収集済店（店名に地名なし）"
+    );
+  };
+
   return (
     <div className="pg">
       <div className="page-head">
@@ -131,23 +156,24 @@ export default function NeighborCompare() {
       <div className="card abc-toolbar" style={{ flexWrap: "wrap", gap: 16 }}>
         <label className="abc-field">
           <span>対象店（イニシエート）</span>
-          <select value={target} onChange={(e) => setTarget(e.target.value)}>
+          <select value={target} onChange={(e) => { setTarget(e.target.value); setSuggestBasis(""); }}>
             {ABC_STORES.map((n) => (
               <option key={n} value={n}>{n}{snapOf(n) ? "" : "（未収集）"}</option>
             ))}
           </select>
         </label>
-        <span className="abc-hint">
-          近隣店を下から<b>複数チェック</b>（グループ会社を含むFW全社）。選択中 <b>{picked.length}</b> 店
-          {picked.length > 0 && (
-            <button className="np-clear" onClick={() => setPicked([])} style={{ marginLeft: 8 }}>クリア</button>
-          )}
-        </span>
+        <span className="abc-hint">近隣店を下から<b>複数チェック</b>（グループ会社を含むFW全社）</span>
       </div>
 
       {/* 近隣店ピッカー */}
       <div className="card abc-detail">
-        <h3><span className="emoji">🏙️</span>近隣店を選ぶ（FW全社ディレクトリ）</h3>
+        <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span><span className="emoji">🏙️</span>近隣店を選ぶ（FW全社ディレクトリ）</span>
+          <button className="np-suggest" onClick={suggest}>✨近隣を自動提案</button>
+          <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>選択中 <b style={{ color: "var(--fg)" }}>{picked.length}</b> 店</span>
+          {picked.length > 0 && <button className="np-clear" onClick={() => { setPicked([]); setSuggestBasis(""); }}>クリア</button>}
+          {suggestBasis && <span className="muted" style={{ fontWeight: 400, fontSize: 11.5, flexBasis: "100%" }}>自動提案：{suggestBasis}</span>}
+        </h3>
         <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 10, flexWrap: "wrap" }}>
           <input
             value={q}

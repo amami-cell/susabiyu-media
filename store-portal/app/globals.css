@@ -655,3 +655,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .tbl-wrap { max-width: 100%; }
 /* 広い表はtbl-wrap内でスクロール。万一はみ出す要素があってもページ自体は横スクロールさせない */
 .pg { overflow-x: clip; }
+
+/* 近隣比較：近隣自動提案ボタン */
+.np-suggest { font-size:11.5px; font-weight:600; color:#fff; background:var(--accent); border:none; border-radius:7px; padding:3px 10px; cursor:pointer; }
+.np-suggest:hover { filter:brightness(1.08); }

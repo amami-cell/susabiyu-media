@@ -462,11 +462,11 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "store": "ぎふや　天満橋店",
   "kyakutanka": 1876,
   "tabelog": "",
-  "gnavi": "",
+  "gnavi": "【価格訴求／クーポン・飲み放題なし】生ビール319円／ぎふやハイボール・プレーンサワー88円〜（角ハイ352円・レモン/トマト/柚子サワー209円）。お通し396円。最大33名まで宴会可。",
   "hotpepper": "",
   "google": "",
   "enkaiPlan": "",
-  "sources": "",
+  "sources": "https://r.gnavi.co.jp/gm2eazjn0000/menu2/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -479,7 +479,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001154",

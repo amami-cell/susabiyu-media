@@ -4,6 +4,15 @@ import { Icon } from "../Icon";
 import { Stars } from "../Stars";
 import GlobalSearch from "../GlobalSearch";
 import PromoCharts from "../PromoCharts";
+import { COUPON_MONTHS } from "@/lib/couponData";
+import { ABC_REAL } from "@/lib/abcReal";
+
+const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const mLabel = (m: string) => parseInt(m.slice(5), 10) + "月";
+const enkaiSales = (store: string, i: number) => {
+  const y = ABC_REAL[store];
+  return y ? (y.enkai?.[i]?.uriage ?? 0) + (y.nomihodai?.[i]?.uriage ?? 0) : 0;
+};
 
 export default function Dashboard() {
   const user = useStore((s) => s.collections.user);
@@ -11,6 +20,20 @@ export default function Dashboard() {
   const reviews = useStore((s) => s.collections.reviews) ?? [];
   const minutes = useStore((s) => s.collections.minutes) ?? [];
   const notices = useStore((s) => s.collections.notices) ?? [];
+  const campaigns = useStore((s) => s.collections.campaigns) ?? [];
+  const coupons = useStore((s) => s.collections.couponPromo) ?? [];
+
+  // 販促サマリー（当月）
+  const pMonth = COUPON_MONTHS[COUPON_MONTHS.length - 1];
+  const pIdx = COUPON_MONTHS.indexOf(pMonth);
+  let pCoupon = 0, pEnkai = 0, pFilled = 0;
+  for (const r of coupons) {
+    pCoupon += (r.counts?.[pMonth] ?? 0) * (r.kyakutanka || 0);
+    pEnkai += enkaiSales(r.store, pIdx);
+    if (r.tabelog || r.gnavi || r.hotpepper || r.google || r.enkaiPlan) pFilled++;
+  }
+  const pActive = campaigns.filter((c) => c.status === "実施中").length;
+  const go = (k: string) => { if (typeof location !== "undefined") location.hash = k; };
 
   // 販促KPI（既存データから算出）
   const rated = media.filter((m) => m.source !== "Instagram" && m.rating > 0);
@@ -40,6 +63,39 @@ export default function Dashboard() {
         <div className="kpi"><div className="k"><Icon name="Megaphone" size={14} />口コミ総数</div><div className="v">{totalReviews.toLocaleString()}</div><div className="d muted">媒体 {rated.length} 件を集計</div></div>
         <div className="kpi"><div className="k"><Icon name="Instagram" size={14} />Instagram フォロワー</div><div className="v">{(ig?.reviews ?? 0).toLocaleString()}</div><div className="d muted">{ig?.store ?? "—"}</div></div>
         <div className="kpi"><div className="k"><Icon name="TriangleAlert" size={14} />要対応の低評価口コミ</div><div className="v">{low}</div><div className={low ? "d dn" : "d up"}>{low ? "★2以下 要フォロー" : "低評価なし"}</div></div>
+      </div>
+
+      {/* 販促サマリー（当月） */}
+      <div className="card">
+        <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span><span className="emoji">🎯</span>販促サマリー（{mLabel(pMonth)}）</span>
+          <span className="exp-bar">
+            <button className="exp-btn" onClick={() => go("promo")}>販促ハブ ›</button>
+            <button className="exp-btn" onClick={() => go("coupon")}>媒体クーポン ›</button>
+          </span>
+        </h3>
+        <div className="kpis">
+          <div className="kpi" style={{ cursor: "pointer" }} onClick={() => go("promo")}>
+            <div className="k"><Icon name="Target" size={14} />実施中の施策</div>
+            <div className="v">{pActive}<span className="muted" style={{ fontSize: 14 }}> / 全{campaigns.length}件</span></div>
+            <div className="d muted">計画・実施中・終了</div>
+          </div>
+          <div className="kpi" style={{ cursor: "pointer" }} onClick={() => go("coupon")}>
+            <div className="k"><Icon name="Ticket" size={14} />クーポン関与売上</div>
+            <div className="v">{man(pCoupon)}</div>
+            <div className="d muted">{mLabel(pMonth)}・全店（件数×客単価）</div>
+          </div>
+          <div className="kpi" style={{ cursor: "pointer" }} onClick={() => go("coupon")}>
+            <div className="k"><Icon name="Presentation" size={14} />宴会関与売上</div>
+            <div className="v">{man(pEnkai)}</div>
+            <div className="d muted">{mLabel(pMonth)}・税抜（FW宴会＋飲放）</div>
+          </div>
+          <div className="kpi" style={{ cursor: "pointer" }} onClick={() => go("coupon")}>
+            <div className="k"><Icon name="ClipboardCheck" size={14} />媒体打ち出し登録済み</div>
+            <div className="v">{pFilled}<span className="muted" style={{ fontSize: 14 }}> / {coupons.length}店</span></div>
+            <div className="d muted">クーポン・宴会いずれか</div>
+          </div>
+        </div>
       </div>
 
       <PromoCharts />

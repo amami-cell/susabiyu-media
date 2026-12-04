@@ -155,7 +155,9 @@ function makeDummyYear(store: string, year = 2026): StoreYear {
 // 指標の表示整形
 export function fmtMetric(v: number, kind: MetricDef["kind"]): string {
   if (kind === "yen") return "¥" + v.toLocaleString();
-  if (kind === "pct") return v.toFixed(1) + "%";
+  // 原価率>100%（原価が売上を上回る）は FW の¥0計上/大幅値引き等による異常値。
+  // ⚠で明示して「表示崩れ」に見えないようガードする（構成比は100%を超えないため原価率のみ該当）。
+  if (kind === "pct") return v > 100 ? "⚠原価超過(" + v.toFixed(0) + "%)" : v.toFixed(1) + "%";
   return v.toLocaleString();
 }
 

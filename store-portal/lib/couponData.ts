@@ -287,11 +287,11 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "store": "ルクアLargo",
   "kyakutanka": 1444,
   "tabelog": "",
-  "gnavi": "",
-  "hotpepper": "",
+  "gnavi": "15:00迄のランチセット(対象ドリンク+100円／明太子クロックムッシュ・ツナハムトースト等)／贅沢なLARGOケーキプレート(ケーキ4種から2種+ラルゴ特製ミニパフェ)／各種パフェ・ジェラート",
+  "hotpepper": "~Birthday Flower Plate~ 1,780円(パフェに花デコ・2〜10名・来店3日前20時まで)／~Birthday Plate~ 550円(パフェにメッセージ&フルーツ・2日前20時まで)。席のみ予約(1〜4名)可",
   "google": "",
   "enkaiPlan": "",
-  "sources": "https://www.hotpepper.jp/strJ001283976/",
+  "sources": "https://www.hotpepper.jp/strJ001283976/ / https://www.hotpepper.jp/strJ001283976/course/ / https://r.gnavi.co.jp/700rpk8f0000/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -304,7 +304,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001131",

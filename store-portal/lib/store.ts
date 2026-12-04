@@ -9,6 +9,10 @@ interface State {
   ready: boolean;
   collections: Partial<Collections>;
   versions: Versions;
+  // ページ間で引き継ぐ「注目店舗」。クーポン→ABC/近隣比較のワンクリック遷移で使う。
+  focusStore?: string;
+  setFocusStore: (s?: string) => void;
+  takeFocusStore: () => string | undefined; // 読み取って消費（一度だけ反映）
   setAll: (data: Partial<Collections>, v: Versions) => void;
   merge: (data: Partial<Collections>, v: Versions) => void;
   setVersions: (v: Versions) => void;
@@ -26,6 +30,9 @@ export const useStore = create<State>((set, get) => ({
   ready: false,
   collections: {},
   versions: {},
+  focusStore: undefined,
+  setFocusStore: (s) => set({ focusStore: s }),
+  takeFocusStore: () => { const s = get().focusStore; if (s) set({ focusStore: undefined }); return s; },
   setAll: (data, v) => set({ collections: data, versions: v, ready: true }),
   merge: (data, v) =>
     set((s) => ({

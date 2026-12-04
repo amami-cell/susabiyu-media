@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { ABC_STORES } from "@/lib/abcReal";
 import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
+import { useStore } from "@/lib/store";
 
 // 近隣比較：対象店（イニシエート）× 近隣店（FW全社ディレクトリから手動複数選択）を比較。
 // データは FWオンデマンド収集（scripts/fw-collect.mjs → lib/fwSnapshots）を正とする。
@@ -35,35 +36,77 @@ const snapOf = (name: string, cd?: string): FwSnapshot | null => {
 
 const man = (v: number) => "¥" + Math.round(v / 1e4).toLocaleString() + "万";
 const yoyColor = (v: number | null) => (v == null ? undefined : v >= 100 ? "var(--ok)" : "var(--crit)");
+// 最良値のマーカー／セルclass（◎＝その指標で最良。原価率は最小が最良）
+const bmark = (key: string, bestKey: string | null) => (bestKey && key === bestKey ? "◎ " : "");
+const cls = (c: { key: string; isTarget: boolean }, bestKey: string | null) =>
+  (c.isTarget ? "cur" : "") + (bestKey && c.key === bestKey ? " np-best" : "");
+
+type Col = { key: string; name: string; isTarget: boolean; s: FwSnapshot | null };
+type SortKey = "none" | "salesPretax" | "costRate" | "kyaku" | "kyakutanka";
 
 export default function NeighborCompare() {
-  const [target, setTarget] = useState(ABC_STORES[0] ?? "");
+  // 媒体クーポン等から引き継いだ注目店舗を対象店の初期値にする
+  const [target, setTarget] = useState(() => {
+    const f = useStore.getState().takeFocusStore();
+    return f && ABC_STORES.includes(f) ? f : (ABC_STORES[0] ?? "");
+  });
   const [picked, setPicked] = useState<string[]>([]);
   const [q, setQ] = useState("");
   const [iniOnly, setIniOnly] = useState(false);
+  const [gotOnly, setGotOnly] = useState(false);     // 収集済のみ表示
+  const [nSort, setNSort] = useState<SortKey>("none"); // 近隣店の並べ替え
 
   const list = useMemo(() => {
     const kw = norm(q);
     return FW_STORES.filter((s) => {
       if (iniOnly && !s.ini) return false;
+      if (gotOnly && !snapOf(s.name, s.cd)) return false;
       if (kw && !norm(s.name).includes(kw)) return false;
       return true;
     });
-  }, [q, iniOnly]);
+  }, [q, iniOnly, gotOnly]);
 
   const toggle = (cd: string) =>
     setPicked((p) => (p.includes(cd) ? p.filter((x) => x !== cd) : [...p, cd]));
 
   const columns = useMemo(() => {
-    const cols: { key: string; name: string; isTarget: boolean; s: FwSnapshot | null }[] = [];
+    const cols: Col[] = [];
     cols.push({ key: "T", name: target, isTarget: true, s: snapOf(target) });
+    const neigh: Col[] = [];
     for (const cd of picked) {
       const st = FW_STORES.find((x) => x.cd === cd);
       if (!st) continue;
-      cols.push({ key: cd, name: st.name, isTarget: false, s: snapOf(st.name, cd) });
+      neigh.push({ key: cd, name: st.name, isTarget: false, s: snapOf(st.name, cd) });
     }
-    return cols;
-  }, [target, picked]);
+    if (nSort !== "none") {
+      const asc = nSort === "costRate"; // 原価率は低い順が良い
+      neigh.sort((a, b) => {
+        const av = a.s ? (a.s[nSort] as number) : (asc ? Infinity : -Infinity);
+        const bv = b.s ? (b.s[nSort] as number) : (asc ? Infinity : -Infinity);
+        return asc ? av - bv : bv - av;
+      });
+    }
+    return [...cols, ...neigh];
+  }, [target, picked, nSort]);
+
+  // 各指標の最良列（総売上/客数/客単価/YoYは最大、原価率は最小）をハイライト用に算出
+  const best = useMemo(() => {
+    const dataCols = columns.filter((c) => c.s);
+    const pickBest = (get: (s: FwSnapshot) => number | null, mode: "max" | "min") => {
+      const vals = dataCols.map((c) => ({ k: c.key, v: get(c.s as FwSnapshot) }))
+        .filter((x) => x.v != null && Number.isFinite(x.v as number)) as { k: string; v: number }[];
+      if (vals.length < 2) return null;
+      return vals.reduce((a, b) => (mode === "min" ? (b.v < a.v ? b : a) : (b.v > a.v ? b : a))).k;
+    };
+    return {
+      salesPretax: pickBest((s) => s.salesPretax, "max"),
+      costRate: pickBest((s) => s.costRate, "min"),
+      kyaku: pickBest((s) => s.kyaku, "max"),
+      kyakutanka: pickBest((s) => s.kyakutanka, "max"),
+      yoyKyaku: pickBest((s) => s.yoyKyaku, "max"),
+      yoySales: pickBest((s) => s.yoySales, "max"),
+    };
+  }, [columns]);
 
   const withData = columns.filter((c) => c.s);
   const missing = columns.length - withData.length;
@@ -114,6 +157,10 @@ export default function NeighborCompare() {
             <input type="checkbox" checked={iniOnly} onChange={(e) => setIniOnly(e.target.checked)} />
             イニシエートのみ
           </label>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
+            <input type="checkbox" checked={gotOnly} onChange={(e) => setGotOnly(e.target.checked)} />
+            収集済のみ
+          </label>
           <span style={{ fontSize: 12, color: "var(--muted,#64748b)" }}>{list.length}店</span>
         </div>
         <div className="np-grid">
@@ -143,11 +190,21 @@ export default function NeighborCompare() {
 
       {/* 比較マトリクス */}
       <div className="card abc-detail">
-        <h3>
-          <span className="emoji">⚖️</span>比較マトリクス（{period}）
-          <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>
-            対象＋近隣 {columns.length}店{missing > 0 ? `（うち${missing}店は未収集）` : ""}
+        <h3 style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+          <span><span className="emoji">⚖️</span>比較マトリクス（{period}）</span>
+          <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>
+            対象＋近隣 {columns.length}店{missing > 0 ? `（うち${missing}店は未収集）` : ""}・◎＝各指標の最良
           </span>
+          <label className="abc-field" style={{ marginLeft: "auto", fontWeight: 400 }}>
+            <span>近隣を並べ替え</span>
+            <select value={nSort} onChange={(e) => setNSort(e.target.value as SortKey)}>
+              <option value="none">選択順</option>
+              <option value="salesPretax">総売上↓</option>
+              <option value="costRate">原価率↑(低い順)</option>
+              <option value="kyaku">客数↓</option>
+              <option value="kyakutanka">客単価↓</option>
+            </select>
+          </label>
         </h3>
         <div className="tbl-wrap">
           <table className="abc-table np-matrix">
@@ -163,22 +220,22 @@ export default function NeighborCompare() {
             </thead>
             <tbody>
               <tr><td className="rowh">総売上（税抜）</td>
-                {columns.map((c) => <td key={c.key} className={c.isTarget ? "cur" : ""}>{c.s ? man(c.s.salesPretax) : "—"}</td>)}
+                {columns.map((c) => <td key={c.key} className={cls(c, best.salesPretax)}>{c.s ? bmark(c.key, best.salesPretax) + man(c.s.salesPretax) : "—"}</td>)}
               </tr>
               <tr><td className="rowh">原価率</td>
-                {columns.map((c) => <td key={c.key} className={c.isTarget ? "cur" : ""}>{c.s ? c.s.costRate.toFixed(1) + "%" : "—"}</td>)}
+                {columns.map((c) => <td key={c.key} className={cls(c, best.costRate)}>{c.s ? bmark(c.key, best.costRate) + c.s.costRate.toFixed(1) + "%" : "—"}</td>)}
               </tr>
               <tr className="sub"><td className="rowh">客数</td>
-                {columns.map((c) => <td key={c.key} className={c.isTarget ? "cur" : ""}>{c.s ? c.s.kyaku.toLocaleString() : "—"}</td>)}
+                {columns.map((c) => <td key={c.key} className={cls(c, best.kyaku)}>{c.s ? bmark(c.key, best.kyaku) + c.s.kyaku.toLocaleString() : "—"}</td>)}
               </tr>
               <tr className="sub"><td className="rowh">客単価<span className="unit">（税込）</span></td>
-                {columns.map((c) => <td key={c.key} className={c.isTarget ? "cur" : ""}>{c.s ? "¥" + c.s.kyakutanka.toLocaleString() : "—"}</td>)}
+                {columns.map((c) => <td key={c.key} className={cls(c, best.kyakutanka)}>{c.s ? bmark(c.key, best.kyakutanka) + "¥" + c.s.kyakutanka.toLocaleString() : "—"}</td>)}
               </tr>
               <tr className="sub"><td className="rowh">前年比 客数<span className="unit">（YoY）</span></td>
-                {columns.map((c) => <td key={c.key} className={c.isTarget ? "cur" : ""} style={{ color: c.s ? yoyColor(c.s.yoyKyaku) : undefined, fontWeight: 700 }}>{c.s && c.s.yoyKyaku != null ? c.s.yoyKyaku.toFixed(1) + "%" : "—"}</td>)}
+                {columns.map((c) => <td key={c.key} className={cls(c, best.yoyKyaku)} style={{ color: c.s ? yoyColor(c.s.yoyKyaku) : undefined, fontWeight: 700 }}>{c.s && c.s.yoyKyaku != null ? bmark(c.key, best.yoyKyaku) + c.s.yoyKyaku.toFixed(1) + "%" : "—"}</td>)}
               </tr>
               <tr className="sub"><td className="rowh">前年比 売上<span className="unit">（YoY）</span></td>
-                {columns.map((c) => <td key={c.key} className={c.isTarget ? "cur" : ""} style={{ color: c.s ? yoyColor(c.s.yoySales) : undefined, fontWeight: 700 }}>{c.s && c.s.yoySales != null ? c.s.yoySales.toFixed(1) + "%" : "—"}</td>)}
+                {columns.map((c) => <td key={c.key} className={cls(c, best.yoySales)} style={{ color: c.s ? yoyColor(c.s.yoySales) : undefined, fontWeight: 700 }}>{c.s && c.s.yoySales != null ? bmark(c.key, best.yoySales) + c.s.yoySales.toFixed(1) + "%" : "—"}</td>)}
               </tr>
               {CATS.map(([k, label]) => (
                 <tr key={k}><td className="rowh">{label}<span className="unit">（構成比）</span></td>

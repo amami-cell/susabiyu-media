@@ -598,3 +598,24 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .cp-save { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:600; color:#fff; background:var(--accent); border:none; border-radius:7px; padding:5px 14px; cursor:pointer; }
 .cp-save:hover { filter:brightness(1.08); }
 @media (max-width:560px){ .cp-list{ grid-template-columns:1fr; } }
+
+/* ── 媒体クーポン：ツールバー・ランキング・遷移リンク ── */
+.cp-toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; }
+.cp-search { flex:1 1 200px; }
+.cp-search input { width:100%; }
+.cp-rank { padding:11px 14px; margin-bottom:12px; }
+.cp-rank-h { display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--fg); margin-bottom:8px; }
+.cp-rank-list { display:flex; flex-direction:column; gap:4px; }
+.cp-rank-row { display:flex; align-items:center; gap:10px; font-size:12.5px; padding:3px 0; border-top:1px solid var(--card-bd); }
+.cp-rank-row:first-child { border-top:none; }
+.cp-rank-no { flex:0 0 20px; height:20px; line-height:20px; text-align:center; border-radius:5px; background:var(--purple-bg); color:var(--purple); font-weight:800; font-size:11px; }
+.cp-rank-name { flex:1 1 auto; text-align:left; background:none; border:none; padding:0; color:var(--accent); font-weight:600; font-size:12.5px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cp-rank-name:hover { text-decoration:underline; }
+.cp-rank-m { flex:0 0 auto; font-variant-numeric:tabular-nums; }
+.cp-rank-tot { flex:0 0 auto; font-weight:800; color:var(--fg); font-variant-numeric:tabular-nums; }
+.cp-jump { display:inline-flex; gap:5px; margin-left:8px; }
+.cp-jump button { display:inline-flex; align-items:center; gap:2px; font-size:10.5px; color:var(--accent); background:var(--surface2); border:1px solid var(--card-bd); border-radius:6px; padding:1px 6px; cursor:pointer; }
+.cp-jump button:hover { background:var(--card); }
+/* 近隣比較：最良値セル */
+.np-matrix td.np-best { color:var(--ok)!important; font-weight:800; }
+@media (max-width:640px){ .cp-rank-m { display:none; } }

@@ -35,7 +35,11 @@ export default function AbcAnalysis() {
   const stores = useStore((s) => s.collections.stores) ?? [];
   const storeNames = ABC_STORES.length ? ABC_STORES : (stores.length ? stores.map((s) => s.name) : []);
 
-  const [store, setStore] = useState(storeNames[0]);
+  // 他ページ（媒体クーポン等）から引き継いだ注目店舗があれば初期選択にする
+  const [store, setStore] = useState(() => {
+    const f = useStore.getState().takeFocusStore();
+    return f && storeNames.includes(f) ? f : storeNames[0];
+  });
   const [month, setMonth] = useState(CURRENT_MONTH);
   const [activeCat, setActiveCat] = useState(CATEGORIES[0].key);
 

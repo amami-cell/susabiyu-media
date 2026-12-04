@@ -60,7 +60,7 @@ function fromResearch(cd) {
     if (mn.hotpepper) hp = mn.hotpepper;
     if (mn.google) google = mn.google;
     if (mn.enkaiPlan) en = mn.enkaiPlan;
-    if (mn.sources) srcList.push(mn.sources);
+    if (mn.sources) srcList = [mn.sources]; // 手動補完がある店は出典も手動を正とする
   }
   const any = tabelog || gnavi || hp || google || en;
   return {

@@ -144,14 +144,14 @@ export default function CouponPromo() {
                     return (
                       <div key={m.key} className="cp-line">
                         <span className="cp-tag">{m.label}</span>
-                        <span className={val ? "" : "muted"}>{val || "未登録"}</span>
+                        <span className={"cp-val" + (val ? "" : " muted")}>{val || "未登録"}</span>
                       </div>
                     );
                   })}
                   <div className="cp-sub" style={{ marginTop: 8 }}>宴会打ち出し</div>
                   <div className="cp-line">
                     <span className="cp-tag">宴会・コース</span>
-                    <span className={r.enkaiPlan ? "" : "muted"}>{r.enkaiPlan || "未登録"}</span>
+                    <span className={"cp-val" + (r.enkaiPlan ? "" : " muted")}>{r.enkaiPlan || "未登録"}</span>
                   </div>
                   {r.sources && <div className="cp-src">出典: {r.sources}</div>}
                 </div>

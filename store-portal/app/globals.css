@@ -646,3 +646,12 @@ body:has(.app[data-apptheme="ai-dark"]) {
   table { font-size:10px !important; }
   a { color:inherit !important; text-decoration:none !important; }
 }
+
+/* ── モバイル横溢れ対策：flex項目(card/page-head)がmin-width:autoで広い表に押し広げられ、
+   tbl-wrapの内部スクロールが効かずページごと溢れるのを防ぐ（表はtbl-wrap内でスクロール）── */
+.card, .page-head { min-width: 0; }
+/* ページ見出しのサブタイトル(.sp)は折り返す（バッジの.spはnowrap維持） */
+.page-head .sp { white-space: normal; overflow-wrap: anywhere; }
+.tbl-wrap { max-width: 100%; }
+/* 広い表はtbl-wrap内でスクロール。万一はみ出す要素があってもページ自体は横スクロールさせない */
+.pg { overflow-x: clip; }

@@ -40,8 +40,8 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "gnavi": "",
   "hotpepper": "",
   "google": "",
-  "enkaiPlan": "",
-  "sources": "https://www.hotpepper.jp/strJ004577411/",
+  "enkaiPlan": "【ぐるなび】いずれも2名〜：源泉湯コース 4,500円(全8品・120分飲放／歓送迎会向け)／大浴場コース 3,800円(全8品・120分飲放)／特撰握りコース 5,000円(全8品・120分飲放)／足湯コース 3,000円(全5品+飲放／17:30まで・21時以降予約限定)。",
+  "sources": "https://www.hotpepper.jp/strJ004577411/ / https://r.gnavi.co.jp/emab13wd0000/",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -54,7 +54,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001168",

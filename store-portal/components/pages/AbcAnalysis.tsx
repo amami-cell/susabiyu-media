@@ -10,6 +10,8 @@ import {
   type MetricKey,
 } from "@/lib/abcData";
 import { ABC_STORES, ABC_PERIOD, ABC_MONTHS_WITH_DATA, ABC_PERIOD_LABELS } from "@/lib/abcReal";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { Icon } from "@/components/Icon";
 import AbcTrendChart, { type TrendCat } from "@/components/AbcTrendChart";
 import AbcCostRateChart from "@/components/AbcCostRateChart";
 import AbcStoreCompare from "@/components/AbcStoreCompare";
@@ -85,6 +87,15 @@ export default function AbcAnalysis() {
           </label>
         )}
         <span className="abc-hint">カテゴリを選ぶと、下に業態別の内訳が出ます</span>
+        <span className="exp-bar">
+          <button className="exp-btn" onClick={() => {
+            const head = ["指標", ...months];
+            const body: (string | number)[][] = cat.metrics.map((mk) => [METRIC_LABELS[mk].label, ...rows.map((r) => r[mk as MetricKey])]);
+            body.push(["税抜売上", ...rows.map((r) => r.uriage)]);
+            downloadCsv(`ABC分析_${store}_${cat.label}_${todayTag()}`, [["店舗", store], ["カテゴリ", cat.label], [], head, ...body]);
+          }}><Icon name="Download" size={12} />CSV</button>
+          <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+        </span>
       </div>
 
       {/* カテゴリ別ボタン（選択月の内訳） */}

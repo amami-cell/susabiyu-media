@@ -4,6 +4,8 @@ import { ABC_STORES } from "@/lib/abcReal";
 import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
 import { useStore } from "@/lib/store";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { Icon } from "../Icon";
 
 // 近隣比較：対象店（イニシエート）× 近隣店（FW全社ディレクトリから手動複数選択）を比較。
 // データは FWオンデマンド収集（scripts/fw-collect.mjs → lib/fwSnapshots）を正とする。
@@ -205,6 +207,20 @@ export default function NeighborCompare() {
               <option value="kyakutanka">客単価↓</option>
             </select>
           </label>
+          <span className="exp-bar" style={{ marginLeft: 0 }}>
+            <button className="exp-btn" onClick={() => {
+              const l = (label: string, get: (s: FwSnapshot) => number | null) => [label, ...columns.map((c) => (c.s ? (get(c.s) ?? "") : ""))];
+              const data = [
+                ["指標", ...columns.map((c) => c.name + (c.isTarget ? "(対象)" : ""))],
+                l("総売上(税抜)", (s) => s.salesPretax), l("原価率%", (s) => s.costRate),
+                l("客数", (s) => s.kyaku), l("客単価(税込)", (s) => s.kyakutanka),
+                l("前年比客数%", (s) => s.yoyKyaku), l("前年比売上%", (s) => s.yoySales),
+                ...CATS.map(([k, label]) => [label + "構成比%", ...columns.map((c) => (c.s && c.s.byCat ? pct(c.s.byCat[k] ?? 0, c.s.salesPretax).toFixed(1) : ""))]),
+              ];
+              downloadCsv(`近隣比較_${target}_${todayTag()}`, data);
+            }}><Icon name="Download" size={12} />CSV</button>
+            <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+          </span>
         </h3>
         <div className="tbl-wrap">
           <table className="abc-table np-matrix">

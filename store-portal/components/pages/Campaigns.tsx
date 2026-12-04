@@ -5,6 +5,7 @@ import { useMutate, useCreate } from "@/lib/useMutate";
 import { Icon } from "../Icon";
 import { COUPON_MONTHS } from "@/lib/couponData";
 import { ABC_REAL } from "@/lib/abcReal";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import type { Campaign, CouponPromo } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -126,7 +127,15 @@ export default function Campaigns() {
               {STATUS.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </label>
-          <button className="cp-save" style={{ marginLeft: "auto" }} onClick={() => setAdding((v) => !v)}>
+          <span className="exp-bar">
+            <button className="exp-btn" onClick={() => {
+              const head = ["施策", "対象店", "開始", "終了", "媒体", "状態", "予算", "実績関与売上", "ROI", "粗利貢献", "目標KPI", "メモ"];
+              const body = camps.map((c) => { const roi = c.budget > 0 ? (c.actualSales / c.budget).toFixed(2) : ""; const gp = Math.round(c.actualSales * (1 - (c.costRate || 30) / 100)); return [c.name, c.stores, c.start, c.end, c.media, c.status, c.budget, c.actualSales, roi, gp || "", c.kpiTarget, c.memo]; });
+              downloadCsv(`施策台帳_${todayTag()}`, [head, ...body]);
+            }}><Icon name="Download" size={12} />CSV</button>
+            <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+          </span>
+          <button className="cp-save" onClick={() => setAdding((v) => !v)}>
             <Icon name={adding ? "ClipboardCheck" : "FilePenLine"} size={13} />{adding ? "閉じる" : "＋新規施策"}
           </button>
         </h3>

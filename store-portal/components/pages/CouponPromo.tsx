@@ -5,6 +5,7 @@ import { useMutate } from "@/lib/useMutate";
 import { Icon } from "../Icon";
 import { COUPON_MONTHS } from "@/lib/couponData";
 import { ABC_REAL } from "@/lib/abcReal";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import type { CouponPromo as CP } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -135,6 +136,14 @@ export default function CouponPromo() {
           </select>
         </label>
         <span className="muted" style={{ fontSize: 12, alignSelf: "center" }}>{shown.length}/{rows.length}店</span>
+        <span className="exp-bar">
+          <button className="exp-btn" onClick={() => {
+            const head = ["店舗", "cd", "客単価", `利用件数(${mLabel(month)})`, "クーポン関与売上", "宴会関与売上(税抜)", "食べログ", "ぐるなび", "ホットペッパー", "Google/他", "宴会打ち出し", "出典"];
+            const body = shown.map((r) => { const x = metrics[r.id]; return [r.store, r.cd, r.kyakutanka, x.uses, Math.round(x.coupon), Math.round(x.enkai), r.tabelog, r.gnavi, r.hotpepper, r.google, r.enkaiPlan, r.sources]; });
+            downloadCsv(`媒体クーポン_${mLabel(month)}_${todayTag()}`, [head, ...body]);
+          }}><Icon name="Download" size={12} />CSV</button>
+          <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+        </span>
       </div>
 
       {/* 当月サマリー */}

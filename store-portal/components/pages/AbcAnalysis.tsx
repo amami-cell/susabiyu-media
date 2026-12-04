@@ -44,13 +44,21 @@ export default function AbcAnalysis() {
   });
   const [month, setMonth] = useState(CURRENT_MONTH);
   const [activeCat, setActiveCat] = useState(CATEGORIES[0].key);
+  // 期間（開始月〜終了月）：明細テーブルと合計/平均の集計範囲（既定＝全期間）
+  const [fromM, setFromM] = useState(1);
+  const [toM, setToM] = useState(ABC_MONTHS_WITH_DATA);
+  const lo = Math.min(fromM, toM), hi = Math.max(fromM, toM);
 
   const year = useMemo(() => getStoreYear(store, YEAR), [store]);
   const mi = month - 1;
 
   const cat = CATEGORIES.find((c) => c.key === activeCat) ?? CATEGORIES[0];
-  const rows = (year[cat.key] ?? []).slice(0, ABC_MONTHS_WITH_DATA); // 実データのある期間のみ
+  const rows = (year[cat.key] ?? []).slice(0, ABC_MONTHS_WITH_DATA); // 実データのある期間（グラフ・タイル用）
   const months = ABC_PERIOD_LABELS;
+  // 明細テーブル用：選択期間でスライス
+  const tblRows = rows.slice(lo - 1, hi);
+  const tblMonths = months.slice(lo - 1, hi);
+  const tblMi = month - lo; // スライス内での対象月インデックス（範囲外なら負＝ハイライトなし）
   const multiPeriod = months.length > 1;
   const trendCats: TrendCat[] = CATEGORIES.map((c) => ({ key: c.key, label: c.label, color: CAT_COLORS[c.key] ?? "#999" }));
 
@@ -84,6 +92,20 @@ export default function AbcAnalysis() {
           <label className="abc-field">
             <span>期間</span>
             <span style={{ fontWeight: 700 }}>{ABC_PERIOD_LABELS[0]}</span>
+          </label>
+        )}
+        {multiPeriod && (
+          <label className="abc-field">
+            <span>集計期間（明細表）</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <select value={lo} onChange={(e) => setFromM(Number(e.target.value))}>
+                {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+              </select>
+              <span className="muted">〜</span>
+              <select value={hi} onChange={(e) => setToM(Number(e.target.value))}>
+                {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+              </select>
+            </span>
           </label>
         )}
         <span className="abc-hint">カテゴリを選ぶと、下に業態別の内訳が出ます</span>
@@ -123,16 +145,16 @@ export default function AbcAnalysis() {
       {/* 年間（月別）詳細テーブル */}
       <div className="card abc-detail">
         <h3>
-          <span className="emoji">📊</span>{cat.label}｜{ABC_PERIOD}
-          <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>{store}</span>
+          <span className="emoji">📊</span>{cat.label}｜2026年 {tblMonths[0]}〜{tblMonths[tblMonths.length - 1]}（税抜）
+          <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>{store}{lo === 1 && hi === ABC_MONTHS_WITH_DATA ? "" : "・期間指定中"}</span>
         </h3>
         <div className="tbl-wrap">
           <table className="abc-table">
             <thead>
               <tr>
                 <th className="rowh">指標</th>
-                {months.map((m, i) => (
-                  <th key={m} className={i === mi ? "cur" : ""}>{m}</th>
+                {tblMonths.map((m, i) => (
+                  <th key={m} className={i === tblMi ? "cur" : ""}>{m}</th>
                 ))}
                 {multiPeriod && <th className="tot">合計／平均</th>}
               </tr>
@@ -141,18 +163,18 @@ export default function AbcAnalysis() {
               {cat.metrics.map((mk) => (
                 <tr key={mk}>
                   <td className="rowh">{METRIC_LABELS[mk].label}<span className="unit">（{METRIC_LABELS[mk].unit}）</span></td>
-                  {rows.map((r, i) => (
-                    <td key={i} className={i === mi ? "cur" : ""}>{fmtMetric(r[mk as MetricKey], METRIC_LABELS[mk].kind)}</td>
+                  {tblRows.map((r, i) => (
+                    <td key={i} className={i === tblMi ? "cur" : ""}>{fmtMetric(r[mk as MetricKey], METRIC_LABELS[mk].kind)}</td>
                   ))}
-                  {multiPeriod && <td className="tot">{fmtMetric(summarizeYear(rows, mk as MetricKey), METRIC_LABELS[mk].kind)}</td>}
+                  {multiPeriod && <td className="tot">{fmtMetric(summarizeYear(tblRows, mk as MetricKey), METRIC_LABELS[mk].kind)}</td>}
                 </tr>
               ))}
               <tr className="sub">
                 <td className="rowh">税抜売上</td>
-                {rows.map((r, i) => (
-                  <td key={i} className={i === mi ? "cur" : ""}>¥{Math.round(r.uriage / 1000).toLocaleString()}k</td>
+                {tblRows.map((r, i) => (
+                  <td key={i} className={i === tblMi ? "cur" : ""}>¥{Math.round(r.uriage / 1000).toLocaleString()}k</td>
                 ))}
-                {multiPeriod && <td className="tot">¥{Math.round(rows.reduce((s, r) => s + r.uriage, 0) / 1000).toLocaleString()}k</td>}
+                {multiPeriod && <td className="tot">¥{Math.round(tblRows.reduce((s, r) => s + r.uriage, 0) / 1000).toLocaleString()}k</td>}
               </tr>
             </tbody>
           </table>
@@ -163,6 +185,7 @@ export default function AbcAnalysis() {
           「1日平均点数」＝販売点数÷当月暦日数、「売上構成比」＝当月の全カテゴリ売上に占める割合。カテゴリはFW部門名から自動分類。
           対象月を切り替えると各カテゴリの選択月実績が上部に反映されます。11〜12月は未到来のため0表示。
           <b>⚠原価超過</b>＝原価率が100%超（原価が売上を上回る）。FW上で放題商品を¥0計上／大幅値引きで提供し原価だけ残る等が要因で、<b>FWの計上ルール見直しが必要なシグナル</b>です。
+          <b>集計期間</b>は上部で開始月〜終了月を指定でき、合計／平均はその範囲で再計算されます（グラフは全期間）。前年同期比（YoY）は<b>近隣比較タブ</b>（FW期間集計・客数/売上YoY）で確認できます。
         </div>
       </div>
 

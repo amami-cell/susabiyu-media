@@ -14,7 +14,11 @@ const norm = (s) => s.replace(/[\s　]/g, "");
 const cdByNorm = Object.fromEntries(fw.map((s) => [norm(s.name), s.cd]));
 
 const MONTHS = ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"];
-const zeroCounts = () => Object.fromEntries(MONTHS.map((m) => [m, 0]));
+// クーポン利用件数（実データ）: scripts/coupon-counts-import.mjs がCSVから書き出す cd→{YYYY-MM:件数}。
+// 無ければ全月0。各媒体管理画面の件数を入れると「件数×客単価＝クーポン関与売上」が実データ化。
+let COUNTS = {};
+try { COUNTS = JSON.parse(readFileSync(resolve(__dirname, "coupon_counts.json"), "utf8")); } catch {}
+const countsFor = (cd) => Object.fromEntries(MONTHS.map((m) => [m, (COUNTS[cd] && COUNTS[cd][m]) || 0]));
 
 // 実地調査結果: 実ページで確認できた found:true のみ流し込む（捏造防止・未確認は空欄で本部が手編集）。
 //  - coupon_research.json … 食べログ/ぐるなび/HPG/Google＋宴会(ぐるなび)の初回調査
@@ -77,7 +81,7 @@ const seed = abc.map((store) => {
     id: cd || store, cd, store, kyakutanka: kt,
     tabelog: r.tabelog, gnavi: r.gnavi, hotpepper: r.hotpepper, google: r.google,
     enkaiPlan: r.enkaiPlan, sources: r.sources,
-    counts: zeroCounts(), updatedAt: r.updatedAt,
+    counts: countsFor(cd), updatedAt: r.updatedAt,
   };
 });
 

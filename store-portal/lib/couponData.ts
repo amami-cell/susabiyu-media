@@ -62,11 +62,11 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
   "store": "GOLD京都ポルタ店",
   "kyakutanka": 2509,
   "tabelog": "",
-  "gnavi": "",
+  "gnavi": "【全5枚】①全時間帯ハッピーアワー(月〜木)：なみなみスパークリング/フレンチサワー/ハイボール 1杯220円 ②早割(月〜金)：17時までに入店予約でお会計20%OFF ③一口生ハムプレゼント(来店合言葉) ④選べる時間制：ソムリエ厳選ワイン付き飲み放題30分500円〜／11〜17時の予約で100円OFF ⑤ランチ：ドリンクorデザートプレゼント。※他券併用不可・おひとり様2フードオーダー等の条件あり",
   "hotpepper": "",
   "google": "",
   "enkaiPlan": "",
-  "sources": "https://www.hotpepper.jp/strJ004141871/",
+  "sources": "https://www.hotpepper.jp/strJ004141871/ / ぐるなび クーポン・地図（GOLD京都ポルタ店）",
   "counts": {
    "2026-01": 0,
    "2026-02": 0,
@@ -79,7 +79,7 @@ export const COUPON_PROMO_SEED: CouponPromo[] = [
    "2026-09": 0,
    "2026-10": 0
   },
-  "updatedAt": ""
+  "updatedAt": "2026-12-03"
  },
  {
   "id": "0001006",

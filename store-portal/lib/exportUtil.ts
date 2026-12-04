@@ -4,7 +4,9 @@
 // 2次元配列をCSVにしてダウンロード。Excelで文字化けしないよう BOM 付き・CRLF。
 export function downloadCsv(filename: string, rows: (string | number | null | undefined)[][]) {
   const esc = (v: string | number | null | undefined) => {
-    const s = String(v ?? "");
+    let s = String(v ?? "");
+    // CSVインジェクション対策：数式として解釈されうる先頭文字(= + - @ TAB CR)を無効化
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   const csv = "﻿" + rows.map((r) => r.map(esc).join(",")).join("\r\n");

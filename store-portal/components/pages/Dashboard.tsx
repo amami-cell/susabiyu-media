@@ -5,7 +5,12 @@ import { Stars } from "../Stars";
 import GlobalSearch from "../GlobalSearch";
 import PromoCharts from "../PromoCharts";
 import { COUPON_MONTHS } from "@/lib/couponData";
-import { ABC_REAL } from "@/lib/abcReal";
+import { ABC_REAL, ABC_STORES } from "@/lib/abcReal";
+import { FW_STORES } from "@/lib/fwStores";
+import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
+
+const normName = (s: string) => s.replace(/[\s　]/g, "");
+const abcMatch = (name: string) => ABC_STORES.find((a) => normName(a) === normName(name)) ?? name;
 
 const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
 const mLabel = (m: string) => parseInt(m.slice(5), 10) + "月";
@@ -34,6 +39,12 @@ export default function Dashboard() {
   }
   const pActive = campaigns.filter((c) => c.status === "実施中").length;
   const go = (k: string) => { if (typeof location !== "undefined") location.hash = k; };
+  const goStore = (name: string, k: string) => { useStore.getState().setFocusStore(abcMatch(name)); go(k); };
+
+  // 要フォロー：イニシエート店で前年比（客数 or 売上）がマイナスの店（悪い順）
+  const follow = FW_STORES.filter((s) => s.ini).map((s) => ({ s, snap: FW_SNAPSHOTS[s.cd] }))
+    .filter((x) => x.snap && x.snap.salesPretax > 0 && ((x.snap.yoyKyaku != null && x.snap.yoyKyaku < 100) || (x.snap.yoySales != null && x.snap.yoySales < 100)))
+    .sort((a, b) => (a.snap.yoyKyaku ?? 999) - (b.snap.yoyKyaku ?? 999));
 
   // 販促KPI（既存データから算出）
   const rated = media.filter((m) => m.source !== "Instagram" && m.rating > 0);
@@ -97,6 +108,23 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* 要フォロー（前年比マイナス） */}
+      {follow.length > 0 && (
+        <div className="card">
+          <h3><span className="emoji">⚠️</span>要フォロー店（前年比マイナス）<span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>FW期間集計・前年比が100%未満のイニシエート店</span></h3>
+          <ul className="news">
+            {follow.slice(0, 6).map(({ s, snap }) => (
+              <li key={s.cd}>
+                <span style={{ flex: 1 }}>{s.name}</span>
+                <span style={{ fontSize: 12, color: (snap.yoyKyaku ?? 100) < 100 ? "var(--crit)" : "var(--muted)", fontWeight: 700, marginRight: 10 }}>客数 {snap.yoyKyaku != null ? snap.yoyKyaku.toFixed(1) + "%" : "—"}</span>
+                <span style={{ fontSize: 12, color: (snap.yoySales ?? 100) < 100 ? "var(--crit)" : "var(--muted)", fontWeight: 700, marginRight: 10 }}>売上 {snap.yoySales != null ? snap.yoySales.toFixed(1) + "%" : "—"}</span>
+                <button className="exp-btn" onClick={() => goStore(s.name, "neighbor")}>近隣比較 ›</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <PromoCharts />
 

@@ -118,6 +118,17 @@ export default function NeighborCompare() {
   const snapCols = columns.filter((c) => c.s);
   const collectedCount = Object.values(FW_SNAPSHOTS).filter((s) => s.salesPretax > 0).length;
   const period = snapCols[0]?.s?.period ?? "2026/01/01〜2026/10/31";
+  // 収集状況：最終収集日・未収集店・収集コマンドのコピー
+  const missingStores = FW_STORES.filter((s) => !(s.cd in FW_SNAPSHOTS));       // スナップショット自体が無い＝真の未収集
+  const zeroSales = Object.values(FW_SNAPSHOTS).filter((s) => s.salesPretax === 0).length; // 収集済だが売上0（休業/未稼働）
+  const latestCollected = Object.values(FW_SNAPSHOTS).map((s) => s.collectedAt).filter(Boolean).sort().pop()?.slice(0, 10) ?? "—";
+  const [copied, setCopied] = useState("");
+  const copyCmd = (cds: string[], label: string) => {
+    if (!cds.length) return;
+    const cmd = `PW_MODULE=/opt/node-tools/node_modules/playwright FWID=<ID> FWPW=<PW> node scripts/fw-collect.mjs --cds ${cds.join(",")} --from 2026/01/01 --to 2026/10/31`;
+    try { navigator.clipboard?.writeText(cmd); } catch { /* 非対応環境 */ }
+    setCopied(label); setTimeout(() => setCopied(""), 2500);
+  };
 
   const pct = (v: number, tot: number) => (tot > 0 ? (v / tot) * 100 : 0);
 
@@ -209,10 +220,21 @@ export default function NeighborCompare() {
             );
           })}
         </div>
+        <div className="np-collect">
+          <span className="np-collect-stat">
+            <b>収集状況</b>：実データ {collectedCount}／{FW_STORES.length}店（うち売上0 {zeroSales}店＝休業等）· 未収集 <b style={{ color: missingStores.length ? "var(--warn)" : "var(--ok)" }}>{missingStores.length}</b>店 · 最終収集 {latestCollected}
+          </span>
+          <button className="np-copy" disabled={!picked.length} onClick={() => copyCmd(picked, "sel")}>
+            {copied === "sel" ? "✓ コピー済" : "選択店の収集コマンドをコピー"}
+          </button>
+          <button className="np-copy" disabled={!missingStores.length} onClick={() => copyCmd(missingStores.map((s) => s.cd), "miss")}>
+            {copied === "miss" ? "✓ コピー済" : missingStores.length ? `未収集${missingStores.length}店の収集コマンドをコピー` : "未収集なし"}
+          </button>
+        </div>
         <div className="abc-note">
           ※ 近隣候補は<b>FWから取得できる全社店舗（グループ会社含む{FW_STORES.length}店）</b>。
-          「収集済」＝FWオンデマンド収集済み。「未取得」＝未収集
-          （<code>node scripts/fw-collect.mjs --cds &lt;tenpoCd&gt; --from 2026/01/01 --to 2026/10/31</code> で収集すると反映）。
+          「収集済」＝FWオンデマンド収集済み。「未取得」＝未収集。上の<b>コピー</b>で収集コマンドが作れます
+          （ターミナルで FWID/FWPW を実値に替えて実行→再読込で反映。店単位チェックポイント保存で途中失敗にも強い）。
         </div>
       </div>
 

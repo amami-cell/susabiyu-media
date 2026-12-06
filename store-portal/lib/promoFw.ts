@@ -65,9 +65,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:51:17.311Z"
+  "collectedAt": "2026-12-06T08:04:57.305Z"
  },
  "0001015": {
   "months": {
@@ -130,9 +136,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:51:30.793Z"
+  "collectedAt": "2026-12-06T08:04:58.617Z"
  },
  "0001069": {
   "months": {
@@ -195,9 +207,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 501,
     "hu": 32080
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 437,
+    "hu": 31680
    }
   },
-  "collectedAt": "2026-12-06T07:51:39.498Z"
+  "collectedAt": "2026-12-06T08:04:59.577Z"
  },
  "0001097": {
   "months": {
@@ -260,9 +278,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:51:51.590Z"
+  "collectedAt": "2026-12-06T08:05:00.872Z"
  },
  "0001111": {
   "months": {
@@ -325,9 +349,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 1810,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:51:59.739Z"
+  "collectedAt": "2026-12-06T08:05:01.908Z"
  },
  "0001131": {
   "months": {
@@ -390,9 +420,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 58500,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 247,
+    "cu": 48000,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:52:12.210Z"
+  "collectedAt": "2026-12-06T08:05:03.242Z"
  },
  "0001137": {
   "months": {
@@ -455,9 +491,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 30,
     "hu": 1890
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 41,
+    "hu": 2610
    }
   },
-  "collectedAt": "2026-12-06T07:52:22.572Z"
+  "collectedAt": "2026-12-06T08:05:04.004Z"
  },
  "0001151": {
   "months": {
@@ -520,9 +562,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 8,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:52:32.468Z"
+  "collectedAt": "2026-12-06T08:05:04.927Z"
  },
  "0001154": {
   "months": {
@@ -585,9 +633,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:52:41.428Z"
+  "collectedAt": "2026-12-06T08:05:05.699Z"
  },
  "0001160": {
   "months": {
@@ -650,9 +704,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:52:48.176Z"
+  "collectedAt": "2026-12-06T08:05:06.258Z"
  },
  "0001162": {
   "months": {
@@ -715,9 +775,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:52:56.837Z"
+  "collectedAt": "2026-12-06T08:05:07.203Z"
  },
  "0001163": {
   "months": {
@@ -780,9 +846,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 25130,
     "hq": 174,
     "hu": 28320
+   },
+   "2026-11": {
+    "cq": 43,
+    "cu": 36500,
+    "hq": 274,
+    "hu": 44840
    }
   },
-  "collectedAt": "2026-12-06T07:53:05.012Z"
+  "collectedAt": "2026-12-06T08:05:07.960Z"
  },
  "0001168": {
   "months": {
@@ -845,9 +917,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 22191,
     "hq": 458,
     "hu": 91600
+   },
+   "2026-11": {
+    "cq": 244,
+    "cu": 45103,
+    "hq": 453,
+    "hu": 90600
    }
   },
-  "collectedAt": "2026-12-06T07:53:15.168Z"
+  "collectedAt": "2026-12-06T08:05:08.701Z"
  },
  "0001169": {
   "months": {
@@ -910,9 +988,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:53:26.348Z"
+  "collectedAt": "2026-12-06T08:05:10.179Z"
  },
  "0001712": {
   "months": {
@@ -975,9 +1059,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 36375,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 116,
+    "cu": 27280,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:53:37.259Z"
+  "collectedAt": "2026-12-06T08:05:11.113Z"
  },
  "0001713": {
   "months": {
@@ -1040,9 +1130,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:53:48.533Z"
+  "collectedAt": "2026-12-06T08:05:12.256Z"
  },
  "0001728": {
   "months": {
@@ -1105,9 +1201,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:53:57.891Z"
+  "collectedAt": "2026-12-06T08:05:13.202Z"
  },
  "0001729": {
   "months": {
@@ -1170,9 +1272,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:54:04.288Z"
+  "collectedAt": "2026-12-06T08:05:13.944Z"
  },
  "0001739": {
   "months": {
@@ -1235,9 +1343,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:54:11.609Z"
+  "collectedAt": "2026-12-06T08:05:14.684Z"
  },
  "0001742": {
   "months": {
@@ -1300,9 +1414,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 71890,
     "hq": 6,
     "hu": 540
+   },
+   "2026-11": {
+    "cq": 127,
+    "cu": 72870,
+    "hq": 22,
+    "hu": 1980
    }
   },
-  "collectedAt": "2026-12-06T07:54:20.913Z"
+  "collectedAt": "2026-12-06T08:05:15.814Z"
  },
  "0001743": {
   "months": {
@@ -1365,9 +1485,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 0,
     "hu": 0
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:54:30.590Z"
+  "collectedAt": "2026-12-06T08:05:17.126Z"
  },
  "0001770": {
   "months": {
@@ -1430,9 +1556,15 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 0,
     "hq": 72,
     "hu": 14400
+   },
+   "2026-11": {
+    "cq": 0,
+    "cu": 0,
+    "hq": 0,
+    "hu": 0
    }
   },
-  "collectedAt": "2026-12-06T07:54:34.486Z"
+  "collectedAt": "2026-12-06T08:05:17.696Z"
  },
  "0002004": {
   "months": {
@@ -1495,8 +1627,14 @@ export const FW_PROMO: Record<string, PromoStore> = {
     "cu": 960,
     "hq": 411,
     "hu": 115080
+   },
+   "2026-11": {
+    "cq": 1,
+    "cu": 240,
+    "hq": 377,
+    "hu": 105560
    }
   },
-  "collectedAt": "2026-12-06T07:54:43.666Z"
+  "collectedAt": "2026-12-06T08:05:18.859Z"
  }
 };

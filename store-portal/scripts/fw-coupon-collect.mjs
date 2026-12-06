@@ -54,8 +54,10 @@ const HEAD =
 
 function save(obj) {
   let prev = {};
-  try { const t = readFileSync(OUT, "utf8"); prev = JSON.parse(t.slice(t.indexOf("= ") + 2, t.lastIndexOf(";"))); } catch {}
-  const merged = { ...prev, ...obj };
+  try { const t = readFileSync(OUT, "utf8"); const mk = "FW_PROMO: Record<string, PromoStore> = "; prev = JSON.parse(t.slice(t.indexOf(mk) + mk.length, t.lastIndexOf(";"))); } catch {}
+  const merged = { ...prev };
+  // 店単位・月単位でマージ（既存月を保持しつつ、収集した月だけ上書き）
+  for (const cd in obj) merged[cd] = { months: { ...(prev[cd]?.months || {}), ...obj[cd].months }, collectedAt: obj[cd].collectedAt };
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, HEAD + JSON.stringify(merged, null, 1) + ";\n");
   return Object.keys(merged).length;

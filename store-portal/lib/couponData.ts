@@ -3,7 +3,7 @@
 // 宴会関与売上はこの表に持たず、ABC分析(abcReal)の宴会・コース＋飲み放題売上を画面側で月別に参照する。
 import type { CouponPromo } from "./types";
 
-export const COUPON_MONTHS: string[] = ["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10"];
+export const COUPON_MONTHS: string[] = ["2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"];
 
 export const COUPON_PROMO_SEED: CouponPromo[] = [
  {

@@ -42,7 +42,15 @@ function goStore(page: string, store: string) {
 export default function CouponPromo() {
   const rows = (useStore((s) => s.collections.couponPromo) ?? []) as CP[];
   const mutate = useMutate();
-  const [month, setMonth] = useState(COUPON_MONTHS[COUPON_MONTHS.length - 1]);
+  // 既定の対象月＝FW実績が入っている最新月（無ければ最終月）
+  const latestWithData = useMemo(() => {
+    for (let i = COUPON_MONTHS.length - 1; i >= 0; i--) {
+      const m = COUPON_MONTHS[i];
+      if (Object.values(FW_PROMO).some((s) => { const x = s.months?.[m]; return x && (x.cq > 0 || x.hq > 0); })) return m;
+    }
+    return COUPON_MONTHS[COUPON_MONTHS.length - 1];
+  }, []);
+  const [month, setMonth] = useState(latestWithData);
   const monthIdx = COUPON_MONTHS.indexOf(month);
   const [editId, setEditId] = useState<string | null>(null);
   // 調べやすさ：検索・絞り込み・並べ替え

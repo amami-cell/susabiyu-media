@@ -229,8 +229,8 @@ export default function CouponPromo() {
           </div>
         </div>
         <div className="cp-effect-note">
-          ※ <b>クーポン関与＝「メニュー型クーポン（クーポン飲み放題/LINE等・件数×客単価）」＋「値引クーポン（500円OFF等・適用レシートの会計全額）」</b>を合算。値引・ネット予約はFW会計明細でレシート単位（1レシート＝1組・会計全額）、メニュー型はFW ABCメニュー実績。
-          <span className="muted"> 参考：ネット予約/キャッシュレス決済（HPGグルメ/PayPay等・売掛）＝{sum.kakeN.toLocaleString()}組・{man(sum.kakeS)}。</span>
+          ※ <b>クーポン関与＝「メニュー型クーポン（クーポン飲み放題/LINE等・件数×客単価の近似）」＋「値引クーポン（500円OFF等・適用レシートの会計全額）」</b>を合算。値引・ネット予約はFW会計明細でレシート単位（1レシート＝1組・会計全額）、メニュー型はFW ABCメニュー実績。<b>集客寄与率は値引クーポンのレシート客数ベース</b>（メニュー型は件数のみ・客数は別途）。
+          <span className="muted"> 参考：ネット予約/キャッシュレス決済（HPGグルメ/PayPay等・売掛）＝{sum.kakeN.toLocaleString()}組・{man(sum.kakeS)}。※ 同一レシートがメニュー型クーポンと値引の両方を使った場合、合計は重複分だけ上振れ（参考値）。寄与率の分母は会計明細の税込総売上。</span>
         </div>
       </div>
 

@@ -6,16 +6,20 @@ import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
 import { ABC_REAL, ABC_STORES, ABC_MONTHS_WITH_DATA } from "@/lib/abcReal";
 import { FW_PROMO } from "@/lib/promoFw";
+import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import type { CouponPromo } from "@/lib/types";
 
-// FWクーポン/ハッピー 期間合計（cd）
+// FWクーポン/ハッピー 期間合計（cd）＋受注(レシート)レベルの値引/ネット予約/総額
 function promoTotal(cd: string) {
   const s = FW_PROMO[cd];
-  if (!s) return null;
+  const rc = FW_PROMO_RCPT[cd];
+  if (!s && !rc) return null;
   let cq = 0, cu = 0, hq = 0, hu = 0;
-  for (const k in s.months) { const m = s.months[k]; cq += m.cq; cu += m.cu; hq += m.hq; hu += m.hu; }
-  return { cq, cu, hq, hu };
+  if (s) for (const k in s.months) { const m = s.months[k]; cq += m.cq; cu += m.cu; hq += m.hq; hu += m.hu; }
+  let discN = 0, discK = 0, discS = 0, kakeN = 0, kakeS = 0, allS = 0, allK = 0;
+  if (rc) for (const k in rc.months) { const m = rc.months[k]; discN += m.discN; discK += m.discK; discS += m.discS; kakeN += m.kakeN; kakeS += m.kakeS; allS += m.allS; allK += m.allK; }
+  return { cq, cu, hq, hu, discN, discK, discS, kakeN, kakeS, allS, allK, hasRcpt: !!rc };
 }
 // 期間ハッピー実売上の全イニシエート順位
 const PROMO_HAPPY = Object.keys(FW_PROMO).map((cd) => ({ cd, hu: Object.values(FW_PROMO[cd].months).reduce((a, m) => a + m.hu, 0) }));
@@ -113,7 +117,11 @@ export default function StoreDossier() {
     if (catShare && catShare[0] && catShare[0].pct >= 95) out.push({ tone: "info", text: `売上が${catShare[0].label}に集中（${catShare[0].pct.toFixed(0)}%）。FW部門設定で業態分解の精度UP余地` });
     if (!coupon || !(coupon.tabelog || coupon.gnavi || coupon.hotpepper || coupon.google || coupon.enkaiPlan)) out.push({ tone: "warn", text: "媒体クーポン/宴会の打ち出しが未登録。媒体クーポンで登録を" });
     if (promo && promo.hu > 0 && hRank) out.push({ tone: hRank.r <= 3 ? "good" : "info", text: `ハッピーアワー関与 ¥${Math.round(promo.hu).toLocaleString()}（全${hRank.n}店中 ${hRank.r}位・${promo.hq.toLocaleString()}件）。HA原資と来店効果の検証余地` });
-    if (promo && promo.cq > 0) out.push({ tone: "info", text: `クーポン利用 ${promo.cq.toLocaleString()}件（関与売上 約¥${Math.round(promo.cq * (s.kyakutanka || 0)).toLocaleString()}）。媒体クーポンで月別推移を確認` });
+    if (promo && (promo.cq > 0 || promo.discN > 0)) {
+      const couponTotal = promo.cq * (s.kyakutanka || 0) + promo.discS;
+      const share = promo.allS > 0 ? (couponTotal / promo.allS) * 100 : null;
+      out.push({ tone: "info", text: `クーポン関与売上 約¥${Math.round(couponTotal).toLocaleString()}（メニュー型${promo.cq.toLocaleString()}件＋値引${promo.discN.toLocaleString()}組）${share != null ? `＝売上の約${share.toFixed(1)}%` : ""}。媒体クーポンで月別推移を確認` });
+    }
     return out;
   }, [s, rk, topBand, bandTot, weekendShare, catShare, coupon, promo, hRank]);
 
@@ -156,9 +164,16 @@ export default function StoreDossier() {
               ["客単価(税込)", s.kyakutanka, rkLabel(rk.tanka)],
               ["前年比客数%", s.yoyKyaku ?? "", rkLabel(rk.yoyK)],
               ["前年比売上%", s.yoySales ?? "", ""], [],
-              ["クーポン件数", promo?.cq ?? 0, "FW期間"],
-              ["クーポン実売上", promo?.cu ?? 0, ""],
-              ["クーポン関与売上(件数×客単価)", Math.round((promo?.cq ?? 0) * (s.kyakutanka || 0)), ""],
+              ["メニュー型クーポン件数", promo?.cq ?? 0, "FW期間"],
+              ["メニュー型クーポン実売上", promo?.cu ?? 0, ""],
+              ["メニュー型クーポン関与売上(件数×客単価)", Math.round((promo?.cq ?? 0) * (s.kyakutanka || 0)), ""],
+              ["値引クーポン_レシート数", promo?.discN ?? 0, ""],
+              ["値引クーポン_客数", promo?.discK ?? 0, ""],
+              ["値引クーポン_会計全額", promo?.discS ?? 0, ""],
+              ["クーポン関与売上_合計", Math.round((promo?.cq ?? 0) * (s.kyakutanka || 0) + (promo?.discS ?? 0)), ""],
+              ["売上寄与率%", promo && promo.allS > 0 ? (((promo.cq * (s.kyakutanka || 0) + promo.discS) / promo.allS) * 100).toFixed(1) : "", ""],
+              ["ネット予約/決済(HPG等)_組", promo?.kakeN ?? 0, ""],
+              ["ネット予約/決済(HPG等)_会計全額", promo?.kakeS ?? 0, ""],
               ["ハッピーアワー件数", promo?.hq ?? 0, hRank ? `全${hRank.n}店中${hRank.r}位` : ""],
               ["ハッピーアワー実売上", promo?.hu ?? 0, ""], [],
               ["自動示唆"], ...insights.map((i) => [i.text]),
@@ -236,13 +251,18 @@ export default function StoreDossier() {
             </div>
           ) : <div className="muted" style={{ fontSize: 12 }}>未登録。<button className="exp-btn" onClick={() => goStore("coupon")}>媒体クーポンで登録 ›</button></div>}
           <div className="dsr-sub" style={{ marginTop: 10 }}>クーポン／ハッピーアワー実績（FW・期間）</div>
-          {promo && (promo.cq > 0 || promo.hq > 0) ? (
+          {promo && (promo.cq > 0 || promo.hq > 0 || promo.discN > 0) ? (
             <div className="dsr-promo">
-              <div className="dsr-promo-c"><span>クーポン</span><b>{promo.cq.toLocaleString()}件</b><span className="muted">実売上 {yen(promo.cu)}／関与 約{yen(promo.cq * (s.kyakutanka || 0))}</span></div>
+              <div className="dsr-promo-c"><span>メニュー型クーポン</span><b>{promo.cq.toLocaleString()}件</b><span className="muted">実売上 {yen(promo.cu)}／関与 約{yen(promo.cq * (s.kyakutanka || 0))}</span></div>
+              <div className="dsr-promo-c"><span style={{ color: "var(--purple)" }}>値引クーポン</span><b>{promo.discN.toLocaleString()}組</b><span className="muted">会計全額 {yen(promo.discS)}／客数 {promo.discK.toLocaleString()}人</span></div>
+              {(() => { const ct = promo.cq * (s.kyakutanka || 0) + promo.discS; const sh = promo.allS > 0 ? (ct / promo.allS) * 100 : null; return (
+                <div className="dsr-promo-c"><span style={{ color: "var(--accent)" }}>クーポン関与売上 合計</span><b>{yen(ct)}</b><span className="muted">{sh != null ? `売上寄与率 約${sh.toFixed(1)}%` : ""}</span></div>
+              ); })()}
               <div className="dsr-promo-c"><span style={{ color: "var(--warn)" }}>ハッピーアワー</span><b>{promo.hq.toLocaleString()}件</b><span className="muted">実売上 {yen(promo.hu)}{hRank ? `／全${hRank.n}店中${hRank.r}位` : ""}</span></div>
+              {promo.kakeN > 0 && <div className="dsr-promo-c"><span className="muted">参考: ネット予約/決済(HPG等)</span><b className="muted">{promo.kakeN.toLocaleString()}組</b><span className="muted">{yen(promo.kakeS)}</span></div>}
               <button className="exp-btn" onClick={() => goStore("coupon")} style={{ marginTop: 2 }}>媒体クーポンで月別 ›</button>
             </div>
-          ) : <div className="muted" style={{ fontSize: 12 }}>FWにクーポン/ハッピーアワーのメニュー実績なし。</div>}
+          ) : <div className="muted" style={{ fontSize: 12 }}>FWにクーポン/ハッピーアワーの実績なし。</div>}
           <div className="dsr-sub" style={{ marginTop: 10 }}>売れ筋トップ5（税抜）</div>
           <div style={{ fontSize: 12, color: "var(--fg)", lineHeight: 1.6 }}>
             {(s.top ?? []).slice(0, 5).map((t, i) => <div key={i}>{i + 1}. {t.nm}<span className="muted"> {man(t.sales)}</span></div>)}

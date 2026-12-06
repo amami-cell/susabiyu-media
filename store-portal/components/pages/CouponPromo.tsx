@@ -6,6 +6,7 @@ import { Icon } from "../Icon";
 import { COUPON_MONTHS } from "@/lib/couponData";
 import { ABC_REAL } from "@/lib/abcReal";
 import { FW_PROMO } from "@/lib/promoFw";
+import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import type { CouponPromo as CP } from "@/lib/types";
 
@@ -24,6 +25,10 @@ function enkaiSales(store: string, monthIdx: number): number {
 // FWクーポン/ハッピー 当月実績（cd→月）
 function fwPromo(cd: string, month: string) {
   return FW_PROMO[cd]?.months?.[month] ?? null;
+}
+// FW 会計明細（レシート）当月実績（cd→月）: all=全会計, disc=値引クーポン, kake=ネット予約決済
+function fwRcpt(cd: string, month: string) {
+  return FW_PROMO_RCPT[cd]?.months?.[month] ?? null;
 }
 
 const MEDIA: { key: keyof CP; label: string }[] = [
@@ -58,21 +63,32 @@ export default function CouponPromo() {
   const [filt, setFilt] = useState<"all" | "filled" | "unfilled" | "tabelog" | "gnavi" | "hotpepper" | "enkai" | "happy">("all");
   const [sortBy, setSortBy] = useState<"name" | "coupon" | "happy" | "enkai" | "kyakutanka">("name");
 
-  // 各店の当月指標を一括算出（クーポン件数/関与/実売上・ハッピー件数/実売上・宴会関与）
+  // 各店の当月指標を一括算出（クーポン件数/関与/実売上・ハッピー・宴会・受注レベル関与・寄与率）
   const metrics = useMemo(() => {
-    const m: Record<string, { uses: number; coupon: number; couponReal: number; happyQ: number; happyReal: number; enkai: number; filled: boolean; fromFw: boolean }> = {};
+    type M = {
+      uses: number; coupon: number; couponReal: number; happyQ: number; happyReal: number; enkai: number;
+      discN: number; discK: number; discS: number; kakeN: number; kakeK: number; kakeS: number;
+      allS: number; allK: number; couponTotal: number; salesShare: number | null; kyakuShare: number | null;
+      filled: boolean; fromFw: boolean; fromRcpt: boolean;
+    };
+    const m: Record<string, M> = {};
     for (const r of rows) {
       const fw = fwPromo(r.cd, month);
+      const rc = fwRcpt(r.cd, month);
       const uses = fw ? fw.cq : (r.counts?.[month] ?? 0);
+      const menuCoupon = uses * (r.kyakutanka || 0);     // メニュー型クーポン関与売上（件数×客単価）
+      const discS = rc ? rc.discS : 0;                   // 値引クーポン関与売上（会計全額・税込）
+      const couponTotal = menuCoupon + discS;            // クーポン関与売上 合計
       m[r.id] = {
-        uses,
-        coupon: uses * (r.kyakutanka || 0),
-        couponReal: fw ? fw.cu : 0,
-        happyQ: fw ? fw.hq : 0,
-        happyReal: fw ? fw.hu : 0,
+        uses, coupon: menuCoupon, couponReal: fw ? fw.cu : 0, happyQ: fw ? fw.hq : 0, happyReal: fw ? fw.hu : 0,
         enkai: enkaiSales(r.store, monthIdx),
+        discN: rc ? rc.discN : 0, discK: rc ? rc.discK : 0, discS,
+        kakeN: rc ? rc.kakeN : 0, kakeK: rc ? rc.kakeK : 0, kakeS: rc ? rc.kakeS : 0,
+        allS: rc ? rc.allS : 0, allK: rc ? rc.allK : 0, couponTotal,
+        salesShare: rc && rc.allS > 0 ? (couponTotal / rc.allS) * 100 : null,
+        kyakuShare: rc && rc.allK > 0 ? (rc.discK / rc.allK) * 100 : null,
         filled: !!(r.tabelog || r.gnavi || r.hotpepper || r.google || r.enkaiPlan),
-        fromFw: !!fw,
+        fromFw: !!fw, fromRcpt: !!rc,
       };
     }
     return m;
@@ -81,8 +97,19 @@ export default function CouponPromo() {
   // 当月サマリー（全店合計）
   const sum = useMemo(() => {
     let coupon = 0, couponReal = 0, happyReal = 0, happyQ = 0, enkai = 0, uses = 0, filled = 0;
-    for (const r of rows) { const x = metrics[r.id]; coupon += x.coupon; couponReal += x.couponReal; happyReal += x.happyReal; happyQ += x.happyQ; enkai += x.enkai; uses += x.uses; if (x.filled) filled++; }
-    return { coupon, couponReal, happyReal, happyQ, enkai, uses, filled };
+    let discS = 0, discN = 0, discK = 0, kakeS = 0, kakeN = 0, kakeK = 0, allS = 0, allK = 0;
+    for (const r of rows) {
+      const x = metrics[r.id];
+      coupon += x.coupon; couponReal += x.couponReal; happyReal += x.happyReal; happyQ += x.happyQ; enkai += x.enkai; uses += x.uses; if (x.filled) filled++;
+      discS += x.discS; discN += x.discN; discK += x.discK; kakeS += x.kakeS; kakeN += x.kakeN; kakeK += x.kakeK; allS += x.allS; allK += x.allK;
+    }
+    const couponTotal = coupon + discS;
+    return {
+      coupon, couponReal, happyReal, happyQ, enkai, uses, filled,
+      discS, discN, discK, kakeS, kakeN, kakeK, allS, allK, couponTotal,
+      salesShare: allS > 0 ? (couponTotal / allS) * 100 : null,
+      kyakuShare: allK > 0 ? (discK / allK) * 100 : null,
+    };
   }, [rows, metrics]);
 
   // 当月 関与売上ランキング（クーポン＋宴会の合計・トップ5）
@@ -168,12 +195,43 @@ export default function CouponPromo() {
         <span className="muted" style={{ fontSize: 12, alignSelf: "center" }}>{shown.length}/{rows.length}店</span>
         <span className="exp-bar">
           <button className="exp-btn" onClick={() => {
-            const head = ["店舗", "cd", "客単価", `クーポン件数(${mLabel(month)})`, "クーポン関与売上(件数×客単価)", "クーポン実売上(FW)", "ハッピー件数", "ハッピー実売上(FW)", "宴会関与売上(税抜)", "食べログ", "ぐるなび", "ホットペッパー", "Google/他", "宴会打ち出し", "出典"];
-            const body = shown.map((r) => { const x = metrics[r.id]; return [r.store, r.cd, r.kyakutanka, x.uses, Math.round(x.coupon), x.couponReal, x.happyQ, x.happyReal, Math.round(x.enkai), r.tabelog, r.gnavi, r.hotpepper, r.google, r.enkaiPlan, r.sources]; });
+            const head = ["店舗", "cd", "客単価", `クーポン件数(${mLabel(month)})`, "メニュー型関与売上(件数×客単価)", "値引クーポン_レシート数", "値引クーポン_客数", "値引クーポン_会計全額", "クーポン関与売上合計", "売上寄与率%", "集客寄与率%(値引)", "ネット予約決済_レシート数", "ネット予約決済_会計全額", "月間総売上(税込)", "月間総客数", "ハッピー件数", "ハッピー実売上", "宴会関与売上(税抜)", "食べログ", "ぐるなび", "ホットペッパー", "Google/他", "宴会打ち出し", "出典"];
+            const body = shown.map((r) => { const x = metrics[r.id]; return [r.store, r.cd, r.kyakutanka, x.uses, Math.round(x.coupon), x.discN, x.discK, x.discS, Math.round(x.couponTotal), x.salesShare != null ? x.salesShare.toFixed(1) : "", x.kyakuShare != null ? x.kyakuShare.toFixed(1) : "", x.kakeN, x.kakeS, x.allS, x.allK, x.happyQ, x.happyReal, Math.round(x.enkai), r.tabelog, r.gnavi, r.hotpepper, r.google, r.enkaiPlan, r.sources]; });
             downloadCsv(`媒体クーポン_${mLabel(month)}_${todayTag()}`, [head, ...body]);
           }}><Icon name="Download" size={12} />CSV</button>
           <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
         </span>
+      </div>
+
+      {/* クーポン効果（寄与率）＝クーポン単体が売上・集客にどこまで効いているか */}
+      <div className="card cp-effect">
+        <div className="cp-effect-h"><span className="emoji">🎯</span>クーポン効果（{mLabel(month)}・全店）— 売上・集客への寄与</div>
+        <div className="cp-effect-grid">
+          <div className="cp-eff">
+            <div className="cp-eff-k">クーポン関与売上 合計</div>
+            <div className="cp-eff-v">{man(sum.couponTotal)}</div>
+            <div className="cp-eff-s">メニュー型 {man(sum.coupon)} ＋ 値引型 {man(sum.discS)}</div>
+          </div>
+          <div className="cp-eff">
+            <div className="cp-eff-k">売上寄与率</div>
+            <div className="cp-eff-v" style={{ color: "var(--purple)" }}>{sum.salesShare != null ? sum.salesShare.toFixed(1) + "%" : "—"}</div>
+            <div className="cp-eff-s">月間総売上 {man(sum.allS)}（税込）に占める割合</div>
+          </div>
+          <div className="cp-eff">
+            <div className="cp-eff-k">値引クーポン 関与客数</div>
+            <div className="cp-eff-v">{sum.discK.toLocaleString()}<span style={{ fontSize: 13, color: "var(--muted)" }}> 人 / {sum.discN.toLocaleString()}組</span></div>
+            <div className="cp-eff-s">クーポン利用 {sum.uses.toLocaleString()} 件（メニュー型・別途）</div>
+          </div>
+          <div className="cp-eff">
+            <div className="cp-eff-k">集客寄与率（値引）</div>
+            <div className="cp-eff-v" style={{ color: "var(--blue)" }}>{sum.kyakuShare != null ? sum.kyakuShare.toFixed(1) + "%" : "—"}</div>
+            <div className="cp-eff-s">月間総客数 {sum.allK.toLocaleString()} 人に占める割合</div>
+          </div>
+        </div>
+        <div className="cp-effect-note">
+          ※ <b>クーポン関与＝「メニュー型クーポン（クーポン飲み放題/LINE等・件数×客単価）」＋「値引クーポン（500円OFF等・適用レシートの会計全額）」</b>を合算。値引・ネット予約はFW会計明細でレシート単位（1レシート＝1組・会計全額）、メニュー型はFW ABCメニュー実績。
+          <span className="muted"> 参考：ネット予約/キャッシュレス決済（HPGグルメ/PayPay等・売掛）＝{sum.kakeN.toLocaleString()}組・{man(sum.kakeS)}。</span>
+        </div>
       </div>
 
       {/* 当月サマリー */}
@@ -181,7 +239,7 @@ export default function CouponPromo() {
         <div className="card cp-kpi">
           <div className="cp-kpi-h"><Icon name="Ticket" size={14} />クーポン関与売上（{mLabel(month)}・全店）</div>
           <div className="cp-kpi-v">{man(sum.coupon)}</div>
-          <div className="cp-kpi-s">利用 {sum.uses.toLocaleString()} 件 × 各店客単価</div>
+          <div className="cp-kpi-s">利用 {sum.uses.toLocaleString()} 件 × 各店客単価（メニュー型）</div>
         </div>
         <div className="card cp-kpi">
           <div className="cp-kpi-h"><Icon name="Ticket" size={14} />クーポン実売上（{mLabel(month)}・FW）</div>
@@ -297,8 +355,20 @@ export default function CouponPromo() {
                   <span className="cp-metric-v" style={{ color: "var(--warn)" }}>{x.happyReal > 0 ? `${yen(x.happyReal)}（${x.happyQ}件）` : "—"}</span>
                 </div>
                 <div className="cp-metric">
+                  <span className="cp-metric-l">値引クーポン（レシート・会計全額）{x.fromRcpt && <span className="cp-fw">FW</span>}</span>
+                  <span className="cp-metric-v" style={{ color: "var(--purple)" }}>{x.discN > 0 ? `${yen(x.discS)}（${x.discN}組/${x.discK}人）` : "—"}</span>
+                </div>
+                <div className="cp-metric">
+                  <span className="cp-metric-l">クーポン売上寄与率 / 集客寄与率</span>
+                  <span className="cp-metric-v">{x.salesShare != null ? x.salesShare.toFixed(1) + "%" : "—"}<span className="muted" style={{ fontSize: 11 }}> / {x.kyakuShare != null ? x.kyakuShare.toFixed(1) + "%" : "—"}</span></span>
+                </div>
+                <div className="cp-metric">
                   <span className="cp-metric-l">宴会関与売上（税抜）</span>
                   <span className="cp-metric-v" style={{ color: "var(--blue)" }}>{x.enkai > 0 ? yen(x.enkai) : "—"}</span>
+                </div>
+                <div className="cp-metric">
+                  <span className="cp-metric-l">参考：ネット予約/決済（HPG等・売掛）</span>
+                  <span className="cp-metric-v muted">{x.kakeN > 0 ? `${yen(x.kakeS)}（${x.kakeN}組）` : "—"}</span>
                 </div>
               </div>
 

@@ -703,3 +703,14 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .dsr-promo-c { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; color: var(--fg); }
 .dsr-promo-c b { font-size: 13.5px; }
 .dsr-promo-c .muted { font-size: 11px; }
+
+/* 媒体クーポン: クーポン効果（寄与率）ヒーロー */
+.cp-effect { padding: 14px 16px; }
+.cp-effect-h { font-size: 14px; font-weight: 800; color: var(--fg); display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.cp-effect-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 760px) { .cp-effect-grid { grid-template-columns: repeat(2, 1fr); } }
+.cp-eff { min-width: 0; }
+.cp-eff-k { font-size: 11.5px; color: var(--muted); }
+.cp-eff-v { font-size: 22px; font-weight: 800; color: var(--fg); line-height: 1.15; }
+.cp-eff-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.cp-effect-note { font-size: 11px; color: var(--fg); line-height: 1.6; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }

@@ -16,7 +16,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const FWID = process.env.FWID, FWPW = process.env.FWPW;
 if (!FWID || !FWPW) { console.error("FWID / FWPW を環境変数で指定してください"); process.exit(1); }
 const YEAR = "2026";
-const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const CAL_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const CAT_KEYS = ["arakaruto", "lunch", "enkai", "tabehodai", "nomihodai"];
 
@@ -102,10 +102,10 @@ async function login(p) {
         });
       }
     }
-    for (const k of CAT_KEYS) { year[k].push(zero(11)); year[k].push(zero(12)); }
+    for (const k of CAT_KEYS) { year[k].push(zero(12)); }
     ABC_REAL[name] = year;
-    const yr = CAT_KEYS.reduce((s, k) => s + year[k].slice(0, 10).reduce((a, r) => a + r.uriage, 0), 0);
-    console.log(`${name}: 税抜¥${Math.round(yr / 1e4).toLocaleString()}万（10ヶ月）`);
+    const yr = CAT_KEYS.reduce((s, k) => s + year[k].slice(0, 11).reduce((a, r) => a + r.uriage, 0), 0);
+    console.log(`${name}: 税抜¥${Math.round(yr / 1e4).toLocaleString()}万（11ヶ月）`);
   }
   await b.close();
 
@@ -115,11 +115,11 @@ async function login(p) {
     "// 自動生成: FW ABC分析 実データ（fn28メニュー明細・月別・税抜）。scripts/abc-collect.mjs で再生成。\n" +
     "// 旧版は実額が約16倍過少だったため、fn28の月別集計で作り直した正版。\n" +
     "// 業態分類：FW部門(deptname)があれば部門名、無ければメニュー名から5業態に分類（多くの店は部門未設定のためアラカルト中心）。\n" +
-    "// 指標: kyakusu=販売点数, uriage=税抜売上, genkaritsu=原価率, kyakutanka=売上/点数, avgPerDay=点数/暦日, uriageKosei=当月売上構成比。11〜12月は未到来で0。\n" +
+    "// 指標: kyakusu=販売点数, uriage=税抜売上, genkaritsu=原価率, kyakutanka=売上/点数, avgPerDay=点数/暦日, uriageKosei=当月売上構成比。12月は未到来で0。\n" +
     'import type { StoreYear } from "./abcData";\n\n' +
-    'export const ABC_PERIOD = "2026年1〜10月（FW実データ・税抜）";\n' +
-    "export const ABC_MONTHS_WITH_DATA = 10;\n" +
-    'export const ABC_PERIOD_LABELS: string[] = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月"];\n' +
+    'export const ABC_PERIOD = "2026年1〜11月（FW実データ・税抜）";\n' +
+    "export const ABC_MONTHS_WITH_DATA = 11;\n" +
+    'export const ABC_PERIOD_LABELS: string[] = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月"];\n' +
     "export const ABC_STORES: string[] = " + JSON.stringify(ABC_STORES, null, 0) + ";\n\n" +
     "export const ABC_REAL: Record<string, StoreYear> = " + JSON.stringify(ABC_REAL) + ";\n";
   writeFileSync(resolve(__dirname, "../lib/abcReal.ts"), header);

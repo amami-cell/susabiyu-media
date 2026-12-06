@@ -667,3 +667,30 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .np-copy { font-size:11.5px; color:var(--accent); background:var(--card); border:1px solid var(--card-bd); border-radius:7px; padding:4px 10px; cursor:pointer; white-space:nowrap; }
 .np-copy:hover:not(:disabled) { background:var(--surface2); }
 .np-copy:disabled { opacity:.45; cursor:default; }
+
+/* ===== 店舗カルテ（StoreDossier） ===== */
+.dsr-head { margin: 4px 2px 2px; }
+.dsr-name { font-size: 18px; font-weight: 800; color: var(--fg); }
+.dsr-cd { margin-left: 10px; font-size: 12px; color: var(--muted); }
+.dsr-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+@media (max-width: 900px) { .dsr-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .dsr-kpis { grid-template-columns: repeat(2, 1fr); } }
+.dsr-kpi { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dsr-kpi-k { font-size: 11.5px; color: var(--muted); }
+.dsr-kpi-v { font-size: 19px; font-weight: 800; color: var(--fg); line-height: 1.15; word-break: break-all; }
+.dsr-kpi-r { font-size: 11px; color: var(--muted); }
+.dsr-ins { display: flex; flex-direction: column; gap: 6px; }
+.dsr-ins-row { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); }
+.dsr-ins-row.good { background: color-mix(in srgb, var(--ok) 9%, transparent); border-color: color-mix(in srgb, var(--ok) 32%, var(--line)); }
+.dsr-ins-row.warn { background: color-mix(in srgb, var(--crit) 9%, transparent); border-color: color-mix(in srgb, var(--crit) 32%, var(--line)); }
+.dsr-ins-row.info { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.dsr-ins-mk { font-weight: 800; flex: 0 0 auto; }
+.dsr-ins-row.good .dsr-ins-mk { color: var(--ok); }
+.dsr-ins-row.warn .dsr-ins-mk { color: var(--crit); }
+.dsr-ins-row.info .dsr-ins-mk { color: var(--accent); }
+.dsr-sub { font-size: 12px; font-weight: 700; color: var(--muted); margin: 2px 0 4px; }
+.dsr-bar { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.dsr-bar-l { flex: 0 0 72px; font-size: 12px; color: var(--fg); }
+.dsr-bar-t { flex: 1 1 auto; height: 10px; background: color-mix(in srgb, var(--line) 60%, transparent); border-radius: 5px; overflow: hidden; min-width: 0; }
+.dsr-bar-f { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.dsr-bar-v { flex: 0 0 52px; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }

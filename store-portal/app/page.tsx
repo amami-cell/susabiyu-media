@@ -22,6 +22,7 @@ import AbcAnalysis from "@/components/pages/AbcAnalysis";
 import NeighborCompare from "@/components/pages/NeighborCompare";
 import CouponPromo from "@/components/pages/CouponPromo";
 import Campaigns from "@/components/pages/Campaigns";
+import StoreDossier from "@/components/pages/StoreDossier";
 import Drawings from "@/components/pages/Drawings";
 import CapexPage from "@/components/pages/Capex";
 import Properties from "@/components/pages/Properties";
@@ -168,6 +169,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "history": return <History />;
       case "manual": return <Manual />;
       case "promo": return <Campaigns />;
+      case "dossier": return <StoreDossier />;
       case "workflow":
         return <Soon title={PAGE_TITLES[page]} />;
       default: {

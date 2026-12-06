@@ -15,7 +15,7 @@ export const DEPT_COLOR: Record<string, string> = {
 const PAGE_ACCESS: Record<string, boolean> = {
   dashboard: true, schedule: true, stores: true, media: true, reviews: true, idpw: true,
   vendors: true, equipment: true, vehicles: true, drawings: true, capex: true, properties: true,
-  promo: true, minutes: true, tasks: true, alerts: true, ms: true, change: true, coupon: true, neighbor: true, abc: true,
+  promo: true, minutes: true, tasks: true, alerts: true, ms: true, change: true, coupon: true, neighbor: true, abc: true, dossier: true,
   workflow: true, userreq: true, feedback: true, manual: true, corp: true, history: true, instagram: true,
 };
 

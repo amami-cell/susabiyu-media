@@ -7,6 +7,7 @@ import { COUPON_MONTHS } from "@/lib/couponData";
 import { ABC_REAL } from "@/lib/abcReal";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
+import { FW_PROMO_LINES } from "@/lib/promoLines";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import type { CouponPromo as CP } from "@/lib/types";
 
@@ -29,6 +30,10 @@ function fwPromo(cd: string, month: string) {
 // FW 会計明細（レシート）当月実績（cd→月）: all=全会計, disc=値引クーポン, kake=ネット予約決済
 function fwRcpt(cd: string, month: string) {
   return FW_PROMO_RCPT[cd]?.months?.[month] ?? null;
+}
+// FW クーポン/ハッピー 個別行明細（cd→月）: coupon[], happy[]（各 {nm,q,u}）
+function fwLines(cd: string, month: string) {
+  return FW_PROMO_LINES[cd]?.months?.[month] ?? null;
 }
 
 const MEDIA: { key: keyof CP; label: string }[] = [
@@ -58,8 +63,14 @@ export default function CouponPromo() {
   const [month, setMonth] = useState(latestWithData);
   const monthIdx = COUPON_MONTHS.indexOf(month);
   const [editId, setEditId] = useState<string | null>(null);
-  // 調べやすさ：検索・絞り込み・並べ替え
-  const [q, setQ] = useState("");
+  // 各クーポンの内訳の開閉。別ページから focusStore で来たらその店を開いて絞り込む
+  const [expandId, setExpandId] = useState<string | null>(null);
+  const [q, setQ] = useState(() => {
+    const f = useStore.getState().takeFocusStore();
+    if (f) { const hit = rows.find((r) => r.store.replace(/[\s　]/g, "") === f.replace(/[\s　]/g, "")); if (hit) { setTimeout(() => setExpandId(hit.id), 0); return hit.store; } }
+    return "";
+  });
+  // 調べやすさ：絞り込み・並べ替え
   const [filt, setFilt] = useState<"all" | "filled" | "unfilled" | "tabelog" | "gnavi" | "hotpepper" | "enkai" | "happy">("all");
   const [sortBy, setSortBy] = useState<"name" | "coupon" | "happy" | "enkai" | "kyakutanka">("name");
 
@@ -371,6 +382,40 @@ export default function CouponPromo() {
                   <span className="cp-metric-v muted">{x.kakeN > 0 ? `${yen(x.kakeS)}（${x.kakeN}組）` : "—"}</span>
                 </div>
               </div>
+
+              {/* 各クーポンの内訳（個別行ごとの関与） */}
+              {(() => {
+                const ln = fwLines(r.cd, month);
+                const cl = ln?.coupon ?? [], hl = ln?.happy ?? [];
+                const open = expandId === r.id;
+                if (!cl.length && !hl.length) return null;
+                return (
+                  <div className="cp-break">
+                    <button className="cp-break-t" onClick={() => setExpandId(open ? null : r.id)}>
+                      <Icon name={open ? "ChevronsLeft" : "Search"} size={12} />各クーポンの内訳（{cl.length + hl.length}種）{open ? " ▲" : " ▼"}
+                    </button>
+                    {open && (
+                      <div className="cp-break-body">
+                        {cl.length > 0 && <>
+                          <div className="cp-break-h">クーポン（{mLabel(month)}・各クーポンの関与）</div>
+                          <div className="cp-break-row cp-break-hd"><span>クーポン名</span><span>件数</span><span>関与売上</span><span>実売上</span></div>
+                          {cl.map((l, i) => (
+                            <div key={i} className="cp-break-row"><span className="cp-break-nm">{l.nm}</span><span>{l.q.toLocaleString()}</span><span style={{ color: "var(--purple)" }}>{yen(l.q * (r.kyakutanka || 0))}</span><span className="muted">{l.u > 0 ? yen(l.u) : "—"}</span></div>
+                          ))}
+                        </>}
+                        {hl.length > 0 && <>
+                          <div className="cp-break-h" style={{ marginTop: 6 }}>ハッピーアワー（{mLabel(month)}）</div>
+                          <div className="cp-break-row cp-break-hd"><span>メニュー名</span><span>件数</span><span>実売上</span><span /></div>
+                          {hl.map((l, i) => (
+                            <div key={i} className="cp-break-row"><span className="cp-break-nm">{l.nm}</span><span>{l.q.toLocaleString()}</span><span style={{ color: "var(--warn)" }}>{yen(l.u)}</span><span /></div>
+                          ))}
+                        </>}
+                        <div className="cp-break-note">※ 関与売上＝各クーポンの利用件数 × 当店客単価（{yen(r.kyakutanka)}）。実売上＝FWメニュー計上額（無料クーポンは¥0）。</div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* 打ち出し内容 */}
               {!editing ? (

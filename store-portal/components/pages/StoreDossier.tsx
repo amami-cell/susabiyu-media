@@ -260,7 +260,7 @@ export default function StoreDossier() {
               ); })()}
               <div className="dsr-promo-c"><span style={{ color: "var(--warn)" }}>ハッピーアワー</span><b>{promo.hq.toLocaleString()}件</b><span className="muted">実売上 {yen(promo.hu)}{hRank ? `／全${hRank.n}店中${hRank.r}位` : ""}</span></div>
               {promo.kakeN > 0 && <div className="dsr-promo-c"><span className="muted">参考: ネット予約/決済(HPG等)</span><b className="muted">{promo.kakeN.toLocaleString()}組</b><span className="muted">{yen(promo.kakeS)}</span></div>}
-              <button className="exp-btn" onClick={() => goStore("coupon")} style={{ marginTop: 2 }}>媒体クーポンで月別 ›</button>
+              <button className="exp-btn" onClick={() => goStore("coupon")} style={{ marginTop: 2 }}><Icon name="Search" size={11} />各クーポンの関与を見る ›</button>
             </div>
           ) : <div className="muted" style={{ fontSize: 12 }}>FWにクーポン/ハッピーアワーの実績なし。</div>}
           <div className="dsr-sub" style={{ marginTop: 10 }}>売れ筋トップ5（税抜）</div>

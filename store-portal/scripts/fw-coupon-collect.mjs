@@ -63,6 +63,24 @@ function save(obj) {
   return Object.keys(merged).length;
 }
 
+// クーポン/ハッピー 個別行の明細（名称ごとの件数・実売上）を lib/promoLines.ts に書き出す。
+const OUT_LINES = resolve(__dirname, "../lib/promoLines.ts");
+const HEAD_LINES =
+  "// 自動生成: FW クーポン/ハッピーアワー 個別行明細（scripts/fw-coupon-collect.mjs）。手動編集しない。\n" +
+  "// 各クーポン/HAメニューの名称・件数・実売上(税込)。cd=tenpoCd・月(YYYY-MM)。\n" +
+  "export type PromoLine = { nm: string; q: number; u: number };\n" +
+  "export type PromoLinesMonth = { coupon: PromoLine[]; happy: PromoLine[] };\n" +
+  "export type PromoLinesStore = { months: Record<string, PromoLinesMonth>; collectedAt: string };\n" +
+  "export const FW_PROMO_LINES: Record<string, PromoLinesStore> = ";
+function saveLines(obj) {
+  let prev = {};
+  try { const t = readFileSync(OUT_LINES, "utf8"); const mk = "FW_PROMO_LINES: Record<string, PromoLinesStore> = "; prev = JSON.parse(t.slice(t.indexOf(mk) + mk.length, t.lastIndexOf(";"))); } catch {}
+  const merged = { ...prev };
+  for (const cd in obj) merged[cd] = { months: { ...(prev[cd]?.months || {}), ...obj[cd].months }, collectedAt: obj[cd].collectedAt };
+  mkdirSync(dirname(OUT_LINES), { recursive: true });
+  writeFileSync(OUT_LINES, HEAD_LINES + JSON.stringify(merged, null, 1) + ";\n");
+}
+
 (async () => {
   const b = await chromium.launch({ args: ["--no-sandbox"] });
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -70,9 +88,11 @@ function save(obj) {
   console.log("=== LOGIN OK ===", YEAR, MFROM, "-", MTO, "月 ／", CDS.length, "店");
 
   const out = {};
+  const outLines = {};
   const failed = [];
   for (const cd of CDS) {
     const months = {};
+    const monthsLines = {};
     let ok = true;
     for (let m = MFROM; m <= MTO; m++) {
       const mm = String(m).padStart(2, "0");
@@ -92,21 +112,25 @@ function save(obj) {
       }
       if (!r) { ok = false; console.log(`  ${cd} ${key} ✗`); continue; }
       let cq = 0, cu = 0, hq = 0, hu = 0;
+      const cMap = {}, hMap = {}; // 名称→{q,u} 個別行（同名はまとめる）
       for (const x of r) {
         if (EXCL.test(x.nm)) continue;
-        if (COUPON.test(x.nm)) { cq += x.q; cu += x.u; }
-        else if (HAPPY.test(x.nm)) { hq += x.q; hu += x.u; } // クーポン優先、重複計上しない
+        if (COUPON.test(x.nm)) { cq += x.q; cu += x.u; const e = cMap[x.nm] || (cMap[x.nm] = { nm: x.nm, q: 0, u: 0 }); e.q += x.q; e.u += x.u; }
+        else if (HAPPY.test(x.nm)) { hq += x.q; hu += x.u; const e = hMap[x.nm] || (hMap[x.nm] = { nm: x.nm, q: 0, u: 0 }); e.q += x.q; e.u += x.u; } // クーポン優先、重複計上しない
       }
       months[key] = { cq, cu: Math.round(cu), hq, hu: Math.round(hu) };
+      const srt = (o) => Object.values(o).map((e) => ({ nm: e.nm, q: e.q, u: Math.round(e.u) })).filter((e) => e.q > 0).sort((a, b) => b.q - a.q);
+      monthsLines[key] = { coupon: srt(cMap), happy: srt(hMap) };
       await new Promise((z) => setTimeout(z, 120));
     }
     out[cd] = { months, collectedAt: new Date().toISOString() };
+    outLines[cd] = { months: monthsLines, collectedAt: new Date().toISOString() };
     if (!ok) failed.push(cd);
     const tot = Object.values(months).reduce((a, x) => ({ cq: a.cq + x.cq, cu: a.cu + x.cu, hq: a.hq + x.hq, hu: a.hu + x.hu }), { cq: 0, cu: 0, hq: 0, hu: 0 });
     console.log(`${cd}: クーポン ${tot.cq}件 ¥${tot.cu.toLocaleString()} ／ ハッピー ${tot.hq}件 ¥${tot.hu.toLocaleString()}`);
-    save(out); // 店単位チェックポイント
+    save(out); saveLines(outLines); // 店単位チェックポイント
   }
   await b.close();
-  const n = save(out);
-  console.log("書き出し:", OUT, "全", n, "店" + (failed.length ? ` ／ 一部月失敗: ${failed.join(",")}` : ""));
+  const n = save(out); saveLines(outLines);
+  console.log("書き出し:", OUT, "/", OUT_LINES, "全", n, "店" + (failed.length ? ` ／ 一部月失敗: ${failed.join(",")}` : ""));
 })().catch((e) => { console.error("FATAL", String(e).slice(0, 200)); process.exit(1); });

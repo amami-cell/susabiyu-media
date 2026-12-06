@@ -714,3 +714,16 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .cp-eff-v { font-size: 22px; font-weight: 800; color: var(--fg); line-height: 1.15; }
 .cp-eff-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
 .cp-effect-note { font-size: 11px; color: var(--fg); line-height: 1.6; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* 媒体クーポン: 各クーポンの内訳 */
+.cp-break { margin: 6px 0 2px; }
+.cp-break-t { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; cursor: pointer; }
+.cp-break-t:hover { background: var(--surface2); }
+.cp-break-body { margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.cp-break-h { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-bottom: 3px; }
+.cp-break-row { display: grid; grid-template-columns: 1fr 48px 82px 82px; gap: 6px; font-size: 12px; color: var(--fg); padding: 2px 0; align-items: baseline; }
+.cp-break-row > span:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+.cp-break-hd { color: var(--muted); font-size: 10.5px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+.cp-break-nm { white-space: normal; word-break: break-all; }
+.cp-break-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+@media (max-width: 560px) { .cp-break-row { grid-template-columns: 1fr 40px 70px 70px; font-size: 11px; } }

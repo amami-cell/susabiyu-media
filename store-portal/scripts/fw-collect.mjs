@@ -77,9 +77,38 @@ function classifyDept(name) {
   // 時間帯バンド（時刻→帯）
   const BANDS = { lunch: [10, 11, 12, 13], idle: [14, 15, 16], dinner: [17, 18, 19, 20, 21], late: [22, 23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9] };
 
+  // チェックポイント保存：store単位で呼び、既存とマージして都度書き出す（途中で落ちても消えない）。
+  const TS = resolve(__dirname, "../lib/fwSnapshots.ts");
+  const TS_HEAD =
+    "// 自動生成: FW オンデマンド収集スナップショット（scripts/fw-collect.mjs）。手動編集しない。\n" +
+    "// 生成元: FW ABC分析 fn28・期間集計・税抜。cd=tenpoCd。\n" +
+    "export type FwSnapshot = {\n" +
+    "  period: string; salesPretax: number; costRate: number; otoshi: number; nomi: number;\n" +
+    "  itemCount: number; byCat: Record<string, number> | null;\n" +
+    "  top: { nm: string; q: number; sales: number }[];\n" +
+    "  kyaku: number; salesTaxIncl: number; kyakutanka: number;\n" +
+    "  yoyKyaku: number | null; yoySales: number | null;\n" +
+    "  bands: { lunch: number; idle: number; dinner: number; late: number };\n" +
+    "  dow: Record<string, number>;\n" +
+    "  collectedAt: string;\n};\n" +
+    "export const FW_SNAPSHOTS: Record<string, FwSnapshot> = ";
+  function save(snapObj) {
+    let prev = {};
+    try { prev = JSON.parse(readFileSync(OUT, "utf8")); } catch {}
+    const merged = { ...prev, ...snapObj };
+    mkdirSync(dirname(OUT), { recursive: true });
+    writeFileSync(OUT, JSON.stringify(merged, null, 1));
+    writeFileSync(TS, TS_HEAD + JSON.stringify(merged, null, 1) + ";\n");
+    return Object.keys(merged).length;
+  }
+
   const snap = {};
+  const failed = [];
   for (const cd of CDS) {
-    const raw = await p.evaluate(async ({ cd, FROM, TO, year, months }) => {
+    let raw = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        raw = await p.evaluate(async ({ cd, FROM, TO, year, months }) => {
       const URL = "https://www2.pros-asp.net/prosfj2/release/index/sales/gateway.php";
       const post = (body) => fetch(URL, { method: "POST", headers: { "content-type": "application/json" }, credentials: "include", body: JSON.stringify(body) }).then((r) => r.json());
       // fn28 ABC（メニュー明細）
@@ -102,8 +131,15 @@ function classifyDept(name) {
       // fn27 時間帯（レンジ集計）：時刻別客数
       let hours = [];
       try { const j = await post({ tenpoCd: cd, fromDate: FROM, toDate: TO, functionId: 27, phpCallClassName: "SalesHourly", category: "sales", requestMethod: "POST" }); hours = (j.data || []).map((x) => ({ h: +x.jikan, kyaku: +x.kyaku_su || 0 })); } catch (e) {}
-      return { items, kyaku, salesTax, preKyaku, preSales, hours, dow };
-    }, { cd, FROM, TO, year, months });
+          return { items, kyaku, salesTax, preKyaku, preSales, hours, dow };
+        }, { cd, FROM, TO, year, months });
+        break; // 成功
+      } catch (e) {
+        console.log(`  ${cd} 試行${attempt}/3 失敗: ${String(e).slice(0, 60)}`);
+        if (attempt < 3) await new Promise((z) => setTimeout(z, 1500 * attempt));
+      }
+    }
+    if (!raw) { failed.push(cd); console.log(`${cd}: ✗ 取得失敗（スキップ・次回再収集で回収）`); continue; }
 
     // ABC集計
     let sales = 0, cost = 0, otoshi = 0, nomi = 0, itemsN = 0;
@@ -142,31 +178,11 @@ function classifyDept(name) {
     };
     const s = snap[cd];
     console.log(`${cd}: 税抜¥${s.salesPretax.toLocaleString()} 原価率${s.costRate}% 客数${kyaku.toLocaleString()} 客単価¥${s.kyakutanka} YoY客数${s.yoyKyaku ?? "-"}% 時間帯[昼${bands.lunch}/夜${bands.dinner}] 部門${hasDept ? "有" : "無"}`);
+    save(snap); // ★店単位チェックポイント保存（ここまでの収集は必ず残る）
     await new Promise((z) => setTimeout(z, 400));
   }
   await b.close();
 
-  let prev = {};
-  try { prev = JSON.parse(readFileSync(OUT, "utf8")); } catch {}
-  const merged = { ...prev, ...snap };
-  mkdirSync(dirname(OUT), { recursive: true });
-  // データキャッシュ(.json・マージ用)
-  writeFileSync(OUT, JSON.stringify(merged, null, 1));
-  // アプリが import する .ts モジュール（生成物・.jsonと同期）
-  const TS = resolve(__dirname, "../lib/fwSnapshots.ts");
-  const head =
-    "// 自動生成: FW オンデマンド収集スナップショット（scripts/fw-collect.mjs）。手動編集しない。\n" +
-    "// 生成元: FW ABC分析 fn28・期間集計・税抜。cd=tenpoCd。\n" +
-    "export type FwSnapshot = {\n" +
-    "  period: string; salesPretax: number; costRate: number; otoshi: number; nomi: number;\n" +
-    "  itemCount: number; byCat: Record<string, number> | null;\n" +
-    "  top: { nm: string; q: number; sales: number }[];\n" +
-    "  kyaku: number; salesTaxIncl: number; kyakutanka: number;\n" +
-    "  yoyKyaku: number | null; yoySales: number | null;\n" +
-    "  bands: { lunch: number; idle: number; dinner: number; late: number };\n" +
-    "  dow: Record<string, number>;\n" +
-    "  collectedAt: string;\n};\n" +
-    "export const FW_SNAPSHOTS: Record<string, FwSnapshot> = ";
-  writeFileSync(TS, head + JSON.stringify(merged, null, 1) + ";\n");
-  console.log("書き出し:", OUT, "/", TS, "全", Object.keys(merged).length, "店");
+  const total = save(snap);
+  console.log("書き出し:", OUT, "/", TS, "全", total, "店" + (failed.length ? ` ／ 取得失敗${failed.length}店: ${failed.join(",")}（--cds で再収集を）` : ""));
 })().catch((e) => { console.error("FATAL", String(e).slice(0, 200)); process.exit(1); });

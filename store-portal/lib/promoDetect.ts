@@ -412,7 +412,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 36720
    }
   ],
-  "collectedAt": "2026-12-07T04:49:09.004Z"
+  "collectedAt": "2026-12-07T04:59:36.138Z"
  },
  "0001015": {
   "opMonths": 11,
@@ -844,7 +844,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 3570
    }
   ],
-  "collectedAt": "2026-12-07T04:49:24.215Z"
+  "collectedAt": "2026-12-07T04:59:48.972Z"
  },
  "0001069": {
   "opMonths": 11,
@@ -1020,7 +1020,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:49:33.746Z"
+  "collectedAt": "2026-12-07T04:59:59.186Z"
  },
  "0001097": {
   "opMonths": 11,
@@ -1252,7 +1252,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:49:47.334Z"
+  "collectedAt": "2026-12-07T05:00:12.614Z"
  },
  "0001111": {
   "opMonths": 11,
@@ -1670,7 +1670,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:49:56.933Z"
+  "collectedAt": "2026-12-07T05:00:22.000Z"
  },
  "0001131": {
   "opMonths": 11,
@@ -2083,7 +2083,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:50:10.315Z"
+  "collectedAt": "2026-12-07T05:00:40.259Z"
  },
  "0001137": {
   "opMonths": 11,
@@ -2521,23 +2521,12 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 20500
    }
   ],
-  "collectedAt": "2026-12-07T04:50:19.718Z"
+  "collectedAt": "2026-12-07T05:00:49.580Z"
  },
  "0001151": {
   "opMonths": 11,
   "thr": 3,
   "items": [
-   {
-    "nm": "付きだし",
-    "am": 3,
-    "months": [
-     1,
-     2,
-     3
-    ],
-    "q": 6597,
-    "u": 2308950
-   },
    {
     "nm": "予約サムギョプサル食べ放題",
     "am": 3,
@@ -2960,9 +2949,20 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     ],
     "q": 89,
     "u": 149520
+   },
+   {
+    "nm": "生センマイ",
+    "am": 3,
+    "months": [
+     1,
+     2,
+     3
+    ],
+    "q": 271,
+    "u": 149050
    }
   ],
-  "collectedAt": "2026-12-07T04:50:30.412Z"
+  "collectedAt": "2026-12-07T05:01:00.473Z"
  },
  "0001154": {
   "opMonths": 11,
@@ -3201,7 +3201,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:50:39.882Z"
+  "collectedAt": "2026-12-07T05:01:09.781Z"
  },
  "0001160": {
   "opMonths": 11,
@@ -3607,23 +3607,12 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 47138
    }
   ],
-  "collectedAt": "2026-12-07T04:50:50.317Z"
+  "collectedAt": "2026-12-07T05:01:16.679Z"
  },
  "0001162": {
   "opMonths": 11,
   "thr": 3,
   "items": [
-   {
-    "nm": "付出",
-    "am": 3,
-    "months": [
-     9,
-     10,
-     11
-    ],
-    "q": 7840,
-    "u": 2853760
-   },
    {
     "nm": "食べ飲み放題　4000円",
     "am": 2,
@@ -4031,9 +4020,19 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     ],
     "q": 99,
     "u": 0
+   },
+   {
+    "nm": "堪能）じっくり煮込んだ牛すじどて煮\t",
+    "am": 2,
+    "months": [
+     10,
+     11
+    ],
+    "q": 99,
+    "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:51:00.543Z"
+  "collectedAt": "2026-12-07T05:01:29.811Z"
  },
  "0001163": {
   "opMonths": 11,
@@ -4352,7 +4351,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 21460
    }
   ],
-  "collectedAt": "2026-12-07T04:51:10.798Z"
+  "collectedAt": "2026-12-07T05:01:46.359Z"
  },
  "0001168": {
   "opMonths": 11,
@@ -4759,7 +4758,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 74750
    }
   ],
-  "collectedAt": "2026-12-07T04:51:21.611Z"
+  "collectedAt": "2026-12-07T05:01:56.009Z"
  },
  "0001169": {
   "opMonths": 11,
@@ -5152,7 +5151,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 88650
    }
   ],
-  "collectedAt": "2026-12-07T04:51:34.582Z"
+  "collectedAt": "2026-12-07T05:02:11.372Z"
  },
  "0001712": {
   "opMonths": 11,
@@ -5575,7 +5574,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 33340
    }
   ],
-  "collectedAt": "2026-12-07T04:51:44.703Z"
+  "collectedAt": "2026-12-07T05:02:21.684Z"
  },
  "0001713": {
   "opMonths": 11,
@@ -6012,7 +6011,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 14100
    }
   ],
-  "collectedAt": "2026-12-07T04:52:00.694Z"
+  "collectedAt": "2026-12-07T05:02:36.220Z"
  },
  "0001728": {
   "opMonths": 11,
@@ -6433,7 +6432,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 18837
    }
   ],
-  "collectedAt": "2026-12-07T04:52:10.822Z"
+  "collectedAt": "2026-12-07T05:02:48.762Z"
  },
  "0001729": {
   "opMonths": 11,
@@ -6524,7 +6523,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 14856
    }
   ],
-  "collectedAt": "2026-12-07T04:52:17.828Z"
+  "collectedAt": "2026-12-07T05:02:55.743Z"
  },
  "0001739": {
   "opMonths": 11,
@@ -6925,7 +6924,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 11200
    }
   ],
-  "collectedAt": "2026-12-07T04:52:30.717Z"
+  "collectedAt": "2026-12-07T05:03:04.063Z"
  },
  "0001742": {
   "opMonths": 11,
@@ -7322,7 +7321,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:52:40.969Z"
+  "collectedAt": "2026-12-07T05:03:14.399Z"
  },
  "0001743": {
   "opMonths": 8,
@@ -7349,7 +7348,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 0
    }
   ],
-  "collectedAt": "2026-12-07T04:52:53.301Z"
+  "collectedAt": "2026-12-07T05:03:25.144Z"
  },
  "0001770": {
   "opMonths": 2,
@@ -7401,7 +7400,7 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 17000
    }
   ],
-  "collectedAt": "2026-12-07T04:52:59.170Z"
+  "collectedAt": "2026-12-07T05:03:29.360Z"
  },
  "0002004": {
   "opMonths": 11,
@@ -7819,6 +7818,6 @@ export const FW_PROMO_DETECT: Record<string, DetectStore> = {
     "u": 13600
    }
   ],
-  "collectedAt": "2026-12-07T04:53:10.598Z"
+  "collectedAt": "2026-12-07T05:03:39.885Z"
  }
 };

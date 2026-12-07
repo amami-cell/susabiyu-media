@@ -8,7 +8,10 @@ import { ABC_REAL } from "@/lib/abcReal";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { FW_PROMO_LINES } from "@/lib/promoLines";
+import { FW_PROMO_DETECT } from "@/lib/promoDetect";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+
+const MNM = ["", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
 import type { CouponPromo as CP } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -134,6 +137,25 @@ export default function CouponPromo() {
     [...rows].map((r) => ({ r, ...metrics[r.id] })).filter((x) => x.happyReal > 0)
       .sort((a, b) => b.happyReal - a.happyReal).slice(0, 5)
   , [rows, metrics]);
+
+  // 全店横断の販促候補（限定/フェア/季節＝年間通して出ていないメニュー）。期間通算（月選択に非依存）
+  const detectRank = useMemo(() => {
+    const items: { store: string; cd: string; nm: string; months: number[]; q: number; u: number }[] = [];
+    const byStore: { store: string; cd: string; n: number; u: number }[] = [];
+    let totU = 0, totN = 0;
+    for (const r of rows) {
+      const d = FW_PROMO_DETECT[r.cd];
+      if (!d || !d.items.length) continue;
+      let su = 0;
+      for (const it of d.items) { items.push({ store: r.store, cd: r.cd, nm: it.nm, months: it.months, q: it.q, u: it.u }); su += it.u; totU += it.u; totN++; }
+      byStore.push({ store: r.store, cd: r.cd, n: d.items.length, u: su });
+    }
+    return {
+      items: items.sort((a, b) => b.u - a.u).slice(0, 12),
+      byStore: byStore.sort((a, b) => b.u - a.u).slice(0, 5),
+      totU, totN, stores: byStore.length,
+    };
+  }, [rows]);
 
   // 表示する店舗（検索→絞り込み→並べ替え）
   const shown = useMemo(() => {
@@ -313,6 +335,50 @@ export default function CouponPromo() {
           )}
         </div>
       </div>
+
+      {/* 全店横断 販促候補ランキング（限定/フェア/季節＝年間通して出ていないメニュー・期間通算） */}
+      {detectRank.totN > 0 && (
+        <div className="card cp-rank">
+          <div className="cp-rank-h">
+            <span className="emoji">🏷️</span>販促候補ランキング（全店横断・限定/フェア/季節・2026年1〜11月）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 11.5, marginLeft: 8 }}>{detectRank.stores}店・{detectRank.totN}種・計{man(detectRank.totU)}</span>
+            <button className="exp-btn" style={{ marginLeft: "auto" }} onClick={() => {
+              const rows2: (string | number)[][] = [["店舗", "メニュー", "出現月", "件数", "実売上"]];
+              for (const r of rows) { const d = FW_PROMO_DETECT[r.cd]; if (!d) continue; for (const it of d.items) rows2.push([r.store, it.nm, it.months.map((mm) => MNM[mm]).join("・"), it.q, it.u]); }
+              downloadCsv(`販促候補_全店_${todayTag()}`, rows2);
+            }}><Icon name="Download" size={12} />全件CSV</button>
+          </div>
+          <div className="grid2">
+            <div>
+              <div className="cp-sub">メニュー横断トップ12（実売上）</div>
+              <div className="cp-rank-list">
+                {detectRank.items.map((x, i) => (
+                  <div key={i} className="cp-rank-row">
+                    <span className="cp-rank-no">{i + 1}</span>
+                    <button className="cp-rank-name" onClick={() => goStore("dossier", x.store)} title="店舗カルテで見る">{x.nm}<span className="muted" style={{ fontSize: 10.5 }}> / {x.store}</span></button>
+                    <span className="cp-rank-m muted" style={{ fontSize: 10.5 }}>{x.months.map((mm) => MNM[mm]).join("")}・{x.q}件</span>
+                    <span className="cp-rank-tot" style={{ color: "var(--accent)" }}>{man(x.u)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <div className="cp-sub">店別 販促候補 合計トップ5</div>
+              <div className="cp-rank-list">
+                {detectRank.byStore.map((x, i) => (
+                  <div key={i} className="cp-rank-row">
+                    <span className="cp-rank-no">{i + 1}</span>
+                    <button className="cp-rank-name" onClick={() => goStore("dossier", x.store)} title="店舗カルテで見る">{x.store}</button>
+                    <span className="cp-rank-m muted" style={{ fontSize: 11 }}>{x.n}種</span>
+                    <span className="cp-rank-tot" style={{ color: "var(--accent)" }}>{man(x.u)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="muted" style={{ fontSize: 11, marginTop: 8, lineHeight: 1.5 }}>※ ABCメニュー明細で「稼働月の1/3以下しか売れていない（＝通年でない）・件数20以上」のメニューを販促候補として抽出。お通し/席料/クーポン/ハッピーは除外。期間限定・フェア・季節・コース・キャンペーン等の寄与把握に。店名クリックで店舗カルテへ。</div>
+        </div>
+      )}
 
       <p className="cp-note">
         ※ <b>クーポン件数・ハッピーアワーはFW（ABCメニュー明細）から自動集計</b>（メニュー名が「クーポン」「ハッピー/アワー/HH」を含む行・税込実売上）。

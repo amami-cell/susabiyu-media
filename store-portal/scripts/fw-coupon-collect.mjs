@@ -29,7 +29,7 @@ const EXCL = /(LINE ?Pay|LINEﾍﾟｲ|ラインペイ|タワー|ﾀﾜｰ|パ�
 const COUPON = /(クーポン|ｸｰﾎﾟﾝ|coupon|LINE|ﾗｲﾝ|ライン)/i;
 const HAPPY = /(ハッピー|ﾊｯﾋﾟｰ|happy|HH|アワー|ｱﾜｰ)/i;
 // 販促候補検出から外す基本項目（お通し/席料/チャージ等＝日常の基本料で販促ではない）
-const DETECT_EXCL = /(お通し|お通|おとおし|ｵﾄｵｼ|チャージ|ﾁｬｰｼﾞ|charge|table\s*charge|席料|お席|外\s*table|ｻｰﾋﾞｽ料|サービス料|消費税|会員)/i;
+const DETECT_EXCL = /(お通し?|おとおし|ｵﾄｵｼ|付出|付き?だし|付き出し|突き?出し|突出し|つきだし|ﾂｷﾀﾞｼ|ツキダシ|チャージ|ﾁｬｰｼﾞ|charge|table\s*charge|席料|お席|外\s*table|ｻｰﾋﾞｽ料|サービス料|消費税|会員)/i;
 
 async function login(p) {
   for (let a = 0; a < 4; a++) {

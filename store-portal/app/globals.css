@@ -733,3 +733,51 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .dsr-det-nm { grid-column: 1; font-weight: 600; word-break: break-all; }
 .dsr-det b { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--accent); font-variant-numeric: tabular-nums; }
 .dsr-det .muted { grid-column: 1; font-size: 10.5px; }
+
+/* 食べ放題・飲み放題 原価カード */
+.dsr-hodai-head { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 12px; }
+.dsr-hh-tile { display: flex; flex-direction: column; gap: 2px; background: var(--surface2); border: 1px solid var(--card-bd); border-radius: 10px; padding: 8px 14px; min-width: 120px; }
+.dsr-hh-tile .k { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.dsr-hh-tile b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.dsr-hh-tile .muted { font-size: 10.5px; }
+.dsr-hh-bd { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 2px 0 12px; padding: 10px 14px; background: var(--surface2); border-radius: 10px; }
+.dsr-bd-row { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; }
+.dsr-bd-row .l { font-weight: 600; }
+.dsr-bd-row b { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--accent); }
+.dsr-bd-row b .u { font-size: 10px; font-weight: 500; color: var(--muted); }
+.dsr-bd-row .muted { font-size: 11px; }
+.dsr-hodai-tbl { overflow-x: auto; }
+.dsr-hodai-tbl table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dsr-hodai-tbl th, .dsr-hodai-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dsr-hodai-tbl th:first-child, .dsr-hodai-tbl td.nm { text-align: left; white-space: normal; min-width: 0; }
+.dsr-hodai-tbl thead th { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.dsr-hodai-tbl td.nm .kb { display: inline-block; font-size: 10px; font-weight: 700; color: var(--accent); background: var(--surface2); border-radius: 5px; padding: 1px 6px; margin-right: 6px; }
+.dsr-basis { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: var(--surface2); color: var(--muted); }
+.dsr-basis.b-内包 { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.dsr-basis.b-プール { background: color-mix(in srgb, var(--blue, #257de0) 16%, transparent); color: var(--blue, #257de0); }
+.dsr-basis.b-推計 { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.dsr-basis.b-店別 { background: color-mix(in srgb, var(--purple, #8a63d2) 18%, transparent); color: var(--purple, #8a63d2); }
+.dsr-hodai-note { font-size: 10.5px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+.dsr-zero { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.dsr-zero-h { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--fg); }
+.dsr-zero-h b { color: var(--crit); }
+.dsr-zero-list { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.dsr-zero-row { display: flex; align-items: baseline; gap: 8px; font-size: 12px; border-bottom: 1px dotted var(--line); padding: 2px 0; }
+.dsr-zero-row .nm { flex: 1; min-width: 0; font-weight: 600; word-break: break-all; }
+.dsr-zero-row b { font-variant-numeric: tabular-nums; color: var(--accent); }
+.dsr-zero-foot { font-size: 10px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
+
+/* アラート: 0円原価 全店 */
+.zc-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.zc-store { border-bottom: 1px solid var(--line); }
+.zc-store:last-child { border-bottom: none; }
+.zc-head { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: none; cursor: pointer; padding: 8px 2px; color: var(--fg); text-align: left; }
+.zc-head:hover { background: var(--surface2); }
+.zc-name { flex: 1; min-width: 0; font-weight: 600; font-size: 13px; }
+.zc-ini { font-size: 9.5px; font-weight: 700; color: var(--accent); background: var(--surface2); border-radius: 5px; padding: 1px 5px; margin-left: 6px; }
+.zc-cnt { font-variant-numeric: tabular-nums; font-size: 12.5px; } .zc-cnt b { color: var(--crit); font-size: 15px; }
+.zc-sum { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.zc-items { padding: 2px 2px 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.zc-item { display: flex; align-items: baseline; gap: 8px; font-size: 12px; border-bottom: 1px dotted var(--line); padding: 2px 0; }
+.zc-item .nm { flex: 1; min-width: 0; word-break: break-all; }
+.zc-item b { font-variant-numeric: tabular-nums; color: var(--accent); }

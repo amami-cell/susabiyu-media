@@ -8,6 +8,8 @@ import { ABC_REAL, ABC_STORES, ABC_MONTHS_WITH_DATA } from "@/lib/abcReal";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { FW_PROMO_DETECT } from "@/lib/promoDetect";
+import { FW_MENU_COST } from "@/lib/menuCost";
+import { hodaiEconomics, hasHodai, kindLabel } from "@/lib/hodaiCalc";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
 const MNAME = ["", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
@@ -70,6 +72,11 @@ export default function StoreDossier() {
   const hRank = happyRank(cd);
   const detect = FW_PROMO_DETECT[cd] ?? null;
   const detectSum = detect ? detect.items.reduce((a, x) => a + x.u, 0) : 0;
+  const hodai = hasHodai(cd) ? hodaiEconomics(cd) : null;
+  const mc = FW_MENU_COST[cd];
+  const zeroCost = mc?.zeroCost ?? [];           // 上位サンプル（最大12件）
+  const zeroCostCount = mc?.zeroCostCount ?? 0;  // 全件数
+  const zeroCostSum = mc?.zeroCostSum ?? 0;      // 全件の売上合計
 
   const shownStores = useMemo(() => {
     const kw = norm(q);
@@ -128,8 +135,10 @@ export default function StoreDossier() {
       out.push({ tone: "info", text: `クーポン関与売上 約¥${Math.round(couponTotal).toLocaleString()}（メニュー型${promo.cq.toLocaleString()}件＋値引${promo.discN.toLocaleString()}組）${share != null ? `＝売上の約${share.toFixed(1)}%` : ""}。媒体クーポンで月別推移を確認` });
     }
     if (detect && detect.items.length > 0) out.push({ tone: "info", text: `販促候補（限定/フェア/季節＝年間通して出ていないメニュー）${detect.items.length}種・計¥${Math.round(detectSum).toLocaleString()}。期間限定メニューの寄与を検証余地` });
+    if (hodai && hodai.perHead != null) out.push({ tone: "info", text: `${hodai.model === "override" ? "放題あり（複数プラン）" : hodai.perHead != null ? `${kindLabel(hodai.tabenomiUses > 0 ? "tabenomi" : "tabe")} 一人原価 約¥${hodai.perHead.toLocaleString()}（税抜${hodai.costRatio != null ? `・原価率${hodai.costRatio}%` : ""}）` : ""}。昼限定・価格設計の検討材料に` });
+    if (zeroCostCount > 0) out.push({ tone: "warn", text: `0円原価の商品が${zeroCostCount}件（売上あり・原価未設定の疑い／計¥${Math.round(zeroCostSum).toLocaleString()}）。FWで原価登録を` });
     return out;
-  }, [s, rk, topBand, bandTot, weekendShare, catShare, coupon, promo, hRank, detect, detectSum]);
+  }, [s, rk, topBand, bandTot, weekendShare, catShare, coupon, promo, hRank, detect, detectSum, hodai, zeroCostCount, zeroCostSum]);
 
   const goStore = (k: string) => { useStore.getState().setFocusStore(abcMatch(name) ?? name); if (typeof location !== "undefined") location.hash = k; };
 
@@ -230,6 +239,65 @@ export default function StoreDossier() {
             ))}
         </div>
       </div>
+
+      {/* 食べ放題・飲み放題の一人原価 ＋ 0円原価アラート */}
+      {(hodai || zeroCostCount > 0) && (
+        <div className="card dsr-hodai">
+          <h3><span className="emoji">🍲</span>食べ放題・飲み放題の原価{hodai ? `（${hodai.model === "internal" ? "原価内包型" : hodai.model === "cha" ? "¥0計上・放）飲）型" : hodai.model === "override" ? "複数プラン" : "推計"}）` : ""}</h3>
+          {hodai && hodai.perHead != null && (
+            <div className="dsr-hodai-head">
+              <div className="dsr-hh-tile"><span className="k">一人原価(税抜)</span><b>{yen(hodai.perHead)}</b></div>
+              {hodai.price != null && <div className="dsr-hh-tile"><span className="k">代表売価(税抜)</span><b>{yen(hodai.price)}</b></div>}
+              {hodai.costRatio != null && <div className="dsr-hh-tile"><span className="k">原価率</span><b style={{ color: hodai.costRatio >= 40 ? "var(--crit)" : hodai.costRatio >= 33 ? "var(--warn)" : "var(--ok)" }}>{hodai.costRatio}%</b></div>}
+            </div>
+          )}
+          {hodai && (hodai.food != null || hodai.drink != null) && (
+            <div className="dsr-hh-bd">
+              {hodai.food != null && (
+                <div className="dsr-bd-row"><span className="l">🍖 料理（食べ放題）</span><b>{yen(hodai.food)}<span className="u">/人</span></b>
+                  <span className="muted">{hodai.foodQtyPerHead != null ? `${hodai.foodQtyPerHead}皿/人 ・ ${yen(hodai.foodUnitCost!)}/皿` : "一皿内訳はFW要タグ"}</span></div>
+              )}
+              {hodai.drink != null && (
+                <div className="dsr-bd-row"><span className="l">🍺 ドリンク（飲み放題）</span><b>{yen(hodai.drink)}<span className="u">/人</span></b>
+                  <span className="muted">{hodai.drinkQtyPerHead != null ? `${hodai.drinkQtyPerHead}杯/人 ・ ${yen(hodai.drinkUnitCost!)}/杯` : "一杯内訳はFW要タグ"}</span></div>
+              )}
+            </div>
+          )}
+          {hodai && hodai.plans.length > 0 && (
+            <div className="dsr-hodai-tbl">
+              <table>
+                <thead><tr><th>プラン</th><th>利用</th><th>売価(税抜)</th><th>一人原価</th><th>原価率</th><th>根拠</th></tr></thead>
+                <tbody>
+                  {hodai.plans.filter((p) => p.kind !== "ext").map((p, i) => (
+                    <tr key={i}>
+                      <td className="nm"><span className="kb">{kindLabel(p.kind)}</span>{p.nm}</td>
+                      <td>{p.uses.toLocaleString()}</td>
+                      <td>{p.priceX > 0 ? yen(p.priceX) : "—"}</td>
+                      <td>{p.costPerHead != null ? yen(p.costPerHead) : "要確認"}</td>
+                      <td style={{ color: p.costRatio == null ? "var(--muted)" : p.costRatio >= 40 ? "var(--crit)" : p.costRatio >= 33 ? "var(--warn)" : "var(--ok)" }}>{p.costRatio != null ? p.costRatio + "%" : "—"}</td>
+                      <td><span className={`dsr-basis b-${p.basis}`}>{p.basis}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {hodai && <div className="dsr-hodai-note">{hodai.note}</div>}
+
+          {zeroCostCount > 0 && (
+            <div className="dsr-zero">
+              <div className="dsr-zero-h"><Icon name="TriangleAlert" size={14} style={{ color: "var(--crit)" }} />0円原価の商品 <b>{zeroCostCount}件</b>（売上あり・原価未設定の疑い／計 {yen(zeroCostSum)}）</div>
+              <div className="dsr-zero-list">
+                {zeroCost.slice(0, 8).map((z, i) => (
+                  <div key={i} className="dsr-zero-row"><span className="nm">{z.nm}</span><span className="muted">{z.q.toLocaleString()}点</span><b>{yen(z.u)}</b></div>
+                ))}
+                {zeroCostCount > 8 && <div className="muted" style={{ fontSize: 11 }}>ほか{zeroCostCount - 8}件（許可・アラートで全店一覧）</div>}
+              </div>
+              <div className="dsr-zero-foot">※ 原価0・売価&gt;0＝FWに原価未登録の疑い（席料/チャージ/値引/クーポン等の料金行は除外）。原価0・売価0は集計対象外。</div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid2">
         {/* 時間帯・曜日 */}

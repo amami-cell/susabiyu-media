@@ -727,3 +727,9 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .cp-break-nm { white-space: normal; word-break: break-all; }
 .cp-break-note { font-size: 10.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
 @media (max-width: 560px) { .cp-break-row { grid-template-columns: 1fr 40px 70px 70px; font-size: 11px; } }
+
+/* 店舗カルテ: 販促候補メニュー */
+.dsr-det { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: baseline; padding: 2px 0; border-bottom: 1px dotted var(--line); }
+.dsr-det-nm { grid-column: 1; font-weight: 600; word-break: break-all; }
+.dsr-det b { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--accent); font-variant-numeric: tabular-nums; }
+.dsr-det .muted { grid-column: 1; font-size: 10.5px; }

@@ -7,7 +7,10 @@ import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
 import { ABC_REAL, ABC_STORES, ABC_MONTHS_WITH_DATA } from "@/lib/abcReal";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
+import { FW_PROMO_DETECT } from "@/lib/promoDetect";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+
+const MNAME = ["", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
 import type { CouponPromo } from "@/lib/types";
 
 // FWクーポン/ハッピー 期間合計（cd）＋受注(レシート)レベルの値引/ネット予約/総額
@@ -65,6 +68,8 @@ export default function StoreDossier() {
   const coupon = coupons.find((c) => c.cd === cd);
   const promo = promoTotal(cd);
   const hRank = happyRank(cd);
+  const detect = FW_PROMO_DETECT[cd] ?? null;
+  const detectSum = detect ? detect.items.reduce((a, x) => a + x.u, 0) : 0;
 
   const shownStores = useMemo(() => {
     const kw = norm(q);
@@ -122,8 +127,9 @@ export default function StoreDossier() {
       const share = promo.allS > 0 ? (couponTotal / promo.allS) * 100 : null;
       out.push({ tone: "info", text: `クーポン関与売上 約¥${Math.round(couponTotal).toLocaleString()}（メニュー型${promo.cq.toLocaleString()}件＋値引${promo.discN.toLocaleString()}組）${share != null ? `＝売上の約${share.toFixed(1)}%` : ""}。媒体クーポンで月別推移を確認` });
     }
+    if (detect && detect.items.length > 0) out.push({ tone: "info", text: `販促候補（限定/フェア/季節＝年間通して出ていないメニュー）${detect.items.length}種・計¥${Math.round(detectSum).toLocaleString()}。期間限定メニューの寄与を検証余地` });
     return out;
-  }, [s, rk, topBand, bandTot, weekendShare, catShare, coupon, promo, hRank]);
+  }, [s, rk, topBand, bandTot, weekendShare, catShare, coupon, promo, hRank, detect, detectSum]);
 
   const goStore = (k: string) => { useStore.getState().setFocusStore(abcMatch(name) ?? name); if (typeof location !== "undefined") location.hash = k; };
 
@@ -176,6 +182,10 @@ export default function StoreDossier() {
               ["ネット予約/決済(HPG等)_会計全額", promo?.kakeS ?? 0, ""],
               ["ハッピーアワー件数", promo?.hq ?? 0, hRank ? `全${hRank.n}店中${hRank.r}位` : ""],
               ["ハッピーアワー実売上", promo?.hu ?? 0, ""], [],
+              ["販促候補メニュー（限定/フェア/季節）", detect ? `${detect.items.length}種` : "0種", detect ? `計¥${Math.round(detectSum).toLocaleString()}` : ""],
+              ["メニュー名", "出現月", "件数", "実売上"],
+              ...(detect?.items ?? []).map((x) => [x.nm, x.months.map((mm) => MNAME[mm]).join("・"), x.q, x.u]),
+              [],
               ["自動示唆"], ...insights.map((i) => [i.text]),
             ];
             downloadCsv(`店舗カルテ_${name}_${todayTag()}`, rows);
@@ -263,6 +273,16 @@ export default function StoreDossier() {
               <button className="exp-btn" onClick={() => goStore("coupon")} style={{ marginTop: 2 }}><Icon name="Search" size={11} />各クーポンの関与を見る ›</button>
             </div>
           ) : <div className="muted" style={{ fontSize: 12 }}>FWにクーポン/ハッピーアワーの実績なし。</div>}
+          <div className="dsr-sub" style={{ marginTop: 10 }}>販促候補メニュー（限定・フェア・季節＝年間通して出ていない）{detect && detect.items.length > 0 ? `／${detect.items.length}種 計${yen(detectSum)}` : ""}</div>
+          {detect && detect.items.length > 0 ? (
+            <div style={{ fontSize: 12, color: "var(--fg)", lineHeight: 1.55 }}>
+              {detect.items.slice(0, 8).map((x, i) => (
+                <div key={i} className="dsr-det"><span className="dsr-det-nm">{x.nm}</span><span className="muted">{x.months.map((mm) => MNAME[mm]).join("・")} / {x.q.toLocaleString()}件</span><b>{yen(x.u)}</b></div>
+              ))}
+              {detect.items.length > 8 && <div className="muted" style={{ fontSize: 11 }}>ほか{detect.items.length - 8}種（CSVに全件）</div>}
+              <div className="muted" style={{ fontSize: 10.5, marginTop: 3 }}>※ 稼働{detect.opMonths}ヶ月中 出現{detect.thr}ヶ月以下・件数20以上。お通し/席料/クーポン/ハッピーは除外。</div>
+            </div>
+          ) : <div className="muted" style={{ fontSize: 12 }}>該当なし（主要メニューが通年販売）。</div>}
           <div className="dsr-sub" style={{ marginTop: 10 }}>売れ筋トップ5（税抜）</div>
           <div style={{ fontSize: 12, color: "var(--fg)", lineHeight: 1.6 }}>
             {(s.top ?? []).slice(0, 5).map((t, i) => <div key={i}>{i + 1}. {t.nm}<span className="muted"> {man(t.sales)}</span></div>)}

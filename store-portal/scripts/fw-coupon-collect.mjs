@@ -28,6 +28,8 @@ if (!CDS.length) { console.error("--cds 0001006,... を指定してください"
 const EXCL = /(LINE ?Pay|LINEﾍﾟｲ|ラインペイ|タワー|ﾀﾜｰ|パワー|ﾊﾟﾜｰ|シャワー|ﾌﾗﾜｰ|フラワー)/i;
 const COUPON = /(クーポン|ｸｰﾎﾟﾝ|coupon|LINE|ﾗｲﾝ|ライン)/i;
 const HAPPY = /(ハッピー|ﾊｯﾋﾟｰ|happy|HH|アワー|ｱﾜｰ)/i;
+// 販促候補検出から外す基本項目（お通し/席料/チャージ等＝日常の基本料で販促ではない）
+const DETECT_EXCL = /(お通し|お通|おとおし|ｵﾄｵｼ|チャージ|ﾁｬｰｼﾞ|charge|table\s*charge|席料|お席|外\s*table|ｻｰﾋﾞｽ料|サービス料|消費税|会員)/i;
 
 async function login(p) {
   for (let a = 0; a < 4; a++) {
@@ -81,6 +83,23 @@ function saveLines(obj) {
   writeFileSync(OUT_LINES, HEAD_LINES + JSON.stringify(merged, null, 1) + ";\n");
 }
 
+// 販促候補（年間通して出ていない限定・フェア・キャンペーン等メニュー）を lib/promoDetect.ts に書き出す。
+const OUT_DETECT = resolve(__dirname, "../lib/promoDetect.ts");
+const HEAD_DETECT =
+  "// 自動生成: FW ABCメニュー明細から「年間通して出ていない」メニュー＝販促候補（限定/フェア/キャンペーン/季節）を検出。\n" +
+  "// scripts/fw-coupon-collect.mjs。opMonths=稼働月数, thr=出現月数しきい値(≤thrを候補), items=候補(売上降順・上位40)。\n" +
+  "// am=出現月数, months=出現月, q=件数, u=実売上(税込)。お通し/席料/クーポン/ハッピーは除外（別管理）。\n" +
+  "export type DetectItem = { nm: string; am: number; months: number[]; q: number; u: number };\n" +
+  "export type DetectStore = { opMonths: number; thr: number; items: DetectItem[]; collectedAt: string };\n" +
+  "export const FW_PROMO_DETECT: Record<string, DetectStore> = ";
+function saveDetect(obj) {
+  let prev = {};
+  try { const t = readFileSync(OUT_DETECT, "utf8"); const mk = "FW_PROMO_DETECT: Record<string, DetectStore> = "; prev = JSON.parse(t.slice(t.indexOf(mk) + mk.length, t.lastIndexOf(";"))); } catch {}
+  const merged = { ...prev, ...obj }; // 店単位で丸ごと置換（期間通算の分析のため）
+  mkdirSync(dirname(OUT_DETECT), { recursive: true });
+  writeFileSync(OUT_DETECT, HEAD_DETECT + JSON.stringify(merged, null, 1) + ";\n");
+}
+
 (async () => {
   const b = await chromium.launch({ args: ["--no-sandbox"] });
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
@@ -89,10 +108,13 @@ function saveLines(obj) {
 
   const out = {};
   const outLines = {};
+  const outDetect = {};
   const failed = [];
   for (const cd of CDS) {
     const months = {};
     const monthsLines = {};
+    const menuAll = {}; // 販促検出用: 名称→{months:Set, q, u}（全メニューの月別出現）
+    let opMonths = 0;   // 稼働月数（メニュー売上がある月）
     let ok = true;
     for (let m = MFROM; m <= MTO; m++) {
       const mm = String(m).padStart(2, "0");
@@ -121,16 +143,32 @@ function saveLines(obj) {
       months[key] = { cq, cu: Math.round(cu), hq, hu: Math.round(hu) };
       const srt = (o) => Object.values(o).map((e) => ({ nm: e.nm, q: e.q, u: Math.round(e.u) })).filter((e) => e.q > 0).sort((a, b) => b.q - a.q);
       monthsLines[key] = { coupon: srt(cMap), happy: srt(hMap) };
+      // 販促検出用: 全メニューの月別出現を蓄積
+      let monthTot = 0;
+      for (const x of r) {
+        if (x.q <= 0) continue; monthTot += x.q;
+        const e = menuAll[x.nm] || (menuAll[x.nm] = { months: new Set(), q: 0, u: 0 });
+        e.months.add(m); e.q += x.q; e.u += x.u;
+      }
+      if (monthTot > 0) opMonths++;
       await new Promise((z) => setTimeout(z, 120));
     }
     out[cd] = { months, collectedAt: new Date().toISOString() };
     outLines[cd] = { months: monthsLines, collectedAt: new Date().toISOString() };
+    // 販促候補 = 年間通して出ていない（出現月数 ≤ 稼働月の1/3）・件数≥20・基本項目/クーポン/ハッピー除外
+    const thr = Math.max(1, Math.floor(opMonths / 3));
+    const detectItems = Object.entries(menuAll)
+      .map(([nm, v]) => ({ nm, am: v.months.size, months: [...v.months].sort((a, b) => a - b), q: v.q, u: Math.round(v.u) }))
+      .filter((x) => x.am <= thr && x.q >= 20 && !DETECT_EXCL.test(x.nm) && !COUPON.test(x.nm) && !HAPPY.test(x.nm) && !EXCL.test(x.nm))
+      .sort((a, b) => b.u - a.u).slice(0, 40);
+    outDetect[cd] = { opMonths, thr, items: detectItems, collectedAt: new Date().toISOString() };
     if (!ok) failed.push(cd);
     const tot = Object.values(months).reduce((a, x) => ({ cq: a.cq + x.cq, cu: a.cu + x.cu, hq: a.hq + x.hq, hu: a.hu + x.hu }), { cq: 0, cu: 0, hq: 0, hu: 0 });
-    console.log(`${cd}: クーポン ${tot.cq}件 ¥${tot.cu.toLocaleString()} ／ ハッピー ${tot.hq}件 ¥${tot.hu.toLocaleString()}`);
-    save(out); saveLines(outLines); // 店単位チェックポイント
+    const dSum = (outDetect[cd]?.items || []).reduce((a, x) => a + x.u, 0);
+    console.log(`${cd}: クーポン ${tot.cq}件 ¥${tot.cu.toLocaleString()} ／ ハッピー ${tot.hq}件 ¥${tot.hu.toLocaleString()} ／ 販促候補 ${outDetect[cd]?.items.length || 0}種 ¥${Math.round(dSum).toLocaleString()}`);
+    save(out); saveLines(outLines); saveDetect(outDetect); // 店単位チェックポイント
   }
   await b.close();
-  const n = save(out); saveLines(outLines);
-  console.log("書き出し:", OUT, "/", OUT_LINES, "全", n, "店" + (failed.length ? ` ／ 一部月失敗: ${failed.join(",")}` : ""));
+  const n = save(out); saveLines(outLines); saveDetect(outDetect);
+  console.log("書き出し:", OUT, "/", OUT_LINES, "/", OUT_DETECT, "全", n, "店" + (failed.length ? ` ／ 一部月失敗: ${failed.join(",")}` : ""));
 })().catch((e) => { console.error("FATAL", String(e).slice(0, 200)); process.exit(1); });

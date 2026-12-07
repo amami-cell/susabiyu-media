@@ -51,7 +51,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:18:43.430Z"
+  "collectedAt": "2026-12-07T04:49:09.003Z"
  },
  "0001015": {
   "months": {
@@ -100,7 +100,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:18:56.265Z"
+  "collectedAt": "2026-12-07T04:49:24.215Z"
  },
  "0001069": {
   "months": {
@@ -395,7 +395,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     ]
    }
   },
-  "collectedAt": "2026-12-06T12:19:05.479Z"
+  "collectedAt": "2026-12-07T04:49:33.746Z"
  },
  "0001097": {
   "months": {
@@ -456,7 +456,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:19:19.531Z"
+  "collectedAt": "2026-12-07T04:49:47.333Z"
  },
  "0001111": {
   "months": {
@@ -660,7 +660,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:19:28.815Z"
+  "collectedAt": "2026-12-07T04:49:56.933Z"
  },
  "0001131": {
   "months": {
@@ -962,7 +962,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:19:45.284Z"
+  "collectedAt": "2026-12-07T04:50:10.314Z"
  },
  "0001137": {
   "months": {
@@ -1539,7 +1539,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     ]
    }
   },
-  "collectedAt": "2026-12-06T12:19:55.020Z"
+  "collectedAt": "2026-12-07T04:50:19.718Z"
  },
  "0001151": {
   "months": {
@@ -1940,7 +1940,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:20:06.400Z"
+  "collectedAt": "2026-12-07T04:50:30.411Z"
  },
  "0001154": {
   "months": {
@@ -1989,7 +1989,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:20:16.289Z"
+  "collectedAt": "2026-12-07T04:50:39.881Z"
  },
  "0001160": {
   "months": {
@@ -2062,7 +2062,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:20:26.588Z"
+  "collectedAt": "2026-12-07T04:50:50.316Z"
  },
  "0001162": {
   "months": {
@@ -2111,7 +2111,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:20:43.524Z"
+  "collectedAt": "2026-12-07T04:51:00.542Z"
  },
  "0001163": {
   "months": {
@@ -3462,7 +3462,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     ]
    }
   },
-  "collectedAt": "2026-12-06T12:20:51.993Z"
+  "collectedAt": "2026-12-07T04:51:10.797Z"
  },
  "0001168": {
   "months": {
@@ -4728,7 +4728,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     ]
    }
   },
-  "collectedAt": "2026-12-06T12:21:01.996Z"
+  "collectedAt": "2026-12-07T04:51:21.611Z"
  },
  "0001169": {
   "months": {
@@ -4813,7 +4813,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:21:17.896Z"
+  "collectedAt": "2026-12-07T04:51:34.581Z"
  },
  "0001712": {
   "months": {
@@ -5053,7 +5053,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:21:32.455Z"
+  "collectedAt": "2026-12-07T04:51:44.703Z"
  },
  "0001713": {
   "months": {
@@ -5102,7 +5102,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:21:46.859Z"
+  "collectedAt": "2026-12-07T04:52:00.694Z"
  },
  "0001728": {
   "months": {
@@ -5151,7 +5151,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:22:01.235Z"
+  "collectedAt": "2026-12-07T04:52:10.821Z"
  },
  "0001729": {
   "months": {
@@ -5200,7 +5200,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:22:08.424Z"
+  "collectedAt": "2026-12-07T04:52:17.828Z"
  },
  "0001739": {
   "months": {
@@ -5249,7 +5249,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:22:19.268Z"
+  "collectedAt": "2026-12-07T04:52:30.717Z"
  },
  "0001742": {
   "months": {
@@ -5399,7 +5399,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     ]
    }
   },
-  "collectedAt": "2026-12-06T12:22:31.140Z"
+  "collectedAt": "2026-12-07T04:52:40.968Z"
  },
  "0001743": {
   "months": {
@@ -5448,7 +5448,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:22:44.622Z"
+  "collectedAt": "2026-12-07T04:52:53.301Z"
  },
  "0001770": {
   "months": {
@@ -5523,7 +5523,7 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     "happy": []
    }
   },
-  "collectedAt": "2026-12-06T12:22:48.824Z"
+  "collectedAt": "2026-12-07T04:52:59.170Z"
  },
  "0002004": {
   "months": {
@@ -5963,6 +5963,6 @@ export const FW_PROMO_LINES: Record<string, PromoLinesStore> = {
     ]
    }
   },
-  "collectedAt": "2026-12-06T12:23:00.723Z"
+  "collectedAt": "2026-12-07T04:53:10.598Z"
  }
 };

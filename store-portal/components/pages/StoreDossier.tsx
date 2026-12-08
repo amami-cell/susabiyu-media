@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useStore } from "@/lib/store";
 import { Icon } from "../Icon";
 import { FW_STORES } from "@/lib/fwStores";
@@ -73,6 +73,23 @@ export default function StoreDossier() {
   const detect = FW_PROMO_DETECT[cd] ?? null;
   const detectSum = detect ? detect.items.reduce((a, x) => a + x.u, 0) : 0;
   const hodai = hasHodai(cd) ? hodaiEconomics(cd) : null;
+  // 放題カテゴリ切替（全体/食べ飲み放題/食べ放題/飲み放題/パン食べ放題）
+  const [hcat, setHcat] = useState("all");
+  useEffect(() => { setHcat("all"); }, [cd]);
+  const hKinds = useMemo(() => {
+    if (!hodai) return [] as string[];
+    const order = ["tabenomi", "tabe", "pan", "nomi"];
+    const present = Array.from(new Set(hodai.plans.filter((p) => p.kind !== "ext").map((p) => p.kind)));
+    return present.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  }, [hodai]);
+  const hAgg = (kinds: string[]) => {
+    const all = (hodai?.plans ?? []).filter((p) => p.kind !== "ext" && kinds.includes(p.kind));
+    const ok = all.filter((p) => p.costPerHead != null);
+    const sales = ok.reduce((s, p) => s + p.salesIn, 0);
+    const cost = ok.reduce((s, p) => s + (p.costPerHead as number) * p.uses, 0);
+    const uses = all.reduce((s, p) => s + p.uses, 0);
+    return { sales, cost, uses, ratio: sales > 0 ? (cost / sales) * 100 : null, incomplete: ok.length < all.length };
+  };
   const mc = FW_MENU_COST[cd];
   const zeroCost = mc?.zeroCost ?? [];           // 上位サンプル（最大12件）
   const zeroCostCount = mc?.zeroCostCount ?? 0;  // 全件数
@@ -263,25 +280,50 @@ export default function StoreDossier() {
               )}
             </div>
           )}
-          {hodai && hodai.plans.length > 0 && (
-            <div className="dsr-hodai-tbl">
-              <table>
-                <thead><tr><th>プラン</th><th>利用</th><th>売価(税抜)</th><th>一人原価</th><th>原価率</th><th>根拠</th></tr></thead>
-                <tbody>
-                  {hodai.plans.filter((p) => p.kind !== "ext").map((p, i) => (
-                    <tr key={i}>
-                      <td className="nm"><span className="kb">{kindLabel(p.kind)}</span>{p.nm}</td>
-                      <td>{p.uses.toLocaleString()}</td>
-                      <td>{p.priceX > 0 ? yen(p.priceX) : "—"}</td>
-                      <td>{p.costPerHead != null ? yen(p.costPerHead) : "要確認"}</td>
-                      <td style={{ color: p.costRatio == null ? "var(--muted)" : p.costRatio >= 40 ? "var(--crit)" : p.costRatio >= 33 ? "var(--warn)" : "var(--ok)" }}>{p.costRatio != null ? p.costRatio + "%" : "—"}</td>
-                      <td><span className={`dsr-basis b-${p.basis}`}>{p.basis}</span></td>
-                    </tr>
+          {hodai && hodai.plans.filter((p) => p.kind !== "ext").length > 0 && (() => {
+            const kinds = hcat === "all" ? hKinds : [hcat];
+            const a = hAgg(kinds);
+            const rc = (r: number | null) => r == null ? "var(--muted)" : r >= 40 ? "var(--crit)" : r >= 33 ? "var(--warn)" : "var(--ok)";
+            return (
+              <>
+                {/* カテゴリ切替ボタン */}
+                <div className="dsr-hcat-bar">
+                  <button className={hcat === "all" ? "active" : ""} onClick={() => setHcat("all")}>全体</button>
+                  {hKinds.map((k) => (
+                    <button key={k} className={hcat === k ? "active" : ""} onClick={() => setHcat(k)}>{kindLabel(k)}</button>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+                </div>
+                {/* 選択カテゴリの合計 */}
+                <div className="dsr-hcat-sum">
+                  <span className="hl">{hcat === "all" ? "全体" : kindLabel(hcat)} 合計</span>
+                  <span className="m">利用 <b>{a.uses.toLocaleString()}</b>件</span>
+                  <span className="m">売上(税抜) <b>{yen(a.sales)}</b></span>
+                  <span className="m">原価 <b>{yen(a.cost)}</b></span>
+                  <span className="rt">合計原価率 <b style={{ color: rc(a.ratio) }}>{a.ratio != null ? a.ratio.toFixed(1) + "%" : "—"}</b></span>
+                  {a.incomplete && <span className="muted" style={{ fontSize: 10.5 }}>※原価未確定プランは合計から除外</span>}
+                </div>
+                {/* 内訳（選択カテゴリのプラン） */}
+                <div className="dsr-hodai-tbl">
+                  <table>
+                    <thead><tr><th>プラン</th><th>利用</th><th>売上(税抜)</th><th>売価(税抜)</th><th>一人原価</th><th>原価率</th><th>根拠</th></tr></thead>
+                    <tbody>
+                      {hodai.plans.filter((p) => p.kind !== "ext" && (hcat === "all" || p.kind === hcat)).map((p, i) => (
+                        <tr key={i}>
+                          <td className="nm"><span className="kb">{kindLabel(p.kind)}</span>{p.nm}</td>
+                          <td>{p.uses.toLocaleString()}</td>
+                          <td>{yen(p.salesIn)}</td>
+                          <td>{p.priceX > 0 ? yen(p.priceX) : "—"}</td>
+                          <td>{p.costPerHead != null ? yen(p.costPerHead) : "要確認"}</td>
+                          <td style={{ color: rc(p.costRatio) }}>{p.costRatio != null ? p.costRatio + "%" : "—"}</td>
+                          <td><span className={`dsr-basis b-${p.basis}`}>{p.basis}</span></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            );
+          })()}
           {hodai && <div className="dsr-hodai-note">{hodai.note}</div>}
 
           {zeroCostCount > 0 && (

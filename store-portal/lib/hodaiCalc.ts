@@ -19,6 +19,7 @@ export type PlanEcon = {
   kind: string;          // tabenomi/tabe/nomi/pan/ext
   uses: number;
   priceX: number;        // 一人売価(税抜)
+  salesIn: number;       // 期間売上合計(税抜)
   costPerHead: number | null; // 一人原価(税抜)
   costRatio: number | null;   // 原価率(%)
   basis: "内包" | "プール" | "推計" | "店別" | "延長" | "不明";
@@ -114,12 +115,13 @@ export function hodaiEconomics(cd: string): HodaiEcon {
   let hasInternal = false, hasPool = false;
   const plans: PlanEcon[] = m.plans.map((p) => {
     const px = priceX(p);
-    if (p.kind === "ext") return { nm: p.nm, kind: p.kind, uses: p.uses, priceX: px, costPerHead: null, costRatio: null, basis: "延長" };
+    const salesIn = Math.round(p.salesIn);
+    if (p.kind === "ext") return { nm: p.nm, kind: p.kind, uses: p.uses, priceX: px, salesIn, costPerHead: null, costRatio: null, basis: "延長" };
     // 原価内包（プラン行に原価が乗る）
     if (p.cost > 0 && p.cr > 0) {
       hasInternal = true;
       const cph = p.uses > 0 ? Math.round(p.cost / p.uses) : null;
-      return { nm: p.nm, kind: p.kind, uses: p.uses, priceX: px, costPerHead: cph, costRatio: Math.round(p.cr * 10) / 10, basis: "内包" };
+      return { nm: p.nm, kind: p.kind, uses: p.uses, priceX: px, salesIn, costPerHead: cph, costRatio: Math.round(p.cr * 10) / 10, basis: "内包" };
     }
     // ¥0計上プラン → 放）飲）プール（無ければ推計プール）から一人原価
     let cph: number | null = null;
@@ -128,7 +130,7 @@ export function hodaiEconomics(cd: string): HodaiEcon {
     else if (p.kind === "nomi") cph = drinkPH;
     if (cph != null) hasPool = true;
     return {
-      nm: p.nm, kind: p.kind, uses: p.uses, priceX: px,
+      nm: p.nm, kind: p.kind, uses: p.uses, priceX: px, salesIn,
       costPerHead: cph, costRatio: cph != null && px > 0 ? Math.round((cph / px) * 1000) / 10 : null,
       basis: cph != null ? (estimated ? "推計" : "プール") : "不明",
     };
@@ -176,7 +178,7 @@ export function hodaiEconomics(cd: string): HodaiEcon {
 
 function fromOverride(cd: string, name: string, ov: HodaiOverride): HodaiEcon {
   const plans: PlanEcon[] = ov.plans.map((p) => ({
-    nm: p.nm, kind: p.kind, uses: p.uses, priceX: p.priceX,
+    nm: p.nm, kind: p.kind, uses: p.uses, priceX: p.priceX, salesIn: Math.round(p.priceX * p.uses),
     costPerHead: p.costPerHead, costRatio: p.costRatio, basis: "店別",
   }));
   const head = ov.plans.find((p) => p.kind === "tabenomi") ?? ov.plans.find((p) => p.kind === "tabe") ?? ov.plans[0];

@@ -746,6 +746,14 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .dsr-bd-row b { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--accent); }
 .dsr-bd-row b .u { font-size: 10px; font-weight: 500; color: var(--muted); }
 .dsr-bd-row .muted { font-size: 11px; }
+.dsr-hcat-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.dsr-hcat-bar button { font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.dsr-hcat-bar button:hover { background: var(--surface2); }
+.dsr-hcat-bar button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dsr-hcat-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 10px 14px; margin-bottom: 10px; background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.dsr-hcat-sum .hl { font-weight: 700; color: var(--accent); }
+.dsr-hcat-sum .m { color: var(--muted); } .dsr-hcat-sum .m b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.dsr-hcat-sum .rt { margin-left: auto; font-weight: 600; } .dsr-hcat-sum .rt b { font-size: 16px; font-variant-numeric: tabular-nums; }
 .dsr-hodai-tbl { overflow-x: auto; }
 .dsr-hodai-tbl table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .dsr-hodai-tbl th, .dsr-hodai-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }

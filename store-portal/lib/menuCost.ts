@@ -208,7 +208,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001015": {
   "period": "2026/01/01〜2026/11/30",
@@ -372,7 +372,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001069": {
   "period": "2026/01/01〜2026/11/30",
@@ -492,7 +492,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001097": {
   "period": "2026/01/01〜2026/11/30",
@@ -650,7 +650,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001111": {
   "period": "2026/01/01〜2026/11/30",
@@ -798,7 +798,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001131": {
   "period": "2026/01/01〜2026/11/30",
@@ -1104,7 +1104,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001137": {
   "period": "2026/01/01〜2026/11/30",
@@ -1398,7 +1398,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001151": {
   "period": "2026/01/01〜2026/11/30",
@@ -1808,7 +1808,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001154": {
   "period": "2026/01/01〜2026/11/30",
@@ -1926,7 +1926,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001160": {
   "period": "2026/01/01〜2026/11/30",
@@ -1989,7 +1989,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001162": {
   "period": "2026/01/01〜2026/11/30",
@@ -2179,7 +2179,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001163": {
   "period": "2026/01/01〜2026/11/30",
@@ -2489,7 +2489,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001168": {
   "period": "2026/01/01〜2026/11/30",
@@ -2641,7 +2641,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001169": {
   "period": "2026/01/01〜2026/11/30",
@@ -2943,7 +2943,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001712": {
   "period": "2026/01/01〜2026/11/30",
@@ -3069,7 +3069,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001713": {
   "period": "2026/01/01〜2026/11/30",
@@ -3343,7 +3343,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001728": {
   "period": "2026/01/01〜2026/11/30",
@@ -3405,7 +3405,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001729": {
   "period": "2026/01/01〜2026/11/30",
@@ -3525,7 +3525,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001739": {
   "period": "2026/01/01〜2026/11/30",
@@ -3564,7 +3564,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001742": {
   "period": "2026/01/01〜2026/11/30",
@@ -3806,7 +3806,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001743": {
   "period": "2026/01/01〜2026/11/30",
@@ -4012,7 +4012,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0001770": {
   "period": "2026/01/01〜2026/11/30",
@@ -4051,7 +4051,7 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  },
  "0002004": {
   "period": "2026/01/01〜2026/11/30",
@@ -4507,6 +4507,6 @@ export const FW_MENU_COST: Record<string, MenuCostStore> = {
     "dept": ""
    }
   ],
-  "collectedAt": "2026-12-07"
+  "collectedAt": "2026-12-08"
  }
 };

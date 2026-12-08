@@ -129,7 +129,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 2122228
    }
   },
-  "collectedAt": "2026-12-06T11:14:22.161Z"
+  "collectedAt": "2026-12-08T04:16:29.647Z"
  },
  "0001168": {
   "months": {
@@ -255,7 +255,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 133664
    }
   },
-  "collectedAt": "2026-12-06T10:46:40.130Z"
+  "collectedAt": "2026-12-08T03:46:20.036Z"
  },
  "0001006": {
   "months": {
@@ -381,7 +381,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 864277
    }
   },
-  "collectedAt": "2026-12-06T10:11:19.506Z"
+  "collectedAt": "2026-12-08T03:04:17.408Z"
  },
  "0001015": {
   "months": {
@@ -507,7 +507,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 9663739
    }
   },
-  "collectedAt": "2026-12-06T10:17:20.324Z"
+  "collectedAt": "2026-12-08T03:10:18.809Z"
  },
  "0001069": {
   "months": {
@@ -633,7 +633,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 1230588
    }
   },
-  "collectedAt": "2026-12-06T10:19:26.388Z"
+  "collectedAt": "2026-12-08T03:12:18.801Z"
  },
  "0001097": {
   "months": {
@@ -759,7 +759,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 3598231
    }
   },
-  "collectedAt": "2026-12-06T10:22:30.203Z"
+  "collectedAt": "2026-12-08T03:15:25.926Z"
  },
  "0001111": {
   "months": {
@@ -885,7 +885,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 76485
    }
   },
-  "collectedAt": "2026-12-06T10:24:04.296Z"
+  "collectedAt": "2026-12-08T03:16:58.565Z"
  },
  "0001131": {
   "months": {
@@ -1011,7 +1011,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 1951541
    }
   },
-  "collectedAt": "2026-12-06T10:26:21.820Z"
+  "collectedAt": "2026-12-08T03:19:11.177Z"
  },
  "0001137": {
   "months": {
@@ -1137,7 +1137,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 266925
    }
   },
-  "collectedAt": "2026-12-06T10:28:05.808Z"
+  "collectedAt": "2026-12-08T03:20:58.312Z"
  },
  "0001151": {
   "months": {
@@ -1263,7 +1263,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 694707
    }
   },
-  "collectedAt": "2026-12-06T10:31:04.510Z"
+  "collectedAt": "2026-12-08T03:23:54.853Z"
  },
  "0001154": {
   "months": {
@@ -1389,7 +1389,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 692188
    }
   },
-  "collectedAt": "2026-12-06T10:34:32.136Z"
+  "collectedAt": "2026-12-08T03:26:58.418Z"
  },
  "0001160": {
   "months": {
@@ -1515,7 +1515,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 1902986
    }
   },
-  "collectedAt": "2026-12-06T10:37:42.562Z"
+  "collectedAt": "2026-12-08T03:30:14.814Z"
  },
  "0001162": {
   "months": {
@@ -1641,7 +1641,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 200049
    }
   },
-  "collectedAt": "2026-12-06T10:39:20.645Z"
+  "collectedAt": "2026-12-08T03:31:52.340Z"
  },
  "0001163": {
   "months": {
@@ -1767,7 +1767,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 2369440
    }
   },
-  "collectedAt": "2026-12-06T10:41:03.495Z"
+  "collectedAt": "2026-12-08T03:39:10.149Z"
  },
  "0001169": {
   "months": {
@@ -1893,7 +1893,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 3003323
    }
   },
-  "collectedAt": "2026-12-06T10:52:47.448Z"
+  "collectedAt": "2026-12-08T03:49:34.482Z"
  },
  "0001712": {
   "months": {
@@ -2019,7 +2019,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 785958
    }
   },
-  "collectedAt": "2026-12-06T10:54:33.280Z"
+  "collectedAt": "2026-12-08T03:51:16.463Z"
  },
  "0001713": {
   "months": {
@@ -2145,7 +2145,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 28280
    }
   },
-  "collectedAt": "2026-12-06T10:58:27.523Z"
+  "collectedAt": "2026-12-08T03:55:17.206Z"
  },
  "0001728": {
   "months": {
@@ -2271,7 +2271,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 212450
    }
   },
-  "collectedAt": "2026-12-06T11:00:28.278Z"
+  "collectedAt": "2026-12-08T03:57:19.452Z"
  },
  "0001729": {
   "months": {
@@ -2397,7 +2397,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 1138022
    }
   },
-  "collectedAt": "2026-12-06T11:01:47.196Z"
+  "collectedAt": "2026-12-08T03:58:47.095Z"
  },
  "0001739": {
   "months": {
@@ -2523,7 +2523,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 1699473
    }
   },
-  "collectedAt": "2026-12-06T11:04:03.612Z"
+  "collectedAt": "2026-12-08T04:00:57.628Z"
  },
  "0001742": {
   "months": {
@@ -2649,7 +2649,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 2091471
    }
   },
-  "collectedAt": "2026-12-06T11:05:44.341Z"
+  "collectedAt": "2026-12-08T04:07:56.497Z"
  },
  "0001743": {
   "months": {
@@ -2775,7 +2775,7 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 6169931
    }
   },
-  "collectedAt": "2026-12-06T11:09:43.659Z"
+  "collectedAt": "2026-12-08T04:11:51.222Z"
  },
  "0001770": {
   "months": {
@@ -2901,6 +2901,6 @@ export const FW_PROMO_RCPT: Record<string, RcptStore> = {
     "kakeS": 8935043
    }
   },
-  "collectedAt": "2026-12-06T11:11:28.634Z"
+  "collectedAt": "2026-12-08T04:13:32.298Z"
  }
 };

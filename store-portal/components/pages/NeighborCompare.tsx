@@ -270,6 +270,7 @@ export default function NeighborCompare() {
             <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
           </span>
         </h3>
+        <div className="np-scrollhint" aria-hidden="true"><span className="ar">⇄</span>横にスワイプで全店を表示（指標は固定）</div>
         <div className="tbl-wrap">
           <table className="abc-table np-matrix">
             <thead>

@@ -860,3 +860,67 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .zc-item { display: flex; align-items: baseline; gap: 8px; font-size: 12px; border-bottom: 1px dotted var(--line); padding: 2px 0; }
 .zc-item .nm { flex: 1; min-width: 0; word-break: break-all; }
 .zc-item b { font-variant-numeric: tabular-nums; color: var(--accent); }
+
+/* ===== 横断スポットライト検索（⌘K） ===== */
+.mbar .t { flex: 1; }
+.spot-launch { position: fixed; top: 14px; right: 18px; z-index: 40; display: inline-flex; align-items: center; gap: 7px;
+  background: var(--card); color: var(--muted); border: 1px solid var(--card-bd); border-radius: 10px; padding: 7px 11px;
+  font-size: 12.5px; cursor: pointer; box-shadow: var(--card-sh); }
+.spot-launch:hover { color: var(--fg); border-color: var(--blue); }
+.spot-launch kbd { font-size: 10.5px; background: var(--surface2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--muted); }
+@media (max-width: 900px) { .spot-launch { display: none; } }
+
+.spot-scrim { position: fixed; inset: 0; z-index: 120; background: rgba(5,9,15,.55); backdrop-filter: blur(2px);
+  display: flex; align-items: flex-start; justify-content: center; padding: 10vh 16px 16px; }
+.spot { width: 100%; max-width: 640px; max-height: 76vh; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); border: 1px solid var(--card-bd); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.spot-in { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.spot-in input { flex: 1; min-width: 0; border: none; background: none; outline: none; font-size: 15px; color: var(--fg); }
+.spot-in input::placeholder { color: var(--faint); }
+.spot-in kbd, .spot-hint b { font-size: 10.5px; }
+.spot-in kbd { background: var(--surface2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; color: var(--muted); }
+.spot-body { overflow-y: auto; padding: 8px; }
+.spot-sec { font-size: 11px; font-weight: 700; color: var(--muted); padding: 8px 10px 4px; }
+.spot-row { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: none;
+  border-radius: 9px; padding: 9px 10px; cursor: pointer; color: var(--fg); }
+.spot-row.on { background: var(--surface2); }
+.spot-row-l { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.spot-row-l small { font-weight: 400; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-row-tag { font-size: 10px; color: var(--muted); background: var(--surface2); border-radius: 5px; padding: 2px 7px; }
+.spot-row-go { font-size: 11px; color: var(--blue); white-space: nowrap; }
+.spot-row-v { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
+.spot-row-v.bad { color: var(--crit); }
+.spot-empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 26px 16px; }
+.spot-hint { padding: 10px; }
+.spot-hint-h { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.spot-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.spot-chip { font-size: 12px; background: var(--surface2); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.spot-chip:hover { border-color: var(--blue); color: var(--blue); }
+.spot-hint-note { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+
+/* 店舗360°ドロワー（モーダル内詳細） */
+.spot-detail { overflow-y: auto; padding: 16px; }
+.spot-d-head { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 0 10px; align-items: center; margin-bottom: 14px; }
+.spot-back { grid-row: 1 / span 2; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; color: var(--fg); cursor: pointer; padding: 7px; display: flex; }
+.spot-d-title { font-size: 16px; font-weight: 800; color: var(--fg); display: flex; align-items: center; gap: 8px; }
+.spot-ini { font-size: 10px; font-weight: 700; color: var(--blue); background: var(--blue-bg); border-radius: 5px; padding: 1px 7px; }
+.spot-d-sub { font-size: 11px; color: var(--muted); }
+.spot-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+@media (max-width: 480px) { .spot-kpis { grid-template-columns: repeat(2, 1fr); } }
+.spot-kpi { background: var(--surface2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; }
+.spot-kpi .k { font-size: 10.5px; color: var(--muted); }
+.spot-kpi .v { font-size: 17px; font-weight: 800; color: var(--fg); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.spot-d-sec { font-size: 11px; font-weight: 700; color: var(--muted); margin: 14px 0 7px; }
+.spot-bands { display: flex; flex-direction: column; gap: 6px; }
+.spot-band { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.spot-band-bar { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+.spot-band-bar i { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+.spot-band-l { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spot-top { display: flex; flex-direction: column; }
+.spot-top-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dotted var(--line); }
+.spot-top-n { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spot-top-v { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spot-jumps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.spot-jump { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600;
+  background: var(--surface2); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; padding: 10px; cursor: pointer; }
+.spot-jump:hover { border-color: var(--blue); color: var(--blue); }

@@ -35,6 +35,7 @@ import Manual from "@/components/pages/Manual";
 import Soon from "@/components/pages/Soon";
 import Placeholder from "@/components/pages/Placeholder";
 import Toast from "@/components/Toast";
+import Spotlight from "@/components/Spotlight";
 import { Icon } from "@/components/Icon";
 import type { Store, BuildInfo } from "@/lib/types";
 
@@ -191,6 +192,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       <div className="mbar">
         <button onClick={() => setMobileOpen(true)} aria-label="メニューを開く"><Icon name="Menu" size={18} /></button>
         <span className="t">店舗情報管理</span>
+        <button onClick={() => window.dispatchEvent(new Event("spotlight:open"))} aria-label="横断検索"><Icon name="Search" size={18} /></button>
         <button aria-label="通知"><Icon name="Bell" size={18} /></button>
       </div>
 
@@ -211,6 +213,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       {mobileOpen && <div className="scrim show" onClick={() => setMobileOpen(false)} style={{ zIndex: 35 }} />}
 
       <Drawer store={drawerStore} onClose={() => setDrawerStore(null)} />
+      <Spotlight />
       <Toast />
     </div>
   );

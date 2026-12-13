@@ -746,8 +746,9 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .roi-title { font-size: 14px; font-weight: 800; color: var(--fg); display: flex; align-items: center; gap: 6px; }
 .roi-badge { font-size: 10px; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 4px; padding: 1px 6px; margin-left: 2px; }
 .roi-toggle { font-size: 11px; font-weight: 600; color: var(--blue); background: var(--blue-bg); border: none; border-radius: 6px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
-.roi-assume { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
-@media (max-width: 760px) { .roi-assume { grid-template-columns: 1fr; } }
+.roi-assume { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+@media (max-width: 1000px) { .roi-assume { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .roi-assume { grid-template-columns: 1fr; } }
 .roi-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .roi-field > span { font-size: 12px; color: var(--fg); font-weight: 600; }
 .roi-field > span b { color: var(--blue); font-weight: 800; }

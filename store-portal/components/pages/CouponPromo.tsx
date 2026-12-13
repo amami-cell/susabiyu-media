@@ -85,7 +85,8 @@ export default function CouponPromo() {
   const [sortBy, setSortBy] = useState<"name" | "coupon" | "happy" | "enkai" | "kyakutanka">("name");
   // 販促ROI試算の前提（画面で調整可・すべて推定値）
   const [kani, setKani] = useState(40);       // カニバリ率%（クーポンが無くても来ていた割合）
-  const [genshi, setGenshi] = useState(8);    // 原資率%（値引・無料提供の実質コスト／関与売上比）
+  const [genshiMenu, setGenshiMenu] = useState(10); // 原資率%(メニュー型)＝無料/割引メニューの原価相当（粗利ベース）
+  const [genshiDisc, setGenshiDisc] = useState(8);  // 原資率%(値引型)＝値引額面／会計全額比（額面ベース）
   const [baitai, setBaitai] = useState(30000);// 媒体掲載費（円/店・月）
   const [roiOpen, setRoiOpen] = useState(true);
 
@@ -143,7 +144,9 @@ export default function CouponPromo() {
   const roi = useMemo(() => {
     type RItem = {
       r: CP; C: number; Cx: number; g: number; cr: number | null;
-      incSales: number; incGross: number; genshiCost: number; media: number; mediaSet: boolean;
+      incSales: number; incGross: number;
+      genshiMenuC: number; genshiDiscC: number; genshiCost: number;
+      media: number; mediaSet: boolean;
       varProfit: number; roiVal: number; state: "good" | "warn" | "stop";
     };
     const G_DEFAULT = 0.70; // 粗利率の既定（原価率データが無い店）
@@ -156,14 +159,18 @@ export default function CouponPromo() {
       const g = cr != null ? 1 - cr / 100 : G_DEFAULT;
       const incSales = Cx * (1 - kani / 100);  // 増分売上（税抜・カニバリ控除後）
       const incGross = incSales * g;           // 増分粗利
-      const genshiCost = C * (genshi / 100);   // 原資（値引・無料提供の実質コスト）
+      const mc = metrics[r.id].coupon;         // メニュー型 関与売上（件数×客単価）
+      const ds = metrics[r.id].discS;          // 値引型 関与売上（会計全額）
+      const genshiMenuC = mc * (genshiMenu / 100); // 原資（メニュー型・粗利ベース）
+      const genshiDiscC = ds * (genshiDisc / 100); // 原資（値引型・額面ベース）
+      const genshiCost = genshiMenuC + genshiDiscC; // 原資 合計
       const fees = r.mediaFees ?? {};          // 媒体別の月額（実額）
       const mediaSet = FEE_MEDIA.some((m) => fees[m.key] != null); // いずれかの媒体で実額入力済みか
       const media = mediaSet ? FEE_MEDIA.reduce((s, m) => s + (fees[m.key] ?? 0), 0) : baitai; // 媒体費合計（未入力は既定額）
       const varProfit = incGross - genshiCost; // 変動利益（媒体費前）
       const roiVal = varProfit - media;        // 粗利ROI
       const state: RItem["state"] = roiVal > 0 ? "good" : varProfit > 0 ? "warn" : "stop";
-      list.push({ r, C, Cx, g, cr, incSales, incGross, genshiCost, media, mediaSet, varProfit, roiVal, state });
+      list.push({ r, C, Cx, g, cr, incSales, incGross, genshiMenuC, genshiDiscC, genshiCost, media, mediaSet, varProfit, roiVal, state });
     }
     list.sort((a, b) => a.roiVal - b.roiVal); // 赤字・止めるべきを上に
     const totalRoi = list.reduce((s, v) => s + v.roiVal, 0);
@@ -173,7 +180,7 @@ export default function CouponPromo() {
     const nStop = list.filter((v) => v.state === "stop").length;
     const stopLoss = list.filter((v) => v.state === "stop").reduce((s, v) => s - v.roiVal, 0); // 止めれば回避できる月損
     return { list, totalRoi, totalInc, nGood, nWarn, nStop, stopLoss };
-  }, [rows, metrics, kani, genshi, baitai]);
+  }, [rows, metrics, kani, genshiMenu, genshiDisc, baitai]);
 
   // 当月 関与売上ランキング（クーポン＋宴会の合計・トップ5）
   const ranking = useMemo(() =>
@@ -305,9 +312,14 @@ export default function CouponPromo() {
               <small>クーポンが無くても来ていた割合（増分から除外）</small>
             </label>
             <label className="roi-field">
-              <span>原資率 <b>{genshi}%</b></span>
-              <input type="range" min={0} max={30} step={1} value={genshi} onChange={(e) => setGenshi(+e.target.value)} />
-              <small>値引・無料提供の実質コスト（関与売上比）</small>
+              <span>原資率・メニュー型 <b>{genshiMenu}%</b></span>
+              <input type="range" min={0} max={30} step={1} value={genshiMenu} onChange={(e) => setGenshiMenu(+e.target.value)} />
+              <small>無料/割引メニューの原価相当（粗利ベース）</small>
+            </label>
+            <label className="roi-field">
+              <span>原資率・値引型 <b>{genshiDisc}%</b></span>
+              <input type="range" min={0} max={30} step={1} value={genshiDisc} onChange={(e) => setGenshiDisc(+e.target.value)} />
+              <small>値引額面／会計全額比（額面ベース）</small>
             </label>
             <label className="roi-field">
               <span>媒体費の既定 <b>{yen(baitai)}</b>/店・月</span>
@@ -363,7 +375,7 @@ export default function CouponPromo() {
                     <td className="num">{man(v.C)}</td>
                     <td className="num">{(v.g * 100).toFixed(0)}%{v.cr == null && <span className="roi-est">仮</span>}</td>
                     <td className="num">{man(v.incGross)}</td>
-                    <td className="num">−{man(v.genshiCost)}</td>
+                    <td className="num" title={`メニュー型 −${yen(v.genshiMenuC)}／値引型 −${yen(v.genshiDiscC)}`}>−{man(v.genshiCost)}</td>
                     {FEE_MEDIA.map((m) => (
                       <td key={m.key} className="num roi-fee-cell">
                         <ChannelFeeInput
@@ -393,7 +405,8 @@ export default function CouponPromo() {
 
         <div className="roi-note">
           ※ <b>すべて推定の試算</b>です（厳密な効果測定ではありません）。<b>粗利ROI ＝ 増分粗利 −（原資＋媒体費）</b>／
-          増分粗利 ＝ 関与売上(税抜) ×（1−カニバリ率{kani}%）× 粗利率（＝1−FW原価率。データの無い店は70%）。
+          増分粗利 ＝ 関与売上(税抜) ×（1−カニバリ率{kani}%）× 粗利率（＝1−FW原価率。データの無い店は70%）／
+          <b>原資 ＝ メニュー型関与売上×{genshiMenu}%（粗利ベース）＋ 値引型関与売上×{genshiDisc}%（額面ベース）</b>。
           <b>黒字</b>＝ROIプラス／<b>赤字</b>＝原資・媒体費が利益を食う（見直せば黒字化余地）／<b>止めるべき</b>＝増分粗利が原資すら賄えず、出すほど損。
           <b>媒体費は食べログ/ぐるなび/HPGの月額を媒体別に入力</b>（空欄＝0、保存され次回も反映。合計がROIに反映。いずれも未入力の店は上の「既定」額で試算し<span className="roi-est">既定</span>と表示）。店名クリックで近隣比較へ。
         </div>

@@ -938,3 +938,36 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .spot-jump { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600;
   background: var(--surface2); color: var(--fg); border: 1px solid var(--line); border-radius: 9px; padding: 10px; cursor: pointer; }
 .spot-jump:hover { border-color: var(--blue); color: var(--blue); }
+
+/* ===== 店舗ポートフォリオ・バブルマップ ===== */
+.pf-card { padding: 14px 16px; }
+.pf-wrap { position: relative; width: 100%; }
+.pf-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.pf-q { opacity: .5; }
+.pf-q-star { fill: color-mix(in srgb, var(--ok) 10%, transparent); }
+.pf-q-good { fill: color-mix(in srgb, var(--blue) 7%, transparent); }
+.pf-q-watch { fill: color-mix(in srgb, var(--warn) 9%, transparent); }
+.pf-q-bad { fill: color-mix(in srgb, var(--crit) 10%, transparent); }
+.pf-grid { stroke: var(--line); stroke-width: 1; opacity: .4; }
+.pf-ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .8; }
+.pf-qlabel { fill: var(--muted); font-size: 11px; font-weight: 600; opacity: .85; }
+.pf-tick { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.pf-axis { fill: var(--fg); font-size: 11.5px; font-weight: 700; }
+.pf-dot { stroke: var(--card); stroke-width: 2; cursor: pointer; transition: opacity .12s; }
+.pf-dot.on { opacity: .9; }
+.pf-dot.off { opacity: .16; }
+.pf-dot.on:hover { opacity: 1; }
+.pf-dot.ring { stroke: var(--fg); stroke-width: 2.5; }
+.pf-tip { position: absolute; transform: translate(-50%, calc(-100% - 14px)); background: var(--card); border: 1px solid var(--card-bd);
+  border-radius: 9px; box-shadow: 0 10px 28px rgba(0,0,0,.4); padding: 9px 11px; min-width: 180px; pointer-events: none; z-index: 5; }
+.pf-tip-h { font-size: 13px; font-weight: 800; color: var(--fg); margin-bottom: 5px; }
+.pf-tip-r { display: flex; justify-content: space-between; gap: 12px; font-size: 11.5px; color: var(--muted); padding: 1px 0; }
+.pf-tip-r b { color: var(--fg); font-variant-numeric: tabular-nums; font-weight: 700; }
+.pf-tip-go { font-size: 10.5px; color: var(--blue); margin-top: 5px; }
+.pf-legend { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.pf-leg-item { display: flex; align-items: center; gap: 8px; }
+.pf-leg-t { font-size: 11.5px; font-weight: 700; color: var(--fg); }
+.pf-leg-s { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-ramp { width: 90px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #93c5fd, #1e3a8a); }
+.pf-leg-dot { fill: color-mix(in srgb, var(--blue) 45%, var(--card)); stroke: var(--card); stroke-width: 2; }
+@media (max-width: 760px) { .pf-qlabel { font-size: 9px; } .pf-tick, .pf-axis { font-size: 9.5px; } }

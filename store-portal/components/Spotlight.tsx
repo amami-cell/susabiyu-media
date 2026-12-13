@@ -62,19 +62,21 @@ export default function Spotlight() {
   const coupons = useStore((s) => s.collections.couponPromo) as CP[] | undefined;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ⌘K / Ctrl+K で開閉、外部イベントでも開く
+  // ⌘K / Ctrl+K で開閉、外部イベントでも開く（特定店を開く spotlight:store にも対応）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => !o); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => { if (!o) setDetail(null); return !o; }); }
     };
-    const onOpen = () => setOpen(true);
+    const onOpen = () => { setDetail(null); setOpen(true); };
+    const onStore = (e: Event) => { const cd = (e as CustomEvent<string>).detail; if (cd) { setDetail(cd); setOpen(true); } };
     window.addEventListener("keydown", onKey);
     window.addEventListener("spotlight:open", onOpen);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("spotlight:open", onOpen); };
+    window.addEventListener("spotlight:store", onStore as EventListener);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("spotlight:open", onOpen); window.removeEventListener("spotlight:store", onStore as EventListener); };
   }, []);
 
   useEffect(() => {
-    if (open) { setQ(""); setSel(0); setDetail(null); setTimeout(() => inputRef.current?.focus(), 30); }
+    if (open) { setQ(""); setSel(0); setTimeout(() => inputRef.current?.focus(), 30); }
   }, [open]);
 
   const go = (k: string, cd?: string) => {

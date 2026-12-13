@@ -20,6 +20,7 @@ import Credentials from "@/components/pages/Credentials";
 import Minutes from "@/components/pages/Minutes";
 import AbcAnalysis from "@/components/pages/AbcAnalysis";
 import NeighborCompare from "@/components/pages/NeighborCompare";
+import PortfolioMap from "@/components/pages/PortfolioMap";
 import CouponPromo from "@/components/pages/CouponPromo";
 import Campaigns from "@/components/pages/Campaigns";
 import StoreDossier from "@/components/pages/StoreDossier";
@@ -159,6 +160,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "minutes": return <Minutes />;
       case "abc": return <AbcAnalysis />;
       case "neighbor": return <NeighborCompare />;
+      case "portfolio": return <PortfolioMap />;
       case "coupon": return <CouponPromo />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;

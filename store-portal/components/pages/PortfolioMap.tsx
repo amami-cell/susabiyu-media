@@ -6,6 +6,8 @@ import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { computeRoi, DEFAULT_ROI, latestPromoMonth, type RoiState } from "@/lib/roi";
+import { downloadCsv, todayTag } from "@/lib/exportUtil";
+import { Icon } from "../Icon";
 import type { CouponPromo as CP } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -44,6 +46,8 @@ export default function PortfolioMap() {
   const [xKey, setXKey] = useState("growth");
   const [yKey, setYKey] = useState("cost");
   const [sizeKey, setSizeKey] = useState("month");
+  const [colorKey, setColorKey] = useState("tanka");
+  const [labelMode, setLabelMode] = useState<"none" | "top" | "hi">("none");
   const [hi, setHi] = useState<"none" | "decline" | "cost" | "roi">("none");
   const [hover, setHover] = useState<{ p: Pt; px: number; py: number } | null>(null);
 
@@ -69,7 +73,7 @@ export default function PortfolioMap() {
     return arr;
   }, [roiByCd]);
 
-  const xM = MET[xKey], yM = MET[yKey], sizeM = MET[sizeKey];
+  const xM = MET[xKey], yM = MET[yKey], sizeM = MET[sizeKey], colM = MET[colorKey];
 
   const sc = useMemo(() => {
     if (!pts.length) return null;
@@ -88,13 +92,26 @@ export default function PortfolioMap() {
     const y = (v: number) => { const t = (v - ay.domLo) / (ay.domHi - ay.domLo); return M.t + (yM.better === "high" ? 1 - t : t) * PH; };
     const sVals = pts.map((p) => sizeM.get(p.sn)!), sMax = Math.max(...sVals);
     const r = (v: number) => 6 + Math.sqrt(Math.max(v, 0) / sMax) * 24;
-    const tVals = pts.map((p) => p.sn.kyakutanka), tMin = Math.min(...tVals), tMax = Math.max(...tVals);
-    const tcol = (t: number) => tankaColor(tMax > tMin ? (t - tMin) / (tMax - tMin) : 0.5);
-    return { ax, ay, x, y, r, tMin, tMax, tcol };
-  }, [pts, xM, yM, sizeM]);
+    const cVals = pts.map((p) => colM.get(p.sn)!), cMin = Math.min(...cVals), cMax = Math.max(...cVals);
+    const ccol = (v: number) => tankaColor(cMax > cMin ? (v - cMin) / (cMax - cMin) : 0.5);
+    return { ax, ay, x, y, r, cMin, cMax, ccol };
+  }, [pts, xM, yM, sizeM, colM]);
 
   const isHi = (p: Pt) => hi === "none" ? true : hi === "decline" ? (p.sn.yoySales ?? 100) < 100 : hi === "cost" ? p.sn.costRate >= 32 : (p.roi === "warn" || p.roi === "stop");
   const hiCount = useMemo(() => hi === "none" ? 0 : pts.filter(isHi).length, [pts, hi]);
+
+  const labeled = useMemo(() => {
+    if (labelMode === "none") return new Set<string>();
+    if (labelMode === "hi") return new Set(pts.filter(isHi).map((p) => p.cd));
+    return new Set([...pts].sort((a, b) => sizeM.get(b.sn)! - sizeM.get(a.sn)!).slice(0, 10).map((p) => p.cd)); // 大きい順TOP10
+  }, [pts, labelMode, sizeM, hi]);
+
+  const roiLabel = (s: RoiState | null) => s ? (s === "good" ? "黒字" : s === "warn" ? "赤字" : "止めるべき") : "対象外";
+  const exportCsv = () => {
+    const head = ["店舗", "cd", "イニシエート", "前年比売上%", "前年比客数%", "原価率%", "粗利率%", "月商(概算)", "客単価", "客数", "販促ROI判定"];
+    const body = pts.map((p) => [p.name, p.cd, p.ini ? "○" : "", p.sn.yoySales?.toFixed(1) ?? "", p.sn.yoyKyaku?.toFixed(1) ?? "", p.sn.costRate.toFixed(1), (100 - p.sn.costRate).toFixed(1), Math.round(p.sn.salesTaxIncl / 11), p.sn.kyakutanka, p.sn.kyaku, roiLabel(p.roi)]);
+    downloadCsv(`店舗ポートフォリオ_${todayTag()}`, [head, ...body]);
+  };
 
   if (!sc) return <div className="pg"><div className="page-head"><h2>店舗ポートフォリオ</h2></div><p className="muted">対象データがありません。</p></div>;
 
@@ -118,6 +135,16 @@ export default function PortfolioMap() {
         <label className="abc-field"><span>大きさ</span>
           <select value={sizeKey} onChange={(e) => setSizeKey(e.target.value)}>{SIZE_METS.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}</select>
         </label>
+        <label className="abc-field"><span>色</span>
+          <select value={colorKey} onChange={(e) => setColorKey(e.target.value)}>{METRICS.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}</select>
+        </label>
+        <label className="abc-field"><span>ラベル</span>
+          <select value={labelMode} onChange={(e) => setLabelMode(e.target.value as typeof labelMode)}>
+            <option value="none">なし</option>
+            <option value="top">主要店（規模上位10）</option>
+            <option value="hi">強調した店</option>
+          </select>
+        </label>
         <label className="abc-field"><span>強調</span>
           <select value={hi} onChange={(e) => setHi(e.target.value as typeof hi)}>
             <option value="none">強調なし（全店）</option>
@@ -127,6 +154,9 @@ export default function PortfolioMap() {
           </select>
         </label>
         {hi !== "none" && <span className="muted" style={{ fontSize: 12, alignSelf: "center" }}>該当 {hiCount}/{pts.length}店</span>}
+        <span className="exp-bar" style={{ marginLeft: "auto" }}>
+          <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
+        </span>
       </div>
 
       <div className="card pf-card">
@@ -150,12 +180,16 @@ export default function PortfolioMap() {
               const on = isHi(p);
               return (
                 <circle key={p.cd} cx={sc.x(xM.get(p.sn)!)} cy={sc.y(yM.get(p.sn)!)} r={sc.r(sizeM.get(p.sn)!)}
-                  fill={sc.tcol(p.sn.kyakutanka)} className={`pf-dot${on ? " on" : " off"}${hi !== "none" && on ? " ring" : ""}`}
+                  fill={sc.ccol(colM.get(p.sn)!)} className={`pf-dot${on ? " on" : " off"}${hi !== "none" && on ? " ring" : ""}`}
                   onMouseEnter={() => setHover({ p, px: sc.x(xM.get(p.sn)!), py: sc.y(yM.get(p.sn)!) })}
                   onMouseLeave={() => setHover(null)}
                   onClick={() => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: p.cd }))} />
               );
             })}
+            {labeled.size > 0 && pts.filter((p) => labeled.has(p.cd)).map((p) => (
+              <text key={"l" + p.cd} x={sc.x(xM.get(p.sn)!)} y={sc.y(yM.get(p.sn)!) - sc.r(sizeM.get(p.sn)!) - 3}
+                className="pf-label" textAnchor="middle">{p.name.length > 9 ? p.name.slice(0, 8) + "…" : p.name}</text>
+            ))}
           </svg>
           {hover && (
             <div className="pf-tip" style={{ left: `${(hover.px / W) * 100}%`, top: `${(hover.py / H) * 100}%` }}>
@@ -172,8 +206,8 @@ export default function PortfolioMap() {
 
         <div className="pf-legend">
           <div className="pf-leg-item">
-            <span className="pf-leg-t">客単価（色）</span>
-            <span className="pf-ramp" /><span className="pf-leg-s">{yen(sc.tMin)}</span><span className="pf-leg-s">→</span><span className="pf-leg-s">{yen(sc.tMax)}</span>
+            <span className="pf-leg-t">{colM.label}（色）</span>
+            <span className="pf-ramp" /><span className="pf-leg-s">{colM.fmt(sc.cMin)}</span><span className="pf-leg-s">→</span><span className="pf-leg-s">{colM.fmt(sc.cMax)}</span>
           </div>
           <div className="pf-leg-item">
             <span className="pf-leg-t">{sizeM.label}（大きさ）</span>

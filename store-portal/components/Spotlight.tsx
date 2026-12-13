@@ -5,6 +5,10 @@ import { Icon } from "./Icon";
 import { NAV } from "@/lib/nav";
 import { FW_STORES, FW_STORE_BY_CD } from "@/lib/fwStores";
 import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
+import { FW_PROMO } from "@/lib/promoFw";
+import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
+import { computeRoi, DEFAULT_ROI, ROI_LABEL, latestPromoMonth } from "@/lib/roi";
+import type { CouponPromo as CP } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
@@ -33,6 +37,8 @@ const METRICS: Metric[] = [
 ];
 
 const STORE_IDX = FW_STORES.map((s) => ({ cd: s.cd, name: s.name, ini: s.ini, snap: FW_SNAPSHOTS[s.cd] ?? null, key: norm(s.name) }));
+const PROMO_MONTH = latestPromoMonth();
+const PROMO_MLABEL = parseInt(PROMO_MONTH.slice(5), 10) + "月";
 
 // ドロワーからのジャンプ先（focusStore を消費するページのみ）
 const JUMPS: { k: string; t: string; icon: string }[] = [
@@ -53,6 +59,7 @@ export default function Spotlight() {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const [detail, setDetail] = useState<string | null>(null); // cd of opened store
+  const coupons = useStore((s) => s.collections.couponPromo) as CP[] | undefined;
   const inputRef = useRef<HTMLInputElement>(null);
 
   // ⌘K / Ctrl+K で開閉、外部イベントでも開く
@@ -133,6 +140,15 @@ export default function Spotlight() {
 
   const snap = detail ? FW_SNAPSHOTS[detail] : null;
   const dStore = detail ? FW_STORE_BY_CD[detail] : null;
+  // 販促ROI（既定前提での試算・媒体費は店別実額を反映）
+  const cpRow = detail ? coupons?.find((c) => c.cd === detail) : undefined;
+  const roi = (() => {
+    if (!detail) return null;
+    const uses = FW_PROMO[detail]?.months?.[PROMO_MONTH]?.cq ?? cpRow?.counts?.[PROMO_MONTH] ?? 0;
+    const kt = cpRow?.kyakutanka ?? snap?.kyakutanka ?? 0;
+    const discS = FW_PROMO_RCPT[detail]?.months?.[PROMO_MONTH]?.discS ?? 0;
+    return computeRoi(uses * kt, discS, snap?.costRate, cpRow?.mediaFees, DEFAULT_ROI);
+  })();
 
   return (
     <div className="spot-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
@@ -184,6 +200,16 @@ export default function Spotlight() {
                   <div className="spot-kpi"><div className="k">前年比（売上）</div><div className="v" style={{ color: snap.yoySales != null ? (snap.yoySales >= 100 ? "var(--ok)" : "var(--crit)") : undefined }}>{snap.yoySales != null ? snap.yoySales.toFixed(1) + "%" : "—"}</div></div>
                   <div className="spot-kpi"><div className="k">前年比（客数）</div><div className="v" style={{ color: snap.yoyKyaku != null ? (snap.yoyKyaku >= 100 ? "var(--ok)" : "var(--crit)") : undefined }}>{snap.yoyKyaku != null ? snap.yoyKyaku.toFixed(1) + "%" : "—"}</div></div>
                 </div>
+                <div className="spot-d-sec">販促ROI（{PROMO_MLABEL}・既定前提の試算）</div>
+                {roi ? (
+                  <div className={`spot-roi spot-roi-${roi.state}`}>
+                    <span className={`roi-pill roi-pill-${roi.state}`}>{ROI_LABEL[roi.state]}</span>
+                    <span className="spot-roi-v" style={{ color: roi.roiVal >= 0 ? "var(--ok)" : "var(--crit)" }}>粗利ROI {roi.roiVal >= 0 ? "+" : "−"}{man(Math.abs(roi.roiVal))}/月</span>
+                    <span className="spot-roi-sub">関与 {man(roi.C)}・原資 −{man(roi.genshiCost)}・媒体費 −{yen(roi.media)}{!roi.mediaSet && "(既定)"}</span>
+                  </div>
+                ) : (
+                  <div className="spot-roi-none">{PROMO_MLABEL}はクーポン関与の実績なし</div>
+                )}
                 <div className="spot-d-sec">時間帯構成</div>
                 <div className="spot-bands">
                   {([["ランチ", "lunch"], ["アイドル", "idle"], ["ディナー", "dinner"], ["深夜", "late"]] as const).map(([lab, k]) => {

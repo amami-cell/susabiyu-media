@@ -10,6 +10,7 @@ import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { FW_PROMO_LINES } from "@/lib/promoLines";
 import { FW_PROMO_DETECT } from "@/lib/promoDetect";
 import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
+import { computeRoi, latestPromoMonth, FEE_MEDIA, type RoiResult } from "@/lib/roi";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
 const MNM = ["", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
@@ -46,13 +47,6 @@ const MEDIA: { key: keyof CP; label: string }[] = [
   { key: "hotpepper", label: "ホットペッパー" },
   { key: "google", label: "Google／その他" },
 ];
-// 媒体費（月額）を分けて入力する有料媒体
-const FEE_MEDIA: { key: string; label: string; short: string }[] = [
-  { key: "tabelog", label: "食べログ", short: "食べログ" },
-  { key: "gnavi", label: "ぐるなび", short: "ぐるなび" },
-  { key: "hotpepper", label: "ホットペッパー", short: "HPG" },
-];
-
 // 別ページ（ABC分析／近隣比較）へ、その店舗を引き継いでワンクリック遷移
 function goStore(page: string, store: string) {
   useStore.getState().setFocusStore(store);
@@ -64,11 +58,7 @@ export default function CouponPromo() {
   const mutate = useMutate();
   // 既定の対象月＝FW実績が入っている最新月（無ければ最終月）
   const latestWithData = useMemo(() => {
-    for (let i = COUPON_MONTHS.length - 1; i >= 0; i--) {
-      const m = COUPON_MONTHS[i];
-      if (Object.values(FW_PROMO).some((s) => { const x = s.months?.[m]; return x && (x.cq > 0 || x.hq > 0); })) return m;
-    }
-    return COUPON_MONTHS[COUPON_MONTHS.length - 1];
+    return latestPromoMonth();
   }, []);
   const [month, setMonth] = useState(latestWithData);
   const monthIdx = COUPON_MONTHS.indexOf(month);
@@ -142,35 +132,13 @@ export default function CouponPromo() {
   // 販促ROI試算（当月・クーポン関与がある店のみ）
   // 粗利ROI ＝ 増分粗利 −（原資 ＋ 媒体費）。増分粗利 ＝ 関与売上(税抜)×(1−カニバリ率)×粗利率
   const roi = useMemo(() => {
-    type RItem = {
-      r: CP; C: number; Cx: number; g: number; cr: number | null;
-      incSales: number; incGross: number;
-      genshiMenuC: number; genshiDiscC: number; genshiCost: number;
-      media: number; mediaSet: boolean;
-      varProfit: number; roiVal: number; state: "good" | "warn" | "stop";
-    };
-    const G_DEFAULT = 0.70; // 粗利率の既定（原価率データが無い店）
+    type RItem = { r: CP } & RoiResult;
     const list: RItem[] = [];
+    const a = { kani, genshiMenu, genshiDisc, baitai };
     for (const r of rows) {
-      const C = metrics[r.id].couponTotal;   // クーポン関与売上（税込）
-      if (C <= 0) continue;
-      const Cx = C / 1.1;                      // 税抜換算
-      const cr = FW_SNAPSHOTS[r.cd]?.costRate ?? null;
-      const g = cr != null ? 1 - cr / 100 : G_DEFAULT;
-      const incSales = Cx * (1 - kani / 100);  // 増分売上（税抜・カニバリ控除後）
-      const incGross = incSales * g;           // 増分粗利
-      const mc = metrics[r.id].coupon;         // メニュー型 関与売上（件数×客単価）
-      const ds = metrics[r.id].discS;          // 値引型 関与売上（会計全額）
-      const genshiMenuC = mc * (genshiMenu / 100); // 原資（メニュー型・粗利ベース）
-      const genshiDiscC = ds * (genshiDisc / 100); // 原資（値引型・額面ベース）
-      const genshiCost = genshiMenuC + genshiDiscC; // 原資 合計
-      const fees = r.mediaFees ?? {};          // 媒体別の月額（実額）
-      const mediaSet = FEE_MEDIA.some((m) => fees[m.key] != null); // いずれかの媒体で実額入力済みか
-      const media = mediaSet ? FEE_MEDIA.reduce((s, m) => s + (fees[m.key] ?? 0), 0) : baitai; // 媒体費合計（未入力は既定額）
-      const varProfit = incGross - genshiCost; // 変動利益（媒体費前）
-      const roiVal = varProfit - media;        // 粗利ROI
-      const state: RItem["state"] = roiVal > 0 ? "good" : varProfit > 0 ? "warn" : "stop";
-      list.push({ r, C, Cx, g, cr, incSales, incGross, genshiMenuC, genshiDiscC, genshiCost, media, mediaSet, varProfit, roiVal, state });
+      const res = computeRoi(metrics[r.id].coupon, metrics[r.id].discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, a);
+      if (!res) continue;
+      list.push({ r, ...res });
     }
     list.sort((a, b) => a.roiVal - b.roiVal); // 赤字・止めるべきを上に
     const totalRoi = list.reduce((s, v) => s + v.roiVal, 0);

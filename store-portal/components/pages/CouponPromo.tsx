@@ -46,6 +46,12 @@ const MEDIA: { key: keyof CP; label: string }[] = [
   { key: "hotpepper", label: "ホットペッパー" },
   { key: "google", label: "Google／その他" },
 ];
+// 媒体費（月額）を分けて入力する有料媒体
+const FEE_MEDIA: { key: string; label: string; short: string }[] = [
+  { key: "tabelog", label: "食べログ", short: "食べログ" },
+  { key: "gnavi", label: "ぐるなび", short: "ぐるなび" },
+  { key: "hotpepper", label: "ホットペッパー", short: "HPG" },
+];
 
 // 別ページ（ABC分析／近隣比較）へ、その店舗を引き継いでワンクリック遷移
 function goStore(page: string, store: string) {
@@ -151,8 +157,9 @@ export default function CouponPromo() {
       const incSales = Cx * (1 - kani / 100);  // 増分売上（税抜・カニバリ控除後）
       const incGross = incSales * g;           // 増分粗利
       const genshiCost = C * (genshi / 100);   // 原資（値引・無料提供の実質コスト）
-      const mediaSet = r.mediaFee != null;     // 店別実額が入力済みか
-      const media = mediaSet ? (r.mediaFee as number) : baitai; // 媒体掲載費（店別実額。未入力は既定額）
+      const fees = r.mediaFees ?? {};          // 媒体別の月額（実額）
+      const mediaSet = FEE_MEDIA.some((m) => fees[m.key] != null); // いずれかの媒体で実額入力済みか
+      const media = mediaSet ? FEE_MEDIA.reduce((s, m) => s + (fees[m.key] ?? 0), 0) : baitai; // 媒体費合計（未入力は既定額）
       const varProfit = incGross - genshiCost; // 変動利益（媒体費前）
       const roiVal = varProfit - media;        // 粗利ROI
       const state: RItem["state"] = roiVal > 0 ? "good" : varProfit > 0 ? "warn" : "stop";
@@ -305,7 +312,7 @@ export default function CouponPromo() {
             <label className="roi-field">
               <span>媒体費の既定 <b>{yen(baitai)}</b>/店・月</span>
               <input type="range" min={0} max={100000} step={5000} value={baitai} onChange={(e) => setBaitai(+e.target.value)} />
-              <small>未入力の店に適用する仮の額（店別の実額は表で入力）</small>
+              <small>媒体別が未入力の店に適用する仮の額（実額は表で媒体別に入力）</small>
             </label>
           </div>
         )}
@@ -337,7 +344,8 @@ export default function CouponPromo() {
                   <th>粗利率</th>
                   <th>増分粗利<small>カニバリ控除後</small></th>
                   <th>原資</th>
-                  <th>媒体費<small>店別・実額入力</small></th>
+                  {FEE_MEDIA.map((m) => <th key={m.key} className="roi-fee-h">{m.short}<small>円/月</small></th>)}
+                  <th>媒体費計</th>
                   <th>粗利ROI<small>月</small></th>
                 </tr>
               </thead>
@@ -356,13 +364,20 @@ export default function CouponPromo() {
                     <td className="num">{(v.g * 100).toFixed(0)}%{v.cr == null && <span className="roi-est">仮</span>}</td>
                     <td className="num">{man(v.incGross)}</td>
                     <td className="num">−{man(v.genshiCost)}</td>
-                    <td className="num roi-fee-cell">
-                      <MediaFeeInput
-                        fee={v.r.mediaFee}
-                        def={baitai}
-                        onSave={(n) => mutate("couponPromo", v.r.id, { mediaFee: n, updatedAt: new Date().toISOString().slice(0, 10) })}
-                      />
-                      {!v.mediaSet && <span className="roi-est" title="既定額を使用中（未入力）">既定</span>}
+                    {FEE_MEDIA.map((m) => (
+                      <td key={m.key} className="num roi-fee-cell">
+                        <ChannelFeeInput
+                          value={v.r.mediaFees?.[m.key]}
+                          onSave={(n) => {
+                            const cur = { ...(v.r.mediaFees ?? {}) };
+                            if (n == null) delete cur[m.key]; else cur[m.key] = n;
+                            mutate("couponPromo", v.r.id, { mediaFees: cur, updatedAt: new Date().toISOString().slice(0, 10) });
+                          }}
+                        />
+                      </td>
+                    ))}
+                    <td className="num roi-fee-total">
+                      −{yen(v.media)}{!v.mediaSet && <span className="roi-est" title="既定額を使用中（媒体別が未入力）">既定</span>}
                     </td>
                     <td className="num roi-final" style={{ color: v.roiVal >= 0 ? "var(--ok)" : "var(--crit)" }}>
                       {v.roiVal >= 0 ? "+" : "−"}{man(Math.abs(v.roiVal))}
@@ -380,7 +395,7 @@ export default function CouponPromo() {
           ※ <b>すべて推定の試算</b>です（厳密な効果測定ではありません）。<b>粗利ROI ＝ 増分粗利 −（原資＋媒体費）</b>／
           増分粗利 ＝ 関与売上(税抜) ×（1−カニバリ率{kani}%）× 粗利率（＝1−FW原価率。データの無い店は70%）。
           <b>黒字</b>＝ROIプラス／<b>赤字</b>＝原資・媒体費が利益を食う（見直せば黒字化余地）／<b>止めるべき</b>＝増分粗利が原資すら賄えず、出すほど損。
-          <b>媒体費は店別の実額を表に直接入力</b>（保存され次回も反映。未入力の店は上の「既定」額で試算、<span className="roi-est">既定</span>と表示）。店名クリックで近隣比較へ。
+          <b>媒体費は食べログ/ぐるなび/HPGの月額を媒体別に入力</b>（空欄＝0、保存され次回も反映。合計がROIに反映。いずれも未入力の店は上の「既定」額で試算し<span className="roi-est">既定</span>と表示）。店名クリックで近隣比較へ。
         </div>
       </div>
 
@@ -662,22 +677,24 @@ export default function CouponPromo() {
   );
 }
 
-// 媒体費の店別実額入力（onBlur / Enter で保存。未入力時は既定額を表示）
-function MediaFeeInput({ fee, def, onSave }: { fee?: number; def: number; onSave: (n: number) => void }) {
-  const [v, setV] = useState(String(fee ?? def));
+// 媒体別の月額入力（onBlur / Enter で保存。空欄＝未入力、数値＝実額）
+function ChannelFeeInput({ value, onSave }: { value?: number; onSave: (n: number | null) => void }) {
+  const [v, setV] = useState(value != null ? String(value) : "");
   const [focused, setFocused] = useState(false);
-  useEffect(() => { if (!focused) setV(String(fee ?? def)); }, [fee, def, focused]);
+  useEffect(() => { if (!focused) setV(value != null ? String(value) : ""); }, [value, focused]);
   const commit = () => {
     setFocused(false);
-    const n = Math.max(0, Math.round(Number(v.replace(/[^\d.]/g, "")) || 0));
-    if (n !== (fee ?? def)) onSave(n);
-    else setV(String(fee ?? def));
+    const t = v.replace(/[^\d.]/g, "");
+    const n = t === "" ? null : Math.max(0, Math.round(Number(t) || 0));
+    if (n !== (value ?? null)) onSave(n);
+    else setV(value != null ? String(value) : "");
   };
   return (
     <input
-      className="roi-fee-in"
+      className="roi-fee-in roi-fee-ch"
       inputMode="numeric"
       value={v}
+      placeholder="—"
       aria-label="媒体費（円/月）"
       onFocus={() => setFocused(true)}
       onChange={(e) => setV(e.target.value)}

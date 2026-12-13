@@ -9,6 +9,7 @@ import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { FW_PROMO_LINES } from "@/lib/promoLines";
 import { FW_PROMO_DETECT } from "@/lib/promoDetect";
+import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
 const MNM = ["", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
@@ -76,6 +77,11 @@ export default function CouponPromo() {
   // 調べやすさ：絞り込み・並べ替え
   const [filt, setFilt] = useState<"all" | "filled" | "unfilled" | "tabelog" | "gnavi" | "hotpepper" | "enkai" | "happy">("all");
   const [sortBy, setSortBy] = useState<"name" | "coupon" | "happy" | "enkai" | "kyakutanka">("name");
+  // 販促ROI試算の前提（画面で調整可・すべて推定値）
+  const [kani, setKani] = useState(40);       // カニバリ率%（クーポンが無くても来ていた割合）
+  const [genshi, setGenshi] = useState(8);    // 原資率%（値引・無料提供の実質コスト／関与売上比）
+  const [baitai, setBaitai] = useState(30000);// 媒体掲載費（円/店・月）
+  const [roiOpen, setRoiOpen] = useState(true);
 
   // 各店の当月指標を一括算出（クーポン件数/関与/実売上・ハッピー・宴会・受注レベル関与・寄与率）
   const metrics = useMemo(() => {
@@ -125,6 +131,41 @@ export default function CouponPromo() {
       kyakuShare: allK > 0 ? (discK / allK) * 100 : null,
     };
   }, [rows, metrics]);
+
+  // 販促ROI試算（当月・クーポン関与がある店のみ）
+  // 粗利ROI ＝ 増分粗利 −（原資 ＋ 媒体費）。増分粗利 ＝ 関与売上(税抜)×(1−カニバリ率)×粗利率
+  const roi = useMemo(() => {
+    type RItem = {
+      r: CP; C: number; Cx: number; g: number; cr: number | null;
+      incSales: number; incGross: number; genshiCost: number; media: number;
+      varProfit: number; roiVal: number; state: "good" | "warn" | "stop";
+    };
+    const G_DEFAULT = 0.70; // 粗利率の既定（原価率データが無い店）
+    const list: RItem[] = [];
+    for (const r of rows) {
+      const C = metrics[r.id].couponTotal;   // クーポン関与売上（税込）
+      if (C <= 0) continue;
+      const Cx = C / 1.1;                      // 税抜換算
+      const cr = FW_SNAPSHOTS[r.cd]?.costRate ?? null;
+      const g = cr != null ? 1 - cr / 100 : G_DEFAULT;
+      const incSales = Cx * (1 - kani / 100);  // 増分売上（税抜・カニバリ控除後）
+      const incGross = incSales * g;           // 増分粗利
+      const genshiCost = C * (genshi / 100);   // 原資（値引・無料提供の実質コスト）
+      const media = baitai;                    // 媒体掲載費（月額）
+      const varProfit = incGross - genshiCost; // 変動利益（媒体費前）
+      const roiVal = varProfit - media;        // 粗利ROI
+      const state: RItem["state"] = roiVal > 0 ? "good" : varProfit > 0 ? "warn" : "stop";
+      list.push({ r, C, Cx, g, cr, incSales, incGross, genshiCost, media, varProfit, roiVal, state });
+    }
+    list.sort((a, b) => a.roiVal - b.roiVal); // 赤字・止めるべきを上に
+    const totalRoi = list.reduce((s, v) => s + v.roiVal, 0);
+    const totalInc = list.reduce((s, v) => s + v.incGross, 0);
+    const nGood = list.filter((v) => v.state === "good").length;
+    const nWarn = list.filter((v) => v.state === "warn").length;
+    const nStop = list.filter((v) => v.state === "stop").length;
+    const stopLoss = list.filter((v) => v.state === "stop").reduce((s, v) => s - v.roiVal, 0); // 止めれば回避できる月損
+    return { list, totalRoi, totalInc, nGood, nWarn, nStop, stopLoss };
+  }, [rows, metrics, kani, genshi, baitai]);
 
   // 当月 関与売上ランキング（クーポン＋宴会の合計・トップ5）
   const ranking = useMemo(() =>
@@ -234,6 +275,105 @@ export default function CouponPromo() {
           }}><Icon name="Download" size={12} />CSV</button>
           <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
         </span>
+      </div>
+
+      {/* 販促ROI＝黒字・赤字・止めるべき。前提は画面で調整（すべて推定） */}
+      <div className="card roi-card">
+        <div className="roi-head">
+          <div className="roi-title">
+            <span className="emoji">💹</span>販促ROI（{mLabel(month)}）— 黒字・赤字・止めるべき
+            <span className="roi-badge">試算</span>
+          </div>
+          <button className="roi-toggle" onClick={() => setRoiOpen((v) => !v)}>
+            {roiOpen ? "前提を隠す" : "前提を調整"}
+          </button>
+        </div>
+
+        {roiOpen && (
+          <div className="roi-assume">
+            <label className="roi-field">
+              <span>カニバリ率 <b>{kani}%</b></span>
+              <input type="range" min={0} max={80} step={5} value={kani} onChange={(e) => setKani(+e.target.value)} />
+              <small>クーポンが無くても来ていた割合（増分から除外）</small>
+            </label>
+            <label className="roi-field">
+              <span>原資率 <b>{genshi}%</b></span>
+              <input type="range" min={0} max={30} step={1} value={genshi} onChange={(e) => setGenshi(+e.target.value)} />
+              <small>値引・無料提供の実質コスト（関与売上比）</small>
+            </label>
+            <label className="roi-field">
+              <span>媒体掲載費 <b>{yen(baitai)}</b>/店・月</span>
+              <input type="range" min={0} max={100000} step={5000} value={baitai} onChange={(e) => setBaitai(+e.target.value)} />
+              <small>食べログ/ぐるなび等の月額（全店一律の仮置き）</small>
+            </label>
+          </div>
+        )}
+
+        <div className="roi-sum">
+          <div className="roi-sum-c">
+            <div className="roi-sum-v" style={{ color: roi.totalRoi >= 0 ? "var(--ok)" : "var(--crit)" }}>
+              {roi.totalRoi >= 0 ? "+" : "−"}{man(Math.abs(roi.totalRoi))}
+            </div>
+            <div className="roi-sum-k">全店 推定粗利ROI（月）</div>
+          </div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--ok)" }}>{roi.nGood}</div><div className="roi-sum-k">黒字の店</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--warn)" }}>{roi.nWarn}</div><div className="roi-sum-k">赤字（見直し余地）</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }}>{roi.nStop}</div><div className="roi-sum-k">止めるべき</div></div>
+          <div className="roi-sum-c">
+            <div className="roi-sum-v" style={{ color: "var(--crit)" }}>{roi.stopLoss > 0 ? "−" + man(roi.stopLoss) : "—"}</div>
+            <div className="roi-sum-k">止めれば回避できる月損</div>
+          </div>
+        </div>
+
+        {roi.list.length > 0 ? (
+          <div className="tbl-wrap">
+            <table className="roi-tbl">
+              <thead>
+                <tr>
+                  <th className="rowh">店舗</th>
+                  <th>判定</th>
+                  <th>関与売上<small>税込</small></th>
+                  <th>粗利率</th>
+                  <th>増分粗利<small>カニバリ控除後</small></th>
+                  <th>原資</th>
+                  <th>媒体費</th>
+                  <th>粗利ROI<small>月</small></th>
+                </tr>
+              </thead>
+              <tbody>
+                {roi.list.map((v) => (
+                  <tr key={v.r.id} className={`roi-row roi-${v.state}`}>
+                    <td className="rowh">
+                      <button className="roi-store" onClick={() => goStore("#neighbor", v.r.store)} title="近隣比較で見る">{v.r.store}</button>
+                    </td>
+                    <td>
+                      <span className={`roi-pill roi-pill-${v.state}`}>
+                        {v.state === "good" ? "黒字" : v.state === "warn" ? "赤字" : "止めるべき"}
+                      </span>
+                    </td>
+                    <td className="num">{man(v.C)}</td>
+                    <td className="num">{(v.g * 100).toFixed(0)}%{v.cr == null && <span className="roi-est">仮</span>}</td>
+                    <td className="num">{man(v.incGross)}</td>
+                    <td className="num">−{man(v.genshiCost)}</td>
+                    <td className="num">−{yen(v.media)}</td>
+                    <td className="num roi-final" style={{ color: v.roiVal >= 0 ? "var(--ok)" : "var(--crit)" }}>
+                      {v.roiVal >= 0 ? "+" : "−"}{man(Math.abs(v.roiVal))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="roi-empty">{mLabel(month)}はクーポン関与売上の実績がありません。対象月を変えてください。</div>
+        )}
+
+        <div className="roi-note">
+          ※ <b>すべて推定の試算</b>です（厳密な効果測定ではありません）。<b>粗利ROI ＝ 増分粗利 −（原資＋媒体費）</b>／
+          増分粗利 ＝ 関与売上(税抜) ×（1−カニバリ率{kani}%）× 粗利率（＝1−FW原価率。データの無い店は70%）。
+          <b>黒字</b>＝ROIプラス／<b>赤字</b>＝原資・媒体費が利益を食う（見直せば黒字化余地）／<b>止めるべき</b>＝増分粗利が原資すら賄えず、出すほど損。
+          店名クリックで近隣比較へ。
+        </div>
       </div>
 
       {/* クーポン効果（寄与率）＝クーポン単体が売上・集客にどこまで効いているか */}

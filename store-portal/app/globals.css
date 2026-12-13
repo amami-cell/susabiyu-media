@@ -775,6 +775,9 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .roi-row.roi-stop td { background: var(--crit-bg); }
 .roi-row.roi-stop td.rowh { background: var(--crit-bg); }
 .roi-est { font-size: 9px; color: var(--faint); margin-left: 2px; vertical-align: super; }
+.roi-fee-cell { white-space: nowrap; }
+.roi-fee-in { width: 76px; text-align: right; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--fg); background: var(--surface); border: 1px solid var(--card-bd); border-radius: 6px; padding: 3px 7px; }
+.roi-fee-in:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-bg); }
 .roi-empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 20px; }
 .roi-note { font-size: 11px; color: var(--fg); line-height: 1.6; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 

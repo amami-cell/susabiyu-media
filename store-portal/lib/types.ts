@@ -53,6 +53,7 @@ export interface CouponPromo {
   enkaiPlan: string;   // 宴会・コース打ち出し内容
   sources: string;     // 参照URL・メモ
   counts: Record<string, number>; // 月(YYYY-MM)→クーポン利用件数(手入力)
+  mediaFee?: number;   // 媒体掲載費(円/月・店別実額・手入力)。未設定時はROI試算の既定額を使用
   updatedAt: string;
 }
 

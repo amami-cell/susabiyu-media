@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useMutate } from "@/lib/useMutate";
 import { Icon } from "../Icon";
@@ -137,7 +137,7 @@ export default function CouponPromo() {
   const roi = useMemo(() => {
     type RItem = {
       r: CP; C: number; Cx: number; g: number; cr: number | null;
-      incSales: number; incGross: number; genshiCost: number; media: number;
+      incSales: number; incGross: number; genshiCost: number; media: number; mediaSet: boolean;
       varProfit: number; roiVal: number; state: "good" | "warn" | "stop";
     };
     const G_DEFAULT = 0.70; // 粗利率の既定（原価率データが無い店）
@@ -151,11 +151,12 @@ export default function CouponPromo() {
       const incSales = Cx * (1 - kani / 100);  // 増分売上（税抜・カニバリ控除後）
       const incGross = incSales * g;           // 増分粗利
       const genshiCost = C * (genshi / 100);   // 原資（値引・無料提供の実質コスト）
-      const media = baitai;                    // 媒体掲載費（月額）
+      const mediaSet = r.mediaFee != null;     // 店別実額が入力済みか
+      const media = mediaSet ? (r.mediaFee as number) : baitai; // 媒体掲載費（店別実額。未入力は既定額）
       const varProfit = incGross - genshiCost; // 変動利益（媒体費前）
       const roiVal = varProfit - media;        // 粗利ROI
       const state: RItem["state"] = roiVal > 0 ? "good" : varProfit > 0 ? "warn" : "stop";
-      list.push({ r, C, Cx, g, cr, incSales, incGross, genshiCost, media, varProfit, roiVal, state });
+      list.push({ r, C, Cx, g, cr, incSales, incGross, genshiCost, media, mediaSet, varProfit, roiVal, state });
     }
     list.sort((a, b) => a.roiVal - b.roiVal); // 赤字・止めるべきを上に
     const totalRoi = list.reduce((s, v) => s + v.roiVal, 0);
@@ -302,9 +303,9 @@ export default function CouponPromo() {
               <small>値引・無料提供の実質コスト（関与売上比）</small>
             </label>
             <label className="roi-field">
-              <span>媒体掲載費 <b>{yen(baitai)}</b>/店・月</span>
+              <span>媒体費の既定 <b>{yen(baitai)}</b>/店・月</span>
               <input type="range" min={0} max={100000} step={5000} value={baitai} onChange={(e) => setBaitai(+e.target.value)} />
-              <small>食べログ/ぐるなび等の月額（全店一律の仮置き）</small>
+              <small>未入力の店に適用する仮の額（店別の実額は表で入力）</small>
             </label>
           </div>
         )}
@@ -336,7 +337,7 @@ export default function CouponPromo() {
                   <th>粗利率</th>
                   <th>増分粗利<small>カニバリ控除後</small></th>
                   <th>原資</th>
-                  <th>媒体費</th>
+                  <th>媒体費<small>店別・実額入力</small></th>
                   <th>粗利ROI<small>月</small></th>
                 </tr>
               </thead>
@@ -355,7 +356,14 @@ export default function CouponPromo() {
                     <td className="num">{(v.g * 100).toFixed(0)}%{v.cr == null && <span className="roi-est">仮</span>}</td>
                     <td className="num">{man(v.incGross)}</td>
                     <td className="num">−{man(v.genshiCost)}</td>
-                    <td className="num">−{yen(v.media)}</td>
+                    <td className="num roi-fee-cell">
+                      <MediaFeeInput
+                        fee={v.r.mediaFee}
+                        def={baitai}
+                        onSave={(n) => mutate("couponPromo", v.r.id, { mediaFee: n, updatedAt: new Date().toISOString().slice(0, 10) })}
+                      />
+                      {!v.mediaSet && <span className="roi-est" title="既定額を使用中（未入力）">既定</span>}
+                    </td>
                     <td className="num roi-final" style={{ color: v.roiVal >= 0 ? "var(--ok)" : "var(--crit)" }}>
                       {v.roiVal >= 0 ? "+" : "−"}{man(Math.abs(v.roiVal))}
                     </td>
@@ -372,7 +380,7 @@ export default function CouponPromo() {
           ※ <b>すべて推定の試算</b>です（厳密な効果測定ではありません）。<b>粗利ROI ＝ 増分粗利 −（原資＋媒体費）</b>／
           増分粗利 ＝ 関与売上(税抜) ×（1−カニバリ率{kani}%）× 粗利率（＝1−FW原価率。データの無い店は70%）。
           <b>黒字</b>＝ROIプラス／<b>赤字</b>＝原資・媒体費が利益を食う（見直せば黒字化余地）／<b>止めるべき</b>＝増分粗利が原資すら賄えず、出すほど損。
-          店名クリックで近隣比較へ。
+          <b>媒体費は店別の実額を表に直接入力</b>（保存され次回も反映。未入力の店は上の「既定」額で試算、<span className="roi-est">既定</span>と表示）。店名クリックで近隣比較へ。
         </div>
       </div>
 
@@ -651,6 +659,31 @@ export default function CouponPromo() {
         })}
       </div>
     </div>
+  );
+}
+
+// 媒体費の店別実額入力（onBlur / Enter で保存。未入力時は既定額を表示）
+function MediaFeeInput({ fee, def, onSave }: { fee?: number; def: number; onSave: (n: number) => void }) {
+  const [v, setV] = useState(String(fee ?? def));
+  const [focused, setFocused] = useState(false);
+  useEffect(() => { if (!focused) setV(String(fee ?? def)); }, [fee, def, focused]);
+  const commit = () => {
+    setFocused(false);
+    const n = Math.max(0, Math.round(Number(v.replace(/[^\d.]/g, "")) || 0));
+    if (n !== (fee ?? def)) onSave(n);
+    else setV(String(fee ?? def));
+  };
+  return (
+    <input
+      className="roi-fee-in"
+      inputMode="numeric"
+      value={v}
+      aria-label="媒体費（円/月）"
+      onFocus={() => setFocused(true)}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
+    />
   );
 }
 

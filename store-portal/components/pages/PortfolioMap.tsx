@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
@@ -14,8 +14,17 @@ const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
 const PROMO_MONTH = latestPromoMonth();
 
-const W = 920, H = 560, M = { t: 24, r: 24, b: 52, l: 64 };
-const PW = W - M.l - M.r, PH = H - M.t - M.b;
+// スマホは縦長・余白大のviewBoxにして文字の実寸を確保
+function useMobile() {
+  const [m, setM] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 700px)");
+    const on = () => setM(mq.matches); on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return m;
+}
 
 function tankaColor(t: number): string {
   const c1 = [147, 197, 253], c2 = [30, 58, 138];
@@ -50,6 +59,11 @@ export default function PortfolioMap() {
   const [labelMode, setLabelMode] = useState<"none" | "top" | "hi">("none");
   const [hi, setHi] = useState<"none" | "decline" | "cost" | "roi">("none");
   const [hover, setHover] = useState<{ p: Pt; px: number; py: number } | null>(null);
+  const mobile = useMobile();
+  const W = mobile ? 480 : 920, H = mobile ? 620 : 560;
+  const M = mobile ? { t: 20, r: 16, b: 60, l: 52 } : { t: 24, r: 24, b: 52, l: 64 };
+  const PW = W - M.l - M.r, PH = H - M.t - M.b;
+  const nTick = mobile ? 4 : 5, rMax = mobile ? 20 : 24, rMin = mobile ? 5 : 6;
 
   const roiByCd = useMemo(() => {
     const m: Record<string, RoiState> = {};
@@ -83,7 +97,7 @@ export default function PortfolioMap() {
       const refVal = metric.ref === "r100" ? 100 : median(vals);
       let lo = Math.min(dmin - pad, refVal); const hi = Math.max(dmax + pad, refVal);
       if (dmin >= 0) lo = Math.max(0, lo); // 非負指標は0未満の目盛を出さない
-      const tk = ticksOf(lo, hi, 5);
+      const tk = ticksOf(lo, hi, nTick);
       const domLo = Math.min(tk[0], lo), domHi = Math.max(tk[tk.length - 1], hi);
       return { domLo, domHi, tk, refVal, metric };
     };
@@ -91,11 +105,11 @@ export default function PortfolioMap() {
     const x = (v: number) => { const t = (v - ax.domLo) / (ax.domHi - ax.domLo); return M.l + (xM.better === "high" ? t : 1 - t) * PW; };
     const y = (v: number) => { const t = (v - ay.domLo) / (ay.domHi - ay.domLo); return M.t + (yM.better === "high" ? 1 - t : t) * PH; };
     const sVals = pts.map((p) => sizeM.get(p.sn)!), sMax = Math.max(...sVals);
-    const r = (v: number) => 6 + Math.sqrt(Math.max(v, 0) / sMax) * 24;
+    const r = (v: number) => rMin + Math.sqrt(Math.max(v, 0) / sMax) * rMax;
     const cVals = pts.map((p) => colM.get(p.sn)!), cMin = Math.min(...cVals), cMax = Math.max(...cVals);
     const ccol = (v: number) => tankaColor(cMax > cMin ? (v - cMin) / (cMax - cMin) : 0.5);
     return { ax, ay, x, y, r, cMin, cMax, ccol };
-  }, [pts, xM, yM, sizeM, colM]);
+  }, [pts, xM, yM, sizeM, colM, mobile, M.l, M.t, PW, PH, nTick, rMin, rMax]);
 
   const isHi = (p: Pt) => hi === "none" ? true : hi === "decline" ? (p.sn.yoySales ?? 100) < 100 : hi === "cost" ? p.sn.costRate >= 32 : (p.roi === "warn" || p.roi === "stop");
   const hiCount = useMemo(() => hi === "none" ? 0 : pts.filter(isHi).length, [pts, hi]);
@@ -161,7 +175,7 @@ export default function PortfolioMap() {
 
       <div className="card pf-card">
         <div className="pf-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} className="pf-svg" role="img" aria-label="店舗ポートフォリオ散布図">
+          <svg viewBox={`0 0 ${W} ${H}`} className={`pf-svg${mobile ? " pf-m" : ""}`} role="img" aria-label="店舗ポートフォリオ散布図">
             <rect x={M.l} y={M.t} width={xr - M.l} height={yr - M.t} className="pf-q pf-q-good" />
             <rect x={xr} y={M.t} width={M.l + PW - xr} height={yr - M.t} className="pf-q pf-q-star" />
             <rect x={M.l} y={yr} width={xr - M.l} height={M.t + PH - yr} className="pf-q pf-q-bad" />
@@ -174,8 +188,8 @@ export default function PortfolioMap() {
             <text x={M.l + 8} y={M.t + PH - 8} className="pf-qlabel">⚠ 両指標が要対策</text>
             {sc.ax.tk.filter((g) => sc.x(g) >= M.l - 1 && sc.x(g) <= M.l + PW + 1).map((g) => <text key={"tx" + g} x={sc.x(g)} y={M.t + PH + 20} className="pf-tick" textAnchor="middle">{xM.tick(g)}</text>)}
             {sc.ay.tk.filter((c) => sc.y(c) >= M.t - 1 && sc.y(c) <= M.t + PH + 1).map((c) => <text key={"ty" + c} x={M.l - 8} y={sc.y(c) + 4} className="pf-tick" textAnchor="end">{yM.tick(c)}</text>)}
-            <text x={M.l + PW / 2} y={H - 6} className="pf-axis" textAnchor="middle">{xM.label} → 右ほど{xDir}（良い方向）</text>
-            <text transform={`translate(16 ${M.t + PH / 2}) rotate(-90)`} className="pf-axis" textAnchor="middle">{yM.label} → 上ほど{yDir}（良い方向）</text>
+            <text x={M.l + PW / 2} y={H - 6} className="pf-axis" textAnchor="middle">{xM.label}{mobile ? ` →${xDir}` : ` → 右ほど${xDir}（良い方向）`}</text>
+            <text transform={`translate(${mobile ? 15 : 16} ${M.t + PH / 2}) rotate(-90)`} className="pf-axis" textAnchor="middle">{yM.label}{mobile ? ` →${yDir}` : ` → 上ほど${yDir}（良い方向）`}</text>
             {pts.map((p) => {
               const on = isHi(p);
               return (

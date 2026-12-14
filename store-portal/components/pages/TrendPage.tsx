@@ -42,11 +42,16 @@ const MET = Object.fromEntries(METS.map((m) => [m.key, m])) as Record<MetricKey,
 
 const avg = (a: (number | null)[]) => { const v = a.filter((x): x is number => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 
+const MAX_SERIES = 6;
+
 export default function TrendPage() {
   const mobile = useMobile();
-  const [store, setStore] = useState(ABC_STORES[0]);
+  const [stores, setStores] = useState<string[]>([ABC_STORES[0]]);
   const [metric, setMetric] = useState<MetricKey>("sales");
   const [hover, setHover] = useState<number | null>(null);
+  const multi = stores.length > 1;
+  const addStore = (s: string) => setStores((p) => (p.includes(s) || p.length >= MAX_SERIES ? p : [...p, s]));
+  const removeStore = (s: string) => setStores((p) => (p.length <= 1 ? p : p.filter((x) => x !== s)));
 
   // 悪化検知：直近3ヶ月(9-11月) vs 前3ヶ月(6-8月)
   const worsened = useMemo(() => {
@@ -68,33 +73,32 @@ export default function TrendPage() {
     return out.sort((a, b) => b.sev - a.sev).slice(0, 10);
   }, []);
 
-  const data = SERIES[store] ?? [];
   const mdef = MET[metric];
-  const vals = data.map((d) => mdef.get(d));
+  const good = (chg: number) => mdef.better === "high" ? chg >= 0 : chg <= 0;
+  const series = stores.map((name, idx) => ({ name, idx, data: SERIES[name] ?? [], vals: (SERIES[name] ?? []).map((d) => mdef.get(d)) }));
 
-  // サマリー（最新・前月比・期間平均・直近3 vs 前3）
-  const latest = vals[NM - 1], prev = vals[NM - 2];
-  const periodAvg = avg(vals);
-  const recent3 = avg(vals.slice(8, 11)), base3 = avg(vals.slice(5, 8));
+  // 単店サマリー（1店選択時のみ表示）
+  const vals0 = series[0]?.vals ?? [];
+  const latest = vals0[NM - 1], prev = vals0[NM - 2];
+  const periodAvg = avg(vals0);
+  const recent3 = avg(vals0.slice(8, 11)), base3 = avg(vals0.slice(5, 8));
   const momText = latest != null && prev != null && prev !== 0 ? `${((latest - prev) / prev * 100).toFixed(1)}%` : "—";
   const trendText = recent3 != null && base3 != null && base3 !== 0 ? (metric === "cost" ? `${(recent3 - base3 >= 0 ? "+" : "") + (recent3 - base3).toFixed(1)}pt` : `${((recent3 - base3) / base3 * 100).toFixed(1)}%`) : "—";
-  const good = (chg: number) => mdef.better === "high" ? chg >= 0 : chg <= 0;
   const momGood = latest != null && prev != null ? good(latest - prev) : true;
 
   // SVG
   const W = mobile ? 480 : 920, H = mobile ? 360 : 340, M = mobile ? { t: 18, r: 18, b: 40, l: 54 } : { t: 20, r: 24, b: 40, l: 64 };
   const PW = W - M.l - M.r, PH = H - M.t - M.b;
-  const nums = vals.filter((v): v is number => v != null);
-  const dmin = nums.length ? Math.min(...nums) : 0, dmax = nums.length ? Math.max(...nums) : 1;
+  const allNums = series.flatMap((s) => s.vals).filter((v): v is number => v != null);
+  const dmin = allNums.length ? Math.min(...allNums) : 0, dmax = allNums.length ? Math.max(...allNums) : 1;
   const pad = (dmax - dmin) * 0.12 || 1;
   let lo = dmin - pad; const hi = dmax + pad; if (dmin >= 0) lo = Math.max(0, lo);
   const tk = ticksOf(lo, hi, mobile ? 4 : 5);
   const domLo = Math.min(tk[0], lo), domHi = Math.max(tk[tk.length - 1], hi);
   const x = (i: number) => M.l + (NM === 1 ? 0.5 : i / (NM - 1)) * PW;
   const y = (v: number) => M.t + (1 - (v - domLo) / (domHi - domLo)) * PH;
-  const pts = data.map((d, i) => ({ i, v: mdef.get(d) })).filter((p): p is { i: number; v: number } => p.v != null);
-  const path = pts.map((p, j) => `${j ? "L" : "M"}${x(p.i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ");
-  const avgY = periodAvg != null ? y(periodAvg) : null;
+  const sPaths = series.map((s) => { const p = s.data.map((d, i) => ({ i, v: mdef.get(d) })).filter((q): q is { i: number; v: number } => q.v != null); return { ...s, pts: p, path: p.map((q, j) => `${j ? "L" : "M"}${x(q.i).toFixed(1)} ${y(q.v).toFixed(1)}`).join(" ") }; });
+  const avgY = !multi && periodAvg != null ? y(periodAvg) : null;
 
   return (
     <div className="pg">
@@ -109,7 +113,7 @@ export default function TrendPage() {
         {worsened.length ? (
           <div className="tr-alert-grid">
             {worsened.map((w, i) => (
-              <button key={i} className={`tr-alert-item tr-${w.tier}`} onClick={() => { setStore(w.store); setMetric(w.key); }}>
+              <button key={i} className={`tr-alert-item tr-${w.tier}`} onClick={() => { setStores([w.store]); setMetric(w.key); }}>
                 <span className="tr-ai-dot" />
                 <span className="tr-ai-l">{w.store.replace(/[\s　]/g, " ")}<small>{w.label}</small></span>
                 <span className="tr-ai-v">{w.deltaText}</span>
@@ -121,49 +125,58 @@ export default function TrendPage() {
 
       {/* 推移チャート */}
       <div className="card">
-        <div className="abc-toolbar" style={{ marginBottom: 12, flexWrap: "wrap" }}>
-          <label className="abc-field"><span>店舗</span>
-            <select value={store} onChange={(e) => setStore(e.target.value)}>{ABC_STORES.map((s) => <option key={s} value={s}>{s.replace(/[\s　]/g, " ")}</option>)}</select>
-          </label>
+        <div className="abc-toolbar" style={{ marginBottom: 10, flexWrap: "wrap" }}>
           <label className="abc-field"><span>指標</span>
             <select value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)}>{METS.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}</select>
           </label>
+          <div className="abc-field" style={{ flex: 1, minWidth: 220 }}><span>店舗（最大{MAX_SERIES}店まで重ね表示）</span>
+            <div className="tr-pick">
+              {stores.map((s, i) => (
+                <span key={s} className={`tr-chip tr-s${i}`}><i className="tr-chip-dot" />{s.replace(/[\s　]/g, " ")}{stores.length > 1 && <button onClick={() => removeStore(s)} aria-label="外す">×</button>}</span>
+              ))}
+              {stores.length < MAX_SERIES && (
+                <select className="tr-add" value="" onChange={(e) => { if (e.target.value) addStore(e.target.value); }}>
+                  <option value="">＋店舗を追加</option>
+                  {ABC_STORES.filter((s) => !stores.includes(s)).map((s) => <option key={s} value={s}>{s.replace(/[\s　]/g, " ")}</option>)}
+                </select>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="tr-stats">
-          <div className="tr-stat"><div className="k">最新（11月）</div><div className="v">{latest != null ? mdef.fmt(latest) : "—"}</div></div>
-          <div className="tr-stat"><div className="k">前月比</div><div className="v" style={{ color: latest != null && prev != null ? (momGood ? "var(--ok)" : "var(--crit)") : undefined }}>{momText}</div></div>
-          <div className="tr-stat"><div className="k">期間平均</div><div className="v">{periodAvg != null ? mdef.fmt(periodAvg) : "—"}</div></div>
-          <div className="tr-stat"><div className="k">直近3ヶ月 vs 前3ヶ月</div><div className="v" style={{ color: recent3 != null && base3 != null ? (good((recent3 - base3) * (metric === "cost" ? 1 : 1)) ? "var(--ok)" : "var(--crit)") : undefined }}>{trendText}</div></div>
-        </div>
+        {!multi ? (
+          <div className="tr-stats">
+            <div className="tr-stat"><div className="k">最新（11月）</div><div className="v">{latest != null ? mdef.fmt(latest) : "—"}</div></div>
+            <div className="tr-stat"><div className="k">前月比</div><div className="v" style={{ color: latest != null && prev != null ? (momGood ? "var(--ok)" : "var(--crit)") : undefined }}>{momText}</div></div>
+            <div className="tr-stat"><div className="k">期間平均</div><div className="v">{periodAvg != null ? mdef.fmt(periodAvg) : "—"}</div></div>
+            <div className="tr-stat"><div className="k">直近3ヶ月 vs 前3ヶ月</div><div className="v" style={{ color: recent3 != null && base3 != null ? (good(recent3 - base3) ? "var(--ok)" : "var(--crit)") : undefined }}>{trendText}</div></div>
+          </div>
+        ) : (
+          <div className="tr-legend">
+            {sPaths.map((s) => <span key={s.name} className={`tr-leg tr-s${s.idx}`}><i className="tr-chip-dot" />{s.name.replace(/[\s　]/g, " ")}{s.pts.length ? `：${mdef.fmt(s.pts[s.pts.length - 1].v)}` : ""}</span>)}
+          </div>
+        )}
 
         <div className="tr-wrap">
-          <svg viewBox={`0 0 ${W} ${H}`} className={`tr-svg${mobile ? " tr-m" : ""}`} role="img" aria-label={`${store} ${mdef.label}の月次推移`}>
+          <svg viewBox={`0 0 ${W} ${H}`} className={`tr-svg${mobile ? " tr-m" : ""}`} role="img" aria-label={`${mdef.label}の月次推移（${stores.length}店）`}>
             {tk.filter((t) => y(t) >= M.t - 1 && y(t) <= M.t + PH + 1).map((t) => <line key={"g" + t} x1={M.l} y1={y(t)} x2={M.l + PW} y2={y(t)} className="tr-grid" />)}
             {tk.filter((t) => y(t) >= M.t - 1 && y(t) <= M.t + PH + 1).map((t) => <text key={"t" + t} x={M.l - 8} y={y(t) + 4} className="tr-tick" textAnchor="end">{mdef.tick(t)}</text>)}
-            {data.map((d, i) => (i % (mobile ? 2 : 1) === 0 ? <text key={"x" + i} x={x(i)} y={M.t + PH + 20} className="tr-tick" textAnchor="middle">{ABC_PERIOD_LABELS[i]}</text> : null))}
+            {ABC_PERIOD_LABELS.map((lab, i) => (i % (mobile ? 2 : 1) === 0 ? <text key={"x" + i} x={x(i)} y={M.t + PH + 20} className="tr-tick" textAnchor="middle">{lab}</text> : null))}
             {avgY != null && <><line x1={M.l} y1={avgY} x2={M.l + PW} y2={avgY} className="tr-avg" /><text x={M.l + PW} y={avgY - 4} className="tr-avg-l" textAnchor="end">平均</text></>}
-            {hover != null && pts.find((p) => p.i === hover) && <line x1={x(hover)} y1={M.t} x2={x(hover)} y2={M.t + PH} className="tr-cross" />}
-            <path d={path} className="tr-line" fill="none" />
-            {pts.map((p) => <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r={hover === p.i ? 5 : 3.2} className="tr-pt" />)}
-            {/* 最新点ラベル */}
-            {pts.length > 0 && (() => { const last = pts[pts.length - 1]; return <text x={x(last.i)} y={y(last.v) - 9} className="tr-lastlabel" textAnchor="end">{mdef.fmt(last.v)}</text>; })()}
-            {/* ヒット領域 */}
-            {data.map((d, i) => <rect key={"h" + i} x={x(i) - PW / (NM - 1) / 2} y={M.t} width={PW / (NM - 1)} height={PH} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />)}
+            {hover != null && <line x1={x(hover)} y1={M.t} x2={x(hover)} y2={M.t + PH} className="tr-cross" />}
+            {sPaths.map((s) => <path key={"p" + s.name} d={s.path} className={`tr-line tr-s${s.idx}`} fill="none" />)}
+            {sPaths.map((s) => s.pts.map((p) => <circle key={s.name + p.i} cx={x(p.i)} cy={y(p.v)} r={hover === p.i ? 4.5 : 3} className={`tr-pt tr-s${s.idx}`} />))}
+            {!multi && sPaths[0]?.pts.length > 0 && (() => { const last = sPaths[0].pts[sPaths[0].pts.length - 1]; return <text x={x(last.i)} y={y(last.v) - 9} className="tr-lastlabel" textAnchor="end">{mdef.fmt(last.v)}</text>; })()}
+            {ABC_PERIOD_LABELS.map((_, i) => <rect key={"h" + i} x={x(i) - PW / (NM - 1) / 2} y={M.t} width={PW / (NM - 1)} height={PH} fill="transparent" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} />)}
           </svg>
-          {hover != null && MET[metric].get(data[hover]) != null && (
-            <div className="tr-tip" style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(MET[metric].get(data[hover])!) / H) * 100}%` }}>
+          {hover != null && (
+            <div className="tr-tip" style={{ left: `${(x(hover) / W) * 100}%`, top: `${M.t / H * 100}%` }}>
               <div className="tr-tip-h">{ABC_PERIOD_LABELS[hover]}</div>
-              <div className="tr-tip-v">{mdef.fmt(MET[metric].get(data[hover])!)}</div>
-              {hover > 0 && MET[metric].get(data[hover - 1]) != null && (() => {
-                const cur = MET[metric].get(data[hover])!, pv = MET[metric].get(data[hover - 1])!;
-                const ch = pv !== 0 ? (cur - pv) / pv * 100 : 0;
-                return <div className="tr-tip-s" style={{ color: good(cur - pv) ? "var(--ok)" : "var(--crit)" }}>前月比 {ch >= 0 ? "+" : ""}{ch.toFixed(1)}%</div>;
-              })()}
+              {sPaths.map((s) => { const v = mdef.get(s.data[hover]); return <div key={s.name} className="tr-tip-row"><i className={`tr-chip-dot tr-s${s.idx}`} />{multi && <span className="tr-tip-nm">{s.name.replace(/[\s　]/g, " ")}</span>}<b>{v != null ? mdef.fmt(v) : "—"}</b></div>; })}
             </div>
           )}
         </div>
-        <div className="tr-note">※ ABC実データ（税抜・メニュー名ベースの近似）を店単位に月次集計。原価率は売上加重平均。12月は未到来のため対象外。</div>
+        <div className="tr-note">※ ABC実データ（税抜・メニュー名ベースの近似）を店単位に月次集計。原価率は売上加重平均。12月は未到来のため対象外。複数店は同一指標で重ね比較。</div>
       </div>
     </div>
   );

@@ -986,3 +986,40 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .pf-svg.pf-m .pf-axis { font-size: 16px; }
 .pf-svg.pf-m .pf-qlabel { font-size: 12.5px; }
 .pf-svg.pf-m .pf-label { font-size: 13px; }
+
+/* ===== 店舗トレンド ===== */
+.tr-alert { padding: 14px 16px; }
+.tr-alert-h { font-size: 14px; font-weight: 800; color: var(--fg); margin-bottom: 10px; }
+.tr-alert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (max-width: 760px) { .tr-alert-grid { grid-template-columns: 1fr; } }
+.tr-alert-item { display: flex; align-items: center; gap: 9px; text-align: left; background: var(--surface2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; cursor: pointer; }
+.tr-alert-item:hover { border-color: var(--blue); }
+.tr-ai-dot { width: 8px; height: 8px; border-radius: 999px; flex: none; }
+.tr-crit .tr-ai-dot { background: var(--crit); box-shadow: 0 0 0 3px var(--crit-bg); }
+.tr-warn .tr-ai-dot { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-bg); }
+.tr-ai-l { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--fg); display: flex; flex-direction: column; gap: 1px; overflow: hidden; }
+.tr-ai-l small { font-weight: 400; font-size: 11px; color: var(--muted); }
+.tr-ai-v { font-size: 13px; font-weight: 800; color: var(--crit); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tr-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 680px) { .tr-stats { grid-template-columns: repeat(2, 1fr); } }
+.tr-stat { background: var(--surface2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; }
+.tr-stat .k { font-size: 10.5px; color: var(--muted); }
+.tr-stat .v { font-size: 18px; font-weight: 800; color: var(--fg); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tr-wrap { position: relative; width: 100%; }
+.tr-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tr-grid { stroke: var(--line); stroke-width: 1; opacity: .4; }
+.tr-tick { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.tr-svg.tr-m .tr-tick { font-size: 14px; }
+.tr-avg { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .7; }
+.tr-avg-l { fill: var(--muted); font-size: 10px; }
+.tr-svg.tr-m .tr-avg-l { font-size: 13px; }
+.tr-cross { stroke: var(--blue); stroke-width: 1; opacity: .5; }
+.tr-line { stroke: var(--blue); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.tr-pt { fill: var(--blue); stroke: var(--card); stroke-width: 2; }
+.tr-lastlabel { fill: var(--fg); font-size: 12px; font-weight: 800; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+.tr-svg.tr-m .tr-lastlabel { font-size: 14px; }
+.tr-tip { position: absolute; transform: translate(-50%, calc(-100% - 12px)); background: var(--card); border: 1px solid var(--card-bd); border-radius: 8px; box-shadow: 0 10px 24px rgba(0,0,0,.4); padding: 7px 10px; pointer-events: none; z-index: 5; white-space: nowrap; }
+.tr-tip-h { font-size: 10.5px; color: var(--muted); }
+.tr-tip-v { font-size: 14px; font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; }
+.tr-tip-s { font-size: 11px; font-variant-numeric: tabular-nums; }
+.tr-note { font-size: 10.5px; color: var(--faint); margin-top: 10px; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 8px; }

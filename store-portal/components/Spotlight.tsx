@@ -27,14 +27,16 @@ function bandShare(s: FwSnapshot, k: keyof FwSnapshot["bands"]): number | null {
 }
 const METRICS: Metric[] = [
   { id: "cost", keys: ["原価率", "原価", "げんか", "cost"], label: "原価率が高い店", dir: "high", val: (s) => s.costRate, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v >= 31 },
-  { id: "yoyS", keys: ["前年割れ", "前年", "昨対", "売上前年", "yoy"], label: "売上が前年割れの店", dir: "low", val: (s) => s.yoySales, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
-  { id: "yoyK", keys: ["客数前年", "客数割れ", "客数減"], label: "客数が前年割れの店", dir: "low", val: (s) => s.yoyKyaku, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
-  { id: "sales", keys: ["売上", "うりあげ", "sales"], label: "売上が大きい店", dir: "high", val: (s) => s.salesTaxIncl, fmt: (v) => man(v) },
-  { id: "kyaku", keys: ["客数", "きゃくすう"], label: "客数が多い店", dir: "high", val: (s) => s.kyaku, fmt: (v) => v.toLocaleString() + "人" },
+  { id: "margin", keys: ["粗利率", "粗利", "あらり", "利益率"], label: "粗利率が高い店", dir: "high", val: (s) => 100 - s.costRate, fmt: (v) => v.toFixed(1) + "%" },
+  { id: "yoyS", keys: ["前年割れ", "前年", "昨対", "売上前年", "成長", "成長率", "伸び", "yoy"], label: "売上が前年割れの店", dir: "low", val: (s) => s.yoySales, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
+  { id: "yoyK", keys: ["客数前年", "客数割れ", "客数減", "客数成長"], label: "客数が前年割れの店", dir: "low", val: (s) => s.yoyKyaku, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
+  { id: "sales", keys: ["売上", "うりあげ", "規模", "月商", "sales"], label: "売上が大きい店", dir: "high", val: (s) => s.salesTaxIncl, fmt: (v) => man(v) },
+  { id: "kyaku", keys: ["客数", "きゃくすう", "来客"], label: "客数が多い店", dir: "high", val: (s) => s.kyaku, fmt: (v) => v.toLocaleString() + "人" },
   { id: "tanka", keys: ["客単価", "単価", "たんか"], label: "客単価が高い店", dir: "high", val: (s) => s.kyakutanka, fmt: (v) => yen(v) },
   { id: "late", keys: ["深夜", "夜", "late", "22時"], label: "深夜帯の比率が高い店", dir: "high", val: (s) => bandShare(s, "late"), fmt: (v) => v.toFixed(0) + "%" },
   { id: "lunch", keys: ["ランチ", "昼", "lunch"], label: "ランチ比率が高い店", dir: "high", val: (s) => bandShare(s, "lunch"), fmt: (v) => v.toFixed(0) + "%" },
 ];
+const ROI_KEYS = ["roi", "クーポンroi", "販促roi", "赤字", "止めるべき", "クーポン赤字", "販促赤字", "損"];
 
 const STORE_IDX = FW_STORES.map((s) => ({ cd: s.cd, name: s.name, ini: s.ini, snap: FW_SNAPSHOTS[s.cd] ?? null, key: norm(s.name) }));
 const PROMO_MONTH = latestPromoMonth();
@@ -59,16 +61,30 @@ export default function Spotlight() {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const [detail, setDetail] = useState<string | null>(null); // cd of opened store
+  const [recent, setRecent] = useState<string[]>([]);
   const coupons = useStore((s) => s.collections.couponPromo) as CP[] | undefined;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ⌘K / Ctrl+K で開閉、外部イベントでも開く（特定店を開く spotlight:store にも対応）
+  useEffect(() => { try { const r = JSON.parse(localStorage.getItem("spot-recent") || "[]"); if (Array.isArray(r)) setRecent(r.filter((c) => typeof c === "string" && FW_STORE_BY_CD[c]).slice(0, 8)); } catch {} }, []);
+
+  // 店舗を開く＝最近見た店に記録＋詳細表示
+  const openStore = (cd: string) => {
+    setRecent((prev) => { const next = [cd, ...prev.filter((x) => x !== cd)].slice(0, 8); try { localStorage.setItem("spot-recent", JSON.stringify(next)); } catch {} return next; });
+    setDetail(cd);
+  };
+
+  // ⌘K / Ctrl+K・「/」で開閉、外部イベントでも開く（特定店を開く spotlight:store にも対応）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => { if (!o) setDetail(null); return !o; }); }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => { if (!o) setDetail(null); return !o; }); return; }
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const t = e.target as HTMLElement | null;
+        const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+        if (!typing) { e.preventDefault(); setDetail(null); setOpen(true); }
+      }
     };
     const onOpen = () => { setDetail(null); setOpen(true); };
-    const onStore = (e: Event) => { const cd = (e as CustomEvent<string>).detail; if (cd) { setDetail(cd); setOpen(true); } };
+    const onStore = (e: Event) => { const cd = (e as CustomEvent<string>).detail; if (cd) { openStore(cd); setOpen(true); } };
     window.addEventListener("keydown", onKey);
     window.addEventListener("spotlight:open", onOpen);
     window.addEventListener("spotlight:store", onStore as EventListener);
@@ -85,12 +101,12 @@ export default function Spotlight() {
     setOpen(false);
   };
 
-  // 検索結果（ページ／指標ランキング／店舗）
-  const { rows, metric } = useMemo(() => {
+  // 検索結果（ページ／指標ランキング／販促ROI／店舗）
+  const { rows, secTitle } = useMemo(() => {
     const query = q.trim();
     const nq = norm(query);
     const out: Row[] = [];
-    let metricDef: Metric | null = null;
+    let title: string | null = null;
 
     // ページ
     if (query) {
@@ -99,7 +115,7 @@ export default function Spotlight() {
       }
     }
     // 指標ランキング
-    if (nq) metricDef = METRICS.find((m) => m.keys.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) ?? null;
+    const metricDef = nq ? (METRICS.find((m) => m.keys.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) ?? null) : null;
     if (metricDef) {
       const md = metricDef;
       const ranked = STORE_IDX
@@ -107,7 +123,19 @@ export default function Spotlight() {
         .filter((x): x is { s: typeof STORE_IDX[number]; v: number } => x.v != null)
         .sort((a, b) => (md.dir === "high" ? b.v - a.v : a.v - b.v))
         .slice(0, 8);
-      for (const { s, v } of ranked) out.push({ kind: "metricStore", cd: s.cd, label: s.name, valText: md.fmt(v), bad: md.bad?.(v) ?? false, run: () => setDetail(s.cd) });
+      for (const { s, v } of ranked) out.push({ kind: "metricStore", cd: s.cd, label: s.name, valText: md.fmt(v), bad: md.bad?.(v) ?? false, run: () => openStore(s.cd) });
+      title = `📊 ${md.label}（全社・${md.dir === "low" ? "低い順" : "高い順"}）`;
+    }
+    // 販促ROI（赤字・止めるべき）
+    else if (nq && ROI_KEYS.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) {
+      const list = (coupons ?? []).map((r) => {
+        const uses = FW_PROMO[r.cd]?.months?.[PROMO_MONTH]?.cq ?? r.counts?.[PROMO_MONTH] ?? 0;
+        const discS = FW_PROMO_RCPT[r.cd]?.months?.[PROMO_MONTH]?.discS ?? 0;
+        const res = computeRoi(uses * (r.kyakutanka || 0), discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, DEFAULT_ROI);
+        return { cd: r.cd, res };
+      }).filter((x) => x.res && x.res.state !== "good").sort((a, b) => a.res!.roiVal - b.res!.roiVal).slice(0, 8);
+      for (const { cd, res } of list) out.push({ kind: "metricStore", cd, label: FW_STORE_BY_CD[cd]?.name ?? cd, valText: `${res!.state === "stop" ? "止めるべき " : ""}${res!.roiVal >= 0 ? "+" : "−"}${man(Math.abs(res!.roiVal))}/月`, bad: true, run: () => openStore(cd) });
+      if (list.length) title = `🎫 販促ROIが赤字・止めるべき（${PROMO_MLABEL}・損失が大きい順）`;
     }
     // 店舗
     if (nq) {
@@ -116,11 +144,11 @@ export default function Spotlight() {
         .slice(0, 8);
       for (const s of hits) {
         const sub = s.snap ? `売上 ${man(s.snap.salesTaxIncl)}・原価率 ${s.snap.costRate.toFixed(1)}%・前年 ${s.snap.yoySales != null ? s.snap.yoySales.toFixed(0) + "%" : "—"}` : `cd ${s.cd}・FW詳細データなし`;
-        out.push({ kind: "store", cd: s.cd, label: s.name + (s.ini ? "" : "（グループ）"), sub, run: () => setDetail(s.cd) });
+        out.push({ kind: "store", cd: s.cd, label: s.name + (s.ini ? "" : "（グループ）"), sub, run: () => openStore(s.cd) });
       }
     }
-    return { rows: out, metric: metricDef };
-  }, [q]);
+    return { rows: out, secTitle: title };
+  }, [q, coupons]);
 
   useEffect(() => { setSel(0); }, [q]);
 
@@ -154,6 +182,7 @@ export default function Spotlight() {
     ].filter((g) => g.items.length > 0);
   }, [coupons]);
   const hasInsights = insights.some((g) => g.items.length > 0);
+  const recentStores = recent.map((cd) => FW_STORE_BY_CD[cd]).filter(Boolean).slice(0, 6);
 
   if (!open) {
     return (
@@ -190,20 +219,32 @@ export default function Spotlight() {
           <>
             <div className="spot-in">
               <Icon name="Search" size={18} />
-              <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="店名・指標で横断検索（例: 歌舞伎 / 原価率 / 前年割れ / 客単価）" />
+              <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="店名・指標で横断検索（例: 歌舞伎 / 原価率 / 前年割れ / 粗利率 / 販促ROI）" />
               <kbd>ESC</kbd>
             </div>
             <div className="spot-body">
               {!q.trim() && (
                 <div className="spot-hint">
+                  {recentStores.length > 0 && (
+                    <div className="spot-ins-wrap">
+                      <div className="spot-hint-h">🕘 最近見た店</div>
+                      {recentStores.map((s) => (
+                        <button key={"rc" + s.cd} className="spot-row spot-ins" onClick={() => openStore(s.cd)}>
+                          <Icon name="Store" size={15} />
+                          <span className="spot-row-l">{s.name}{s.ini ? "" : "（グループ）"}</span>
+                          <span className="spot-row-go">開く →</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {hasInsights && (
                     <div className="spot-ins-wrap">
-                      <div className="spot-hint-h">🔔 気になる数字（{PROMO_MLABEL}時点・自動検知）</div>
+                      <div className="spot-hint-h" style={{ marginTop: recentStores.length ? 16 : 0 }}>🔔 気になる数字（{PROMO_MLABEL}時点・自動検知）</div>
                       {insights.map((g) => (
                         <div key={g.key} className="spot-ins-grp">
                           <div className="spot-ins-cat">{g.title}</div>
                           {g.items.map((it, i) => (
-                            <button key={it.cd + i} className="spot-row spot-ins" onClick={() => setDetail(it.cd)}>
+                            <button key={it.cd + i} className="spot-row spot-ins" onClick={() => openStore(it.cd)}>
                               <span className={`spot-dot ${it.tier}`} />
                               <span className="spot-row-l">{it.name}</span>
                               <span className={`spot-row-v${it.tier === "crit" ? " bad" : ""}`}>{it.val}</span>
@@ -213,15 +254,16 @@ export default function Spotlight() {
                       ))}
                     </div>
                   )}
-                  <div className="spot-hint-h" style={{ marginTop: hasInsights ? 16 : 0 }}>指標から探す</div>
+                  <div className="spot-hint-h" style={{ marginTop: (hasInsights || recentStores.length) ? 16 : 0 }}>指標から探す</div>
                   <div className="spot-chips">
                     {METRICS.map((m) => <button key={m.id} className="spot-chip" onClick={() => setQ(m.keys[0])}>{m.keys[0]}</button>)}
+                    <button className="spot-chip" onClick={() => setQ("販促ROI")}>販促ROI</button>
                   </div>
-                  <div className="spot-hint-note">店名を入力すると、その店の全データ断面を表示。<b>↑↓</b>で移動・<b>Enter</b>で開く・<b>Esc</b>で閉じる。</div>
+                  <div className="spot-hint-note">店名を入力すると全データ断面を表示。<b>⌘K</b>／<b>/</b>で起動・<b>↑↓</b>で移動・<b>Enter</b>で開く・<b>Esc</b>で閉じる。</div>
                 </div>
               )}
-              {q.trim() && rows.length === 0 && <div className="spot-empty">該当なし。店名や「原価率」「前年割れ」「客単価」などで検索してください。</div>}
-              {metric && <div className="spot-sec">📊 {metric.label}（全社・{metric.dir === "low" ? "低い順" : "高い順"}）</div>}
+              {q.trim() && rows.length === 0 && <div className="spot-empty">該当なし。店名や「原価率」「前年割れ」「粗利率」「販促ROI」などで検索してください。</div>}
+              {secTitle && <div className="spot-sec">{secTitle}</div>}
               {rows.map((r, i) => (
                 <button key={r.kind + (("key" in r) ? r.key : r.cd) + i} className={`spot-row${i === sel ? " on" : ""}`} onMouseMove={() => setSel(i)} onClick={() => r.run()}>
                   {r.kind === "page" && <><Icon name={r.icon} size={15} /><span className="spot-row-l">{r.label}</span><span className="spot-row-tag">ページ</span></>}

@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { ABC_REAL, ABC_STORES, ABC_PERIOD_LABELS } from "@/lib/abcReal";
+import { downloadCsv, todayTag } from "@/lib/exportUtil";
+import { Icon } from "../Icon";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
@@ -100,6 +102,12 @@ export default function TrendPage() {
   const sPaths = series.map((s) => { const p = s.data.map((d, i) => ({ i, v: mdef.get(d) })).filter((q): q is { i: number; v: number } => q.v != null); return { ...s, pts: p, path: p.map((q, j) => `${j ? "L" : "M"}${x(q.i).toFixed(1)} ${y(q.v).toFixed(1)}`).join(" ") }; });
   const avgY = !multi && periodAvg != null ? y(periodAvg) : null;
 
+  const exportCsv = () => {
+    const head = ["月", ...stores.map((s) => `${s.replace(/[\s　]/g, " ")}（${mdef.label}）`)];
+    const body = ABC_PERIOD_LABELS.map((lab, i) => [lab, ...series.map((s) => { const v = mdef.get(s.data[i]); return v == null ? "" : metric === "cost" ? v.toFixed(1) : Math.round(v); })]);
+    downloadCsv(`店舗トレンド_${mdef.label}_${todayTag()}`, [head, ...body]);
+  };
+
   return (
     <div className="pg">
       <div className="page-head">
@@ -142,6 +150,9 @@ export default function TrendPage() {
               )}
             </div>
           </div>
+          <span className="exp-bar" style={{ marginLeft: "auto", alignSelf: "flex-end" }}>
+            <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
+          </span>
         </div>
 
         {!multi ? (

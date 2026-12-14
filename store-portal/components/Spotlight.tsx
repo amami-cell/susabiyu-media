@@ -8,6 +8,7 @@ import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { computeRoi, DEFAULT_ROI, ROI_LABEL, latestPromoMonth } from "@/lib/roi";
+import { ABC_REAL, ABC_PERIOD } from "@/lib/abcReal";
 import type { CouponPromo as CP } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -41,6 +42,25 @@ const ROI_KEYS = ["roi", "クーポンroi", "販促roi", "赤字", "止めるべ
 const STORE_IDX = FW_STORES.map((s) => ({ cd: s.cd, name: s.name, ini: s.ini, snap: FW_SNAPSHOTS[s.cd] ?? null, key: norm(s.name) }));
 const PROMO_MONTH = latestPromoMonth();
 const PROMO_MLABEL = parseInt(PROMO_MONTH.slice(5), 10) + "月";
+
+// 原価率ドリルダウン：ABC（カテゴリ別・税抜）から、店の原価率をカテゴリ別に分解
+const CAT_LABEL: Record<string, string> = { arakaruto: "アラカルト", lunch: "ランチ", enkai: "宴会・コース", tabehodai: "食べ放題", nomihodai: "飲み放題" };
+type CatRow = { uriage: number; genkaritsu: number };
+const ABC_BY_NAME: Record<string, Record<string, CatRow[]>> = Object.fromEntries(Object.entries(ABC_REAL).map(([k, v]) => [norm(k), v as unknown as Record<string, CatRow[]>]));
+type CostCat = { key: string; label: string; u: number; genka: number; share: number; contrib: number };
+function costBreakdown(name: string): { cats: CostCat[]; blended: number } | null {
+  const sy = ABC_BY_NAME[norm(name)]; if (!sy) return null;
+  const cats: CostCat[] = Object.keys(CAT_LABEL).map((key) => {
+    const rows = (sy[key] ?? []).filter((r) => r.uriage > 0);
+    const u = rows.reduce((s, r) => s + r.uriage, 0);
+    const cost = rows.reduce((s, r) => s + r.uriage * (r.genkaritsu / 100), 0);
+    return { key, label: CAT_LABEL[key], u, genka: u > 0 ? (cost / u) * 100 : 0, share: 0, contrib: 0 };
+  }).filter((c) => c.u > 0);
+  const total = cats.reduce((s, c) => s + c.u, 0); if (total <= 0) return null;
+  for (const c of cats) { c.share = (c.u / total) * 100; c.contrib = (c.share / 100) * c.genka; }
+  cats.sort((a, b) => b.contrib - a.contrib);
+  return { cats, blended: cats.reduce((s, c) => s + c.contrib, 0) };
+}
 
 // ドロワーからのジャンプ先（focusStore を消費するページのみ）
 const JUMPS: { k: string; t: string; icon: string }[] = [
@@ -302,6 +322,25 @@ export default function Spotlight() {
                 ) : (
                   <div className="spot-roi-none">{PROMO_MLABEL}はクーポン関与の実績なし</div>
                 )}
+                {(() => {
+                  const cb = costBreakdown(dStore.name);
+                  if (!cb) return null;
+                  return (
+                    <>
+                      <div className="spot-d-sec">原価率の内訳（{ABC_PERIOD}・カテゴリ別・推定）</div>
+                      <div className="spot-cost">
+                        {cb.cats.map((c, i) => (
+                          <div key={c.key} className="spot-cost-row">
+                            <span className="spot-cost-n">{c.label}{i === 0 && cb.cats.length > 1 && <span className="spot-cost-tag">主因</span>}</span>
+                            <span className="spot-cost-bar"><i style={{ width: c.share + "%" }} /></span>
+                            <span className="spot-cost-v">構成 {c.share.toFixed(0)}%・原価 <b style={{ color: c.genka >= 35 ? "var(--crit)" : undefined }}>{c.genka.toFixed(1)}%</b></span>
+                          </div>
+                        ))}
+                        <div className="spot-cost-foot">加重平均 ≈ {cb.blended.toFixed(1)}%（カテゴリ原価率×構成比の合算。メニュー名ベースの近似）</div>
+                      </div>
+                    </>
+                  );
+                })()}
                 <div className="spot-d-sec">時間帯構成</div>
                 <div className="spot-bands">
                   {([["ランチ", "lunch"], ["アイドル", "idle"], ["ディナー", "dinner"], ["深夜", "late"]] as const).map(([lab, k]) => {

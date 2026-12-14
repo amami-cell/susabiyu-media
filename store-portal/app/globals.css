@@ -925,6 +925,16 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .spot-roi-v { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .spot-roi-sub { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .spot-roi-none { font-size: 12px; color: var(--muted); background: var(--surface2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; }
+.spot-cost { display: flex; flex-direction: column; gap: 7px; }
+.spot-cost-row { display: grid; grid-template-columns: 96px 1fr auto; align-items: center; gap: 10px; }
+.spot-cost-n { font-size: 12px; font-weight: 600; color: var(--fg); white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.spot-cost-tag { font-size: 9px; font-weight: 700; color: var(--crit); background: var(--crit-bg); border-radius: 4px; padding: 1px 5px; }
+.spot-cost-bar { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+.spot-cost-bar i { display: block; height: 100%; background: var(--blue); border-radius: 999px; }
+.spot-cost-v { font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spot-cost-v b { color: var(--fg); font-weight: 700; }
+.spot-cost-foot { font-size: 10.5px; color: var(--faint); margin-top: 3px; line-height: 1.5; }
+@media (max-width: 480px) { .spot-cost-row { grid-template-columns: 82px 1fr; } .spot-cost-v { grid-column: 2; } }
 .spot-bands { display: flex; flex-direction: column; gap: 6px; }
 .spot-band { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
 .spot-band-bar { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }

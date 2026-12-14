@@ -25,6 +25,7 @@ export default function StoreAlerts() {
   const tasks = (useStore((s) => s.collections.tasks) ?? []) as Task[];
   const create = useCreate();
   const [th, setTh] = useState<Th>(DEFAULT_TH);
+  const [critOnly, setCritOnly] = useState(false);
   const [local, setLocal] = useState<Set<string>>(new Set()); // 直近に起票したID
 
   useEffect(() => { try { const r = JSON.parse(localStorage.getItem("store-alert-th") || "null"); if (r) setTh({ ...DEFAULT_TH, ...r }); } catch {} }, []);
@@ -64,12 +65,13 @@ export default function StoreAlerts() {
     setLocal((p) => new Set(p).add(id));
     await create("tasks", { id, title: f.taskTitle, assignee: "本部販促", due: todayPlus(7), status: "未着手", priority: f.priority });
   };
-  const makeAll = async () => {
-    for (const f of flags) if (!isDone(f)) await makeTask(f);
-  };
-
   const nCrit = flags.filter((f) => f.tier === "crit").length;
-  const pending = flags.filter((f) => !isDone(f)).length;
+  const shown = critOnly ? flags.filter((f) => f.tier === "crit") : flags;
+  const pending = shown.filter((f) => !isDone(f)).length;
+
+  const makeAll = async () => {
+    for (const f of shown) if (!isDone(f)) await makeTask(f);
+  };
 
   return (
     <div className="pg">
@@ -89,18 +91,18 @@ export default function StoreAlerts() {
       </div>
 
       <div className="al-summary">
-        <div className="al-sum-c"><div className="al-sum-v" style={{ color: "var(--crit)" }}>{flags.length}</div><div className="al-sum-k">アラート該当</div></div>
-        <div className="al-sum-c"><div className="al-sum-v" style={{ color: "var(--crit)" }}>{nCrit}</div><div className="al-sum-k">重大</div></div>
-        <div className="al-sum-c"><div className="al-sum-v">{pending}</div><div className="al-sum-k">未起票</div></div>
+        <button type="button" className={`al-sum-c al-sum-btn${!critOnly ? " on" : ""}`} onClick={() => setCritOnly(false)}><div className="al-sum-v" style={{ color: "var(--crit)" }}>{flags.length}</div><div className="al-sum-k">アラート該当{!critOnly ? "（表示中）" : ""}</div></button>
+        <button type="button" className={`al-sum-c al-sum-btn${critOnly ? " on" : ""}`} onClick={() => setCritOnly(true)}><div className="al-sum-v" style={{ color: "var(--crit)" }}>{nCrit}</div><div className="al-sum-k">重大のみ{critOnly ? "（表示中）" : ""}</div></button>
+        <div className="al-sum-c"><div className="al-sum-v">{pending}</div><div className="al-sum-k">未起票{critOnly ? "(重大)" : ""}</div></div>
         <div className="al-sum-act">
           <button className="btn al-allbtn" disabled={pending === 0} onClick={makeAll}><Icon name="ListChecks" size={13} />未起票をまとめてタスク化（{pending}）</button>
         </div>
       </div>
 
       <div className="card al-list-card">
-        {flags.length === 0 ? (
-          <div className="muted" style={{ fontSize: 12, padding: 8 }}>現在のしきい値に該当する店はありません。基準を厳しくすると検出されます。</div>
-        ) : flags.map((f) => {
+        {shown.length === 0 ? (
+          <div className="muted" style={{ fontSize: 12, padding: 8 }}>{critOnly ? "重大に該当する店はありません。「アラート該当」をタップで全件表示。" : "現在のしきい値に該当する店はありません。基準を厳しくすると検出されます。"}</div>
+        ) : shown.map((f) => {
           const done = isDone(f);
           return (
             <div key={f.cd + f.ruleKey} className={`al-row al-${f.tier}`}>

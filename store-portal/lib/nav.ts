@@ -40,6 +40,7 @@ export const NAV: NavEntry[] = [
   { k: "promoeffect", icon: "TrendingUp", t: "施策効果測定" },
   { k: "nextaction", icon: "Lightbulb", t: "打ち手レコメンド" },
   { k: "promocal", icon: "CalendarDays", t: "販促カレンダー" },
+  { k: "crossdeploy", icon: "Workflow", t: "成功施策の横展開" },
   { sec: "タスク" },
   { k: "storealert", icon: "TriangleAlert", t: "店舗アラート" },
   { k: "tasks", icon: "ListChecks", t: "タスク" },

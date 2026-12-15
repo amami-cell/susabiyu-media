@@ -27,6 +27,7 @@ import ScoreCard from "@/components/pages/ScoreCard";
 import PromoEffect from "@/components/pages/PromoEffect";
 import NextAction from "@/components/pages/NextAction";
 import PromoCalendar from "@/components/pages/PromoCalendar";
+import CrossDeploy from "@/components/pages/CrossDeploy";
 import StoreAlerts from "@/components/pages/StoreAlerts";
 import CouponPromo from "@/components/pages/CouponPromo";
 import Campaigns from "@/components/pages/Campaigns";
@@ -174,6 +175,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "promoeffect": return <PromoEffect />;
       case "nextaction": return <NextAction />;
       case "promocal": return <PromoCalendar />;
+      case "crossdeploy": return <CrossDeploy />;
       case "storealert": return <StoreAlerts />;
       case "coupon": return <CouponPromo />;
       case "drawings": return <Drawings />;

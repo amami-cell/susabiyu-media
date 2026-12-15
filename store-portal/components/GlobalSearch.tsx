@@ -18,8 +18,6 @@ const SRC: Src[] = [
   { col: "stores", page: "stores", label: (x) => S(x.name), sub: (x) => `店舗 · ${S(x.dept)}/${S(x.area)}` },
   { col: "vendors", page: "vendors", label: (x) => S(x.name), sub: (x) => `取引先 · ${S(x.category)}` },
   { col: "credentials", page: "idpw", label: (x) => S(x.service), sub: (x) => `ID・PW · ${S(x.store)}` },
-  { col: "media", page: "media", label: (x) => `${S(x.store)}（${S(x.source)}）`, sub: () => "媒体" },
-  { col: "reviews", page: "reviews", label: (x) => S(x.store), sub: (x) => `口コミ · ${S(x.source)}` },
   { col: "tasks", page: "tasks", label: (x) => S(x.title), sub: (x) => `タスク · ${S(x.status)}` },
   { col: "changes", page: "change", label: (x) => `${S(x.store)}：${S(x.field)}`, sub: (x) => `変更申請 · ${S(x.status)}` },
   { col: "properties", page: "properties", label: (x) => S(x.name), sub: (x) => `募集物件 · ${S(x.area)}` },

@@ -13,7 +13,7 @@ export const DEPT_COLOR: Record<string, string> = {
 // ページ権限（仕様書 6: pageAccess でメニュー表示/非表示を制御）。
 // 本部ロールは全画面可視。別ロールはここを false にすると自動で非表示になる。
 const PAGE_ACCESS: Record<string, boolean> = {
-  dashboard: true, schedule: true, stores: true, media: true, reviews: true, idpw: true,
+  dashboard: true, schedule: true, stores: true, idpw: true,
   vendors: true, equipment: true, vehicles: true, drawings: true, capex: true, properties: true,
   promo: true, minutes: true, tasks: true, alerts: true, ms: true, change: true, coupon: true, neighbor: true, abc: true, dossier: true,
   workflow: true, userreq: true, feedback: true, manual: true, corp: true, history: true, instagram: true,
@@ -38,7 +38,6 @@ export const collections: Collections = {
     { id: "1131", name: "UMAMI 本町", code: "1131", dept: "特販部", area: "大阪ミナミ", genre: "居酒屋", status: "クローズ", statusKey: "r", tel: "—", open: "2016/04/01", warn: 0 },
   ],
   notices: [
-    { id: "n1", date: "10/24", text: "媒体一覧に「食べログ」評価の自動取得を追加しました。", tag: "NEW" },
     { id: "n2", date: "10/21", text: "CAPEX申請フローの承認者設定が変更されました。", tag: "更新" },
     { id: "n3", date: "10/18", text: "貸与備品管理の棚卸し期限は 11/15 です。", tag: "期限" },
     { id: "n4", date: "10/15", text: "社用車の保険更新が完了しました。", tag: "完了" },
@@ -51,27 +50,12 @@ export const collections: Collections = {
     { id: "e5", date: "10/30", time: "14:00", title: "改装キックオフ", store: "すさび湯 烏丸店", kind: "会議" },
     { id: "e6", date: "10/31", time: "18:00", title: "レセプション", store: "お初天神GOLD", kind: "その他" },
   ],
-  media: [
-    { id: "m1", store: "すさび湯 梅田本店", source: "食べログ", rating: 3.6, reviews: 412, synced: true },
-    { id: "m2", store: "すさび湯 梅田本店", source: "Google", rating: 4.3, reviews: 980, synced: true },
-    { id: "m3", store: "ARATA", source: "食べログ", rating: 3.5, reviews: 268, synced: true },
-    { id: "m4", store: "ひよこ飯店", source: "ぐるなび", rating: 3.4, reviews: 131, synced: false },
-    { id: "m5", store: "熊の鳥焼", source: "Google", rating: 4.5, reviews: 642, synced: true },
-    { id: "m6", store: "梅田GOLD", source: "Instagram", rating: 0, reviews: 5400, synced: true },
-  ],
   couponPromo: COUPON_PROMO_SEED,
   // 施策台帳の初期値：実在する販促の骨子（期間・対象・媒体）。予算/実績は本部が入力。
   campaigns: [
     { id: "cmp1", name: "忘新年会キャンペーン2026", start: "2026-11-01", end: "2027-01-31", stores: "全店", media: "ホットペッパー／ぐるなび", budget: 0, kpiTarget: "", actualSales: 0, costRate: 30, status: "実施中", memo: "各店の忘年会コース・飲み放題を媒体で一斉訴求。予算・実績を入力してください。" },
     { id: "cmp2", name: "門真Largo クリスマスフェア", start: "2026-11-24", end: "2026-12-25", stores: "門真Largo", media: "ホットペッパー", budget: 0, kpiTarget: "", actualSales: 0, costRate: 30, status: "実施中", memo: "クリスマスコース120分食べ飲み放題 全80品2,680円（平日限定）。" },
     { id: "cmp3", name: "GOLD京都ポルタ 早割・ハッピーアワー", start: "2026-01-01", end: "2026-12-31", stores: "GOLD京都ポルタ店", media: "ぐるなび", budget: 0, kpiTarget: "", actualSales: 0, costRate: 30, status: "実施中", memo: "早割20%OFF・全時間帯ハッピーアワー等 全5枚のクーポン。" },
-  ],
-  reviews: [
-    { id: "r1", store: "熊の鳥焼", source: "Google", rating: 5, date: "10/24", author: "K. Tanaka", text: "薪焼きの鶏が絶品。接客も丁寧で満足でした。" },
-    { id: "r2", store: "すさび湯 梅田本店", source: "食べログ", rating: 4, date: "10/23", author: "ゲスト", text: "忘年会で利用。コスパ良い。個室が静かで良かった。" },
-    { id: "r3", store: "ARATA", source: "食べログ", rating: 2, date: "10/22", author: "匿名", text: "提供が遅かった。味は良いので改善に期待。" },
-    { id: "r4", store: "ひよこ飯店", source: "ぐるなび", rating: 4, date: "10/21", author: "M. Sato", text: "北京ダックのコースが豪華。また来たい。" },
-    { id: "r5", store: "梅田GOLD", source: "Google", rating: 5, date: "10/20", author: "Y. Ito", text: "記念日に利用。雰囲気が最高でした。" },
   ],
   changes: [
     { id: "c1", store: "ARATA", field: "電話番号", to: "06-6212-1097", applicant: "第二営業部 林", status: "申請中", date: "10/23" },
@@ -82,7 +66,6 @@ export const collections: Collections = {
   tasks: [
     { id: "t1", title: "三条店の賃貸契約書アップロード", assignee: "第三営業部 森", due: "10/28", status: "進行中", priority: "高" },
     { id: "t2", title: "烏丸店 改装見積の取得（3社）", assignee: "本部 天野", due: "10/31", status: "未着手", priority: "高" },
-    { id: "t3", title: "媒体一覧 Google 連携の再認証", assignee: "本部 情報システム", due: "11/05", status: "未着手", priority: "中" },
     { id: "t4", title: "10月分 MS レポート集計", assignee: "本部 天野", due: "11/02", status: "進行中", priority: "中" },
     { id: "t5", title: "社用車 任意保険の更新確認", assignee: "総務", due: "10/25", status: "完了", priority: "低" },
   ],
@@ -126,7 +109,6 @@ export const collections: Collections = {
   ],
   minutes: [
     { id: "mi1", date: "10/24", title: "第三営業部 定例会議", attendees: "森・天野 ほか 4名", summary: "烏丸店の改装スケジュールと三条店の契約進捗を共有。次回までに見積3社。" },
-    { id: "mi2", date: "10/17", title: "媒体運用ミーティング", attendees: "本部 情報システム ほか 3名", summary: "Google ビジネスの口コミ返信フローを統一。ぐるなび連携の再認証を依頼。" },
     { id: "mi3", date: "10/10", title: "本部 月次会議", attendees: "各営業部長・本部", summary: "9月実績レビュー。未入力項目の削減目標を 164→50 に設定。" },
   ],
   drawings: [
@@ -162,7 +144,6 @@ export const collections: Collections = {
   ],
   feedback: [
     { id: "f1", author: "第三営業部 森", category: "店舗一覧", text: "一覧にエリア別の集計行がほしい。", votes: 12, status: "対応中" },
-    { id: "f2", author: "本部 天野", category: "媒体一覧", text: "口コミ評価の推移グラフを出したい。", votes: 9, status: "受付" },
     { id: "f3", author: "第一営業部 高橋", category: "タスク", text: "期限が近い順の既定ソートがほしい。", votes: 7, status: "完了" },
     { id: "f4", author: "特販部 中村", category: "全般", text: "ダークモードの文字コントラストを上げたい。", votes: 3, status: "見送り" },
   ],

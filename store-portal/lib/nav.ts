@@ -17,8 +17,6 @@ export const NAV: NavEntry[] = [
   { k: "dashboard", icon: "LayoutDashboard", t: "ダッシュボード" },
   { k: "schedule", icon: "CalendarDays", t: "スケジュール", g: true },
   { k: "stores", icon: "Store", t: "店舗一覧" },
-  { k: "media", icon: "Megaphone", t: "媒体一覧" },
-  { k: "reviews", icon: "MessageSquareText", t: "口コミ" },
   { k: "idpw", icon: "KeyRound", t: "ID・PW" },
   { k: "vendors", icon: "Briefcase", t: "取引先" },
   { k: "equipment", icon: "Package", t: "貸与備品管理" },

@@ -32,15 +32,6 @@ export interface ScheduleEvent {
   kind: "MS" | "試食" | "会議" | "点検" | "その他";
 }
 
-export interface MediaRow {
-  id: string;
-  store: string;
-  source: "食べログ" | "ぐるなび" | "Google" | "Instagram";
-  rating: number; // 0-5
-  reviews: number;
-  synced: boolean;
-}
-
 export interface CouponPromo {
   id: string;          // = cd
   cd: string;          // FW tenpoCd
@@ -72,15 +63,6 @@ export interface Campaign {
   memo: string;
 }
 
-export interface Review {
-  id: string;
-  store: string;
-  source: MediaRow["source"];
-  rating: number;
-  date: string;
-  author: string;
-  text: string;
-}
 
 export interface ChangeRequest {
   id: string;
@@ -249,10 +231,8 @@ export interface Collections {
   stores: Store[];
   notices: Notice[];
   schedule: ScheduleEvent[];
-  media: MediaRow[];
   couponPromo: CouponPromo[];
   campaigns: Campaign[];
-  reviews: Review[];
   changes: ChangeRequest[];
   tasks: Task[];
   alerts: Alert[];

@@ -1291,3 +1291,68 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .cm-row { grid-template-columns: 1fr auto; grid-template-areas: "nm go" "stack stack"; row-gap: 7px; }
   .cm-nm { grid-area: nm; } .cm-row > .cm-stack { grid-area: stack; } .cm-row > svg { grid-area: go; }
 }
+
+/* ===== 全店スコアカード（scorecard） ===== */
+/* 選択店レーダー */
+.sc-radar-wrap { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: center; }
+.sc-radar { width: 280px; height: 280px; display: block; margin: 0 auto; }
+.sc-ring { fill: none; stroke: var(--line); stroke-width: 1; }
+.sc-ring.base { stroke: var(--muted); stroke-dasharray: 3 3; }
+.sc-axis { stroke: var(--line); stroke-width: 1; }
+.sc-area { fill: color-mix(in srgb, var(--trs0) 26%, transparent); stroke: var(--trs0); stroke-width: 2; }
+.sc-dot { fill: var(--trs0); stroke: var(--card); stroke-width: 1.5; }
+.sc-axlab { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.sc-radar-info { min-width: 0; }
+.sc-bigscore { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.sc-bigscore .k { font-size: 11px; color: var(--muted); }
+.sc-bigscore .v { font-size: 34px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sc-bigscore .v.up { color: var(--ok); } .sc-bigscore .v.down { color: var(--crit); }
+.sc-mlist { display: flex; flex-direction: column; gap: 6px; }
+.sc-mrow { display: grid; grid-template-columns: 70px 1fr 30px 92px; gap: 8px; align-items: center; font-size: 11.5px; }
+.sc-mrow.off { opacity: .4; }
+.sc-mlab { font-weight: 700; } .sc-mlab small { display: block; font-weight: 400; font-size: 9.5px; color: var(--muted); }
+.sc-mbar { position: relative; height: 12px; background: var(--surface2); border-radius: 6px; overflow: hidden; }
+.sc-mbar-z { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--muted); z-index: 1; }
+.sc-mbar-f { display: block; height: 100%; border-radius: 6px; }
+.sc-mdev { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc-mraw { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sc-sw { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+.sc-sw-i { font-size: 12px; } .sc-sw-i b { font-size: 13px; }
+.sc-sw-i.up { color: var(--ok); } .sc-sw-i.down { color: var(--crit); }
+
+/* 含める指標チップ */
+.sc-inc { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+.sc-inc-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--card-bd); border-radius: 14px; padding: 3px 9px; cursor: pointer; font-size: 11px; }
+.sc-inc-chip.on { background: var(--trs0); border-color: var(--trs0); color: #fff; }
+.sc-inc-chip input { width: 11px; height: 11px; margin: 0; }
+
+/* ランキング表 */
+.sc-table { display: flex; flex-direction: column; }
+.sc-head, .sc-row { display: grid; grid-template-columns: 30px minmax(130px, 1.4fr) 56px repeat(5, minmax(0, 1fr)) 28px; gap: 5px; align-items: center; }
+.sc-head { padding: 0 4px 6px; font-size: 11px; color: var(--muted); font-weight: 600; }
+.sc-head span { text-align: center; } .sc-head .sc-h-nm { text-align: left; } .sc-head .sc-h-m.off { opacity: .35; }
+.sc-row { padding: 5px 4px; border: none; border-bottom: 1px solid var(--line); background: transparent; width: 100%; color: var(--fg); font: inherit; cursor: pointer; }
+.sc-row:hover { background: var(--surface); }
+.sc-row.on { background: var(--surface2); box-shadow: inset 3px 0 0 var(--trs0); }
+.sc-rank { text-align: center; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.sc-nm { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sc-new { font-style: normal; font-size: 9.5px; color: var(--warn); margin-left: 4px; }
+.sc-comp { text-align: center; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sc-comp.up { color: var(--ok); } .sc-comp.down { color: var(--crit); }
+.sc-cell { height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc-cell.off { background: transparent !important; color: var(--faint) !important; opacity: .4; }
+.sc-go { display: flex; align-items: center; justify-content: center; color: var(--faint); border-radius: 5px; height: 26px; }
+.sc-go:hover { color: var(--trs0); background: var(--surface2); }
+
+@media (max-width: 760px) {
+  .sc-radar-wrap { grid-template-columns: 1fr; gap: 12px; }
+  .sc-radar { width: 240px; height: 240px; }
+  .sc-mrow { grid-template-columns: 58px 1fr 26px 78px; }
+  .sc-head { display: none; }
+  .sc-row { grid-template-columns: repeat(5, 1fr); gap: 5px; row-gap: 6px; padding: 9px 4px; }
+  .sc-rank { grid-column: 1; justify-self: start; }
+  .sc-nm { grid-column: 2 / 5; }
+  .sc-comp { grid-column: 5; text-align: right; }
+  .sc-cell { grid-column: span 1; }
+  .sc-go { display: none; }
+}

@@ -1,0 +1,78 @@
+// 全店スコアカード：FW_SNAPSHOTS の各指標を偏差値化して総合スコア化。
+// 前年比は新店/再開（非連続店）だと巨大値になり標準化を壊すため、
+//   ・標準化の母集団は「継続店（前年比≤160かつ非null）」に限定
+//   ・非連続店の前年比偏差値は中立50扱い（★新店バッジ）
+import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
+import { FW_STORE_BY_CD } from "@/lib/fwStores";
+
+export const ACTIVE_MIN = 3e7;
+export const YOY_DISC = 160; // 前年比がこれを超える＝非連続店（新店/再開）
+
+export type ScMetricKey = "sales" | "yoyS" | "yoyK" | "cost" | "tanka";
+export type ScMetric = {
+  key: ScMetricKey; label: string; short: string; better: 1 | -1;
+  cont: boolean; // 前年比系（継続店で標準化）
+  raw: (s: FwSnapshot) => number | null;
+  fmt: (v: number) => string;
+};
+export const SC_METRICS: ScMetric[] = [
+  { key: "sales", label: "売上規模", short: "売上", better: 1, cont: false, raw: (s) => s.salesTaxIncl, fmt: (v) => "¥" + Math.round(v).toLocaleString() },
+  { key: "yoyS", label: "前年比売上", short: "成長", better: 1, cont: true, raw: (s) => s.yoySales, fmt: (v) => v.toFixed(1) + "%" },
+  { key: "yoyK", label: "前年比客数", short: "集客", better: 1, cont: true, raw: (s) => s.yoyKyaku, fmt: (v) => v.toFixed(1) + "%" },
+  { key: "cost", label: "収益性（原価率）", short: "収益", better: -1, cont: false, raw: (s) => s.costRate, fmt: (v) => v.toFixed(1) + "%" },
+  { key: "tanka", label: "単価力（客単価）", short: "単価", better: 1, cont: false, raw: (s) => s.kyakutanka, fmt: (v) => "¥" + Math.round(v).toLocaleString() },
+];
+export const SC_METRIC_BY: Record<ScMetricKey, ScMetric> = Object.fromEntries(SC_METRICS.map((m) => [m.key, m])) as Record<ScMetricKey, ScMetric>;
+
+export type ScRow = {
+  cd: string; name: string; ini: boolean; disc: boolean;
+  raw: Record<ScMetricKey, number | null>;
+  dev: Record<ScMetricKey, number>; // 偏差値（20〜80にクランプ）
+};
+
+const isDisc = (s: FwSnapshot) => s.yoySales == null || s.yoyKyaku == null || s.yoySales > YOY_DISC || s.yoyKyaku > YOY_DISC;
+const clampDev = (d: number) => Math.max(20, Math.min(80, d));
+
+function meanSd(vals: number[]) {
+  const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const sd = Math.sqrt(vals.reduce((a, b) => a + (b - m) ** 2, 0) / vals.length) || 1;
+  return { m, sd };
+}
+
+export function computeScorecard(): ScRow[] {
+  const cds = Object.keys(FW_SNAPSHOTS);
+  const active = cds.filter((cd) => { const s = FW_SNAPSHOTS[cd]; return s.salesTaxIncl >= ACTIVE_MIN && s.costRate > 0 && s.kyakutanka > 0; });
+  const cont = active.filter((cd) => !isDisc(FW_SNAPSHOTS[cd]));
+  const stat = {} as Record<ScMetricKey, { m: number; sd: number }>;
+  for (const met of SC_METRICS) {
+    const pop = met.cont ? cont : active;
+    const vals = pop.map((cd) => met.raw(FW_SNAPSHOTS[cd])).filter((v): v is number => v != null);
+    stat[met.key] = meanSd(vals);
+  }
+  return active.map((cd) => {
+    const s = FW_SNAPSHOTS[cd]; const disc = isDisc(s);
+    const raw = {} as Record<ScMetricKey, number | null>;
+    const dev = {} as Record<ScMetricKey, number>;
+    for (const met of SC_METRICS) {
+      const v = met.raw(s); raw[met.key] = v;
+      if (met.cont && disc) dev[met.key] = 50;
+      else if (v == null) dev[met.key] = 50;
+      else dev[met.key] = clampDev(50 + 10 * met.better * (v - stat[met.key].m) / stat[met.key].sd);
+    }
+    const fw = FW_STORE_BY_CD[cd];
+    return { cd, name: fw?.name ?? cd, ini: fw?.ini ?? false, disc, raw, dev };
+  });
+}
+
+export function composite(row: ScRow, keys: ScMetricKey[]): number {
+  if (!keys.length) return 50;
+  return keys.reduce((a, k) => a + row.dev[k], 0) / keys.length;
+}
+
+// 強み・弱み（対象指標の中で偏差値が最大・最小）
+export function strengthWeak(row: ScRow, keys: ScMetricKey[]): { best: ScMetricKey; worst: ScMetricKey } | null {
+  const usable = keys.filter((k) => !(SC_METRIC_BY[k].cont && row.disc)); // 非連続店の前年比は除外
+  if (usable.length < 2) return null;
+  const sorted = [...usable].sort((a, b) => row.dev[b] - row.dev[a]);
+  return { best: sorted[0], worst: sorted[sorted.length - 1] };
+}

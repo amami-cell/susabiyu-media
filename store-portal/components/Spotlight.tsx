@@ -15,6 +15,7 @@ import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, monthlyScoreMo
 import { computeYoyRows, yoyType, YOY_TYPE_LABEL, type YoyRow } from "@/lib/yoyBreak";
 import { computeCatMix, CM_CATS, CM_CAT_JP, CM_TYPES, type CmStore, type CmType } from "@/lib/catmix";
 import { buildSuggestions, type Suggestion } from "@/lib/heatmap";
+import { downloadCsv, todayTag } from "@/lib/exportUtil";
 
 // ===== 全分析の横断インデックス（モジュール初期化時に1回） =====
 const SC_KEYS5: ScMetricKey[] = ["sales", "yoyS", "yoyK", "cost", "tanka"];
@@ -140,6 +141,16 @@ function condPass(c: Cond, cd: string): boolean {
   else { const v = c.m.val(cd); ok = v != null && (!c.thr || passThreshold(v, c.thr)); }
   return c.neg ? !ok : ok;
 }
+// 編集距離（曖昧一致・店名用）
+function editDist(a: string, b: string): number {
+  const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 99;
+  const dp = Array.from({ length: m + 1 }, (_, i) => i);
+  for (let j = 1; j <= n; j++) {
+    let prev = dp[0]; dp[0] = j;
+    for (let i = 1; i <= m; i++) { const t = dp[i]; dp[i] = Math.min(dp[i] + 1, dp[i - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+  }
+  return dp[m];
+}
 
 const STORE_IDX = FW_STORES.map((s) => ({ cd: s.cd, name: s.name, ini: s.ini, snap: FW_SNAPSHOTS[s.cd] ?? null, key: norm(s.name) }));
 const PROMO_MONTH = latestPromoMonth();
@@ -261,30 +272,39 @@ export default function Spotlight() {
         if (n.t.includes(query) || norm(n.t).includes(nq)) out.push({ kind: "page", key: n.k, label: n.t, icon: n.icon, run: () => go(n.k) });
       }
     }
-    // 複合条件（AND）：空白・「かつ」等で区切った各トークンを条件化
-    const tokens = query.split(/[\s　,、・＋&＆]+|かつ|and/i).map((t) => t.trim()).filter(Boolean);
-    const conds = tokens.length > 1 ? tokens.map(resolveToken).filter((c): c is Cond => !!c) : [];
-    const compound = conds.length >= 2;
+    // 並び順オーバーライド（低い順／高い順 など）
+    const orderOverride: "high" | "low" | null = /低い順|安い順|少ない順|小さい順|昇順|弱い順|ワースト/.test(query) ? "low" : /高い順|多い順|大きい順|降順|強い順|上位|ベスト/.test(query) ? "high" : null;
+    const orderStrip = (s: string) => s.replace(/(低い順|安い順|少ない順|小さい順|昇順|弱い順|ワースト|高い順|多い順|大きい順|降順|強い順|上位|ベスト)/g, "").trim();
+    // 複合条件：OR（or／または／／／｜）でグループ分け、各グループ内はAND
+    const orGroups = orderStrip(query).split(/\s*(?:\bor\b|または|又は|[／｜|])\s*/i).map((g) => g.trim()).filter(Boolean);
+    const groups: Cond[][] = orGroups.map((g) => g.split(/[\s　,、・＋&＆]+|かつ|and/i).map((t) => t.trim()).filter(Boolean).map(resolveToken).filter((c): c is Cond => !!c));
+    const validGroups = groups.filter((g) => g.length > 0);
+    const flatConds = validGroups.flat();
+    const isOr = validGroups.length > 1;
+    const compound = flatConds.length >= 2 && (isOr || validGroups.some((g) => g.length >= 2));
 
     // 店舗タイプ（カテゴリミックス）：「型」を含む時のみ（宴会型／飲み放題型 など）
     const typeMatch = !compound && nq && nq.includes("型") ? (CM_TYPES.find((t) => norm(t).includes(nq) || nq.includes(norm(t))) ?? null) : null;
-    // 指標ランキング（しきい値対応）：完全一致優先で指標を採用
-    const metricDef: Metric | null = !compound && nq ? bestMetric(nq) : null;
-    const thr = metricDef ? parseThreshold(query) : null;
+    // 指標ランキング（しきい値対応）：完全一致優先で指標を採用（並び順語は除去）
+    const metricDef: Metric | null = !compound && nq ? bestMetric(norm(orderStrip(query))) : null;
+    const thr = metricDef ? parseThreshold(orderStrip(query)) : null;
 
     if (compound) {
-      const sortCond = conds.find((c) => c.kind === "metric") as Extract<Cond, { kind: "metric" }> | undefined;
+      const sortCond = flatConds.find((c) => c.kind === "metric") as Extract<Cond, { kind: "metric" }> | undefined;
       const sm = sortCond?.m ?? null;
-      const list = STORE_IDX.filter((s) => conds.every((c) => condPass(c, s.cd)))
+      const dir = orderOverride ?? sm?.dir ?? "high";
+      // いずれかのグループ（OR）の全条件（AND）を満たす
+      const list = STORE_IDX.filter((s) => validGroups.some((g) => g.every((c) => condPass(c, s.cd))))
         .map((s) => ({ s, v: sm ? sm.val(s.cd) : (SCORE_BY_CD[s.cd]?.comp ?? null) }))
         .filter((x) => !sm || x.v != null)
-        .sort((a, b) => { const av = a.v ?? -Infinity, bv = b.v ?? -Infinity; return (sm?.dir ?? "high") === "low" ? av - bv : bv - av; })
+        .sort((a, b) => { const av = a.v ?? -Infinity, bv = b.v ?? -Infinity; return dir === "low" ? av - bv : bv - av; })
         .slice(0, 20);
       for (const { s, v } of list) {
         const valText = sm && v != null ? sm.fmt(v) : (SCORE_BY_CD[s.cd] ? `偏差値 ${SCORE_BY_CD[s.cd].comp.toFixed(0)}` : "");
         out.push({ kind: "metricStore", cd: s.cd, label: s.name, valText, bad: false, run: () => openStore(s.cd) });
       }
-      title = `🔗 ${conds.map(condLabel).join(" ＋ ")}（${list.length}店該当）`;
+      const label = validGroups.map((g) => g.map(condLabel).join(" ＋ ")).join(" ／ ");
+      title = `🔗 ${label}${orderOverride ? `（${orderOverride === "low" ? "低い順" : "高い順"}）` : ""}（${list.length}店該当）`;
     }
     else if (typeMatch) {
       const list = Object.values(CAT_BY_CD).filter((c) => c.type === typeMatch).sort((a, b) => b.nonAlaShare - a.nonAlaShare).slice(0, 12);
@@ -296,11 +316,13 @@ export default function Spotlight() {
         .map((s) => ({ s, v: md.val(s.cd) }))
         .filter((x): x is { s: typeof STORE_IDX[number]; v: number } => x.v != null);
       if (thr) ranked = ranked.filter((x) => passThreshold(x.v, thr));
-      ranked = ranked.sort((a, b) => (md.dir === "high" ? b.v - a.v : a.v - b.v)).slice(0, thr ? 20 : 8);
+      const mdir = orderOverride ?? md.dir;
+      ranked = ranked.sort((a, b) => (mdir === "high" ? b.v - a.v : a.v - b.v)).slice(0, thr ? 20 : 8);
       for (const { s, v } of ranked) out.push({ kind: "metricStore", cd: s.cd, label: s.name, valText: md.fmt(v), bad: md.bad?.(v) ?? false, run: () => openStore(s.cd) });
+      const mbase = md.label.replace(/が(高い|大きい|多い)店|の店/, "");
       title = thr
-        ? `📊 ${md.label.replace(/が高い店|の店/, "")}が ${thr.num}${md.unit ?? ""}${CMP_LABEL[thr.cmp]}（${ranked.length}店）`
-        : `📊 ${md.label}（全社・${md.dir === "low" ? "低い順" : "高い順"}）`;
+        ? `📊 ${mbase}が ${thr.num}${md.unit ?? ""}${CMP_LABEL[thr.cmp]}（${ranked.length}店・${mdir === "low" ? "低い順" : "高い順"}）`
+        : `📊 ${mbase}（全社・${mdir === "low" ? "低い順" : "高い順"}）`;
     }
     // 全社サマリー（答えを直接表示）
     else if (nq && ZENSHA_KEYS.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) {
@@ -331,11 +353,27 @@ export default function Spotlight() {
       for (const { cd, res } of list) out.push({ kind: "metricStore", cd, label: FW_STORE_BY_CD[cd]?.name ?? cd, valText: `${res!.state === "stop" ? "止めるべき " : ""}${res!.roiVal >= 0 ? "+" : "−"}${man(Math.abs(res!.roiVal))}/月`, bad: true, run: () => openStore(cd) });
       if (list.length) title = `🎫 販促ROIが赤字・止めるべき（${PROMO_MLABEL}・損失が大きい順）`;
     }
-    // 店舗
+    // 店舗（部分一致＋曖昧一致）
     if (nq) {
-      const hits = STORE_IDX.filter((s) => s.key.includes(nq) || s.cd.includes(nq))
+      const seen = new Set<string>();
+      let hits = STORE_IDX.filter((s) => s.key.includes(nq) || s.cd.includes(nq))
         .sort((a, b) => (a.ini === b.ini ? (a.snap ? -1 : 1) - (b.snap ? -1 : 1) : a.ini ? -1 : 1))
         .slice(0, 8);
+      hits.forEach((s) => seen.add(s.cd));
+      // 曖昧一致（タイプミス耐性）：部分一致が少ない時だけ、編集距離で補完
+      if (hits.length < 6 && nq.length >= 2 && !compound && !metricDef && !typeMatch) {
+        const thresh = nq.length <= 3 ? 1 : 2;
+        const fuzzy: { s: typeof STORE_IDX[number]; d: number }[] = [];
+        for (const s of STORE_IDX) {
+          if (seen.has(s.cd)) continue;
+          const key = s.key; let best = 99;
+          for (let L = Math.max(1, nq.length - 1); L <= nq.length + 1; L++)
+            for (let i = 0; i + L <= key.length; i++) { const d = editDist(nq, key.slice(i, i + L)); if (d < best) best = d; if (best === 0) break; }
+          if (best <= thresh) fuzzy.push({ s, d: best });
+        }
+        fuzzy.sort((a, b) => a.d - b.d || (a.s.ini ? -1 : 1) - (b.s.ini ? -1 : 1));
+        hits = hits.concat(fuzzy.slice(0, 6).map((f) => f.s));
+      }
       for (const s of hits) {
         const sc = SCORE_BY_CD[s.cd]; const ct = CAT_BY_CD[s.cd];
         const sub = s.snap
@@ -348,6 +386,19 @@ export default function Spotlight() {
   }, [q, coupons]);
 
   useEffect(() => { setSel(0); }, [q]);
+
+  // 検索結果（店舗行）のCSV出力
+  const exportResults = () => {
+    const items = rows.filter((r) => r.kind === "store" || r.kind === "metricStore") as Extract<Row, { kind: "store" } | { kind: "metricStore" }>[];
+    if (!items.length) return;
+    const head = ["店名", "検索値", "総合偏差値", "前年比売上%", "原価率%", "カテゴリ型"];
+    const body = items.map((r) => {
+      const s = FW_SNAPSHOTS[r.cd], sc = SCORE_BY_CD[r.cd], ct = CAT_BY_CD[r.cd];
+      return [FW_STORE_BY_CD[r.cd]?.name?.replace(/[\s　]/g, " ") ?? r.cd, r.kind === "metricStore" ? r.valText : "", sc ? sc.comp.toFixed(1) : "", s?.yoySales != null ? s.yoySales.toFixed(1) : "", s?.costRate != null ? s.costRate.toFixed(1) : "", ct?.type ?? ""];
+    });
+    downloadCsv(`検索結果_${todayTag()}`, [head, ...body]);
+  };
+  const resultCount = rows.filter((r) => r.kind === "store" || r.kind === "metricStore").length;
 
   // 「気になる数字」自動検知（共有ロジック）
   const insights = useMemo(() => computeInsights(coupons ?? []), [coupons]);
@@ -449,13 +500,13 @@ export default function Spotlight() {
                     {["偏差値", "粗利率", "原価率", "前年割れ", "客単価要因", "宴会", "飲み放題", "弱い曜日", "改善", "悪化", "販促ROI", "全社"].map((c) => <button key={c} className="spot-chip" onClick={() => setQ(c)}>{c}</button>)}
                   </div>
                   <div className="spot-chips" style={{ marginTop: 6 }}>
-                    {["偏差値60以上", "原価率32%以上", "前年95%未満", "宴会型", "宴会型 原価率28以上", "前年割れ 偏差値50未満", "イニシエート 改善"].map((c) => <button key={c} className="spot-chip spot-chip-alt" onClick={() => setQ(c)}>{c}</button>)}
+                    {["宴会型 原価率28以上", "前年割れ 偏差値50未満", "宴会型 or 飲み放題型", "客単価 低い順", "偏差値60以上"].map((c) => <button key={c} className="spot-chip spot-chip-alt" onClick={() => setQ(c)}>{c}</button>)}
                   </div>
-                  <div className="spot-hint-note"><b>複数条件のAND検索</b>（例「宴会型 原価率28以上」「前年割れ 偏差値50未満」）・<b>しきい値</b>・<b>タイプ</b>・<b>全社</b>まで横断。「非」で除外（例「非イニシエート」）。<b>⌘K</b>／<b>/</b>起動・<b>↑↓</b>移動・<b>Enter</b>開く。</div>
+                  <div className="spot-hint-note"><b>AND</b>（宴会型 原価率28以上）・<b>OR</b>（宴会型 or 飲み放題型）・<b>並び順</b>（客単価 低い順）・<b>しきい値</b>・<b>非</b>で除外・<b>曖昧一致</b>（タイプミス可）。結果は<b>CSV出力</b>可。<b>⌘K</b>／<b>/</b>起動・<b>↑↓</b>移動・<b>Enter</b>開く。</div>
                 </div>
               )}
               {q.trim() && rows.length === 0 && <div className="spot-empty">該当なし。店名や「原価率」「前年割れ」「粗利率」「販促ROI」などで検索してください。</div>}
-              {secTitle && <div className="spot-sec">{secTitle}</div>}
+              {secTitle && <div className="spot-sec">{secTitle}{resultCount > 0 && <button className="spot-sec-csv" onClick={exportResults} title="この検索結果をCSV出力"><Icon name="Download" size={12} />CSV</button>}</div>}
               {rows.map((r, i) => (
                 <button key={r.kind + ("key" in r ? r.key : "cd" in r ? r.cd : r.label) + i} className={`spot-row${i === sel ? " on" : ""}`} onMouseMove={() => setSel(i)} onClick={() => r.run()}>
                   {r.kind === "page" && <><Icon name={r.icon} size={15} /><span className="spot-row-l">{r.label}</span><span className="spot-row-tag">ページ</span></>}

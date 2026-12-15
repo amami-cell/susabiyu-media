@@ -1439,3 +1439,8 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .spot-cmp-v.best { color: var(--ok); background: var(--ok-bg) !important; }
 .spot-cmp-note { font-size: 10.5px; color: var(--faint); margin-top: 10px; line-height: 1.6; }
 @media (max-width: 600px) { .spot-cmp-grid { font-size: 11px; } .spot-cmp-grid > div { padding: 6px 7px; } .spot-cmp-k { font-size: 10.5px; } }
+
+/* 検索結果CSVボタン */
+.spot-sec { display: flex; align-items: center; gap: 8px; }
+.spot-sec-csv { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 10px; border: 1px solid var(--card-bd); background: var(--surface); color: var(--muted); cursor: pointer; }
+.spot-sec-csv:hover { border-color: var(--trs0); color: var(--fg); }

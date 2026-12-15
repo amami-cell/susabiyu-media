@@ -38,7 +38,7 @@ const snapOf = (name: string, cd?: string): FwSnapshot | null => {
   return s && s.salesPretax > 0 ? s : null;
 };
 
-const man = (v: number) => "¥" + Math.round(v / 1e4).toLocaleString() + "万";
+const man = (v: number) => "¥" + Math.round(v).toLocaleString();
 const yoyColor = (v: number | null) => (v == null ? undefined : v >= 100 ? "var(--ok)" : "var(--crit)");
 // 最良値のマーカー／セルclass（◎＝その指標で最良。原価率は最小が最良）
 const bmark = (key: string, bestKey: string | null) => (bestKey && key === bestKey ? "◎ " : "");

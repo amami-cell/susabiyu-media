@@ -11,7 +11,7 @@ import { computeRoi, DEFAULT_ROI, latestPromoMonth, type RoiState } from "@/lib/
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import type { CouponPromo as CP, Task } from "@/lib/types";
 
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const PROMO_MONTH = latestPromoMonth();
 const PROMO_MLABEL = parseInt(PROMO_MONTH.slice(5), 10) + "月";
 const todayPlus = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);

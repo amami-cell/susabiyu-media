@@ -9,7 +9,7 @@ import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import type { Campaign, CouponPromo } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const mLabel = (m: string) => parseInt(m.slice(5), 10) + "月";
 
 // 当月の宴会関与売上(税抜)＝ABCの「宴会・コース」＋「飲み放題」

@@ -16,14 +16,14 @@ import { computeCatMix, groupCatStats, CM_CATS, CM_CAT_JP, CM_CAT_CLS } from "@/
 
 const SC_KEYS: ScMetricKey[] = ["sales", "yoyS", "yoyK", "cost", "tanka"];
 // 前年差分解の金額表記（億/万）
-const ybJp = (n: number) => { const a = Math.abs(Math.round(n)); return a >= 1e8 ? (a / 1e8).toFixed(2).replace(/\.?0+$/, "") + "億" : Math.round(a / 1e4).toLocaleString() + "万"; };
+const ybJp = (n: number) => Math.abs(Math.round(n)).toLocaleString();
 const ybSgn = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±") + "¥" + ybJp(n);
 const ybYen = (n: number) => "¥" + ybJp(n);
 
 const normName = (s: string) => s.replace(/[\s　]/g, "");
 const abcMatch = (name: string) => ABC_STORES.find((a) => normName(a) === normName(name)) ?? name;
 
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const mLabel = (m: string) => parseInt(m.slice(5), 10) + "月";
 const enkaiSales = (store: string, i: number) => {
   const y = ABC_REAL[store];

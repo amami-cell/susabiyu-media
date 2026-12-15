@@ -17,7 +17,7 @@ const MNM = ["", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月",
 import type { CouponPromo as CP } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const mLabel = (m: string) => parseInt(m.slice(5), 10) + "月";
 
 // 宴会関与売上(税抜) = ABC分析の「宴会・コース」＋「飲み放題」当月売上（FW部門未設定のためメニュー名分類ベース）

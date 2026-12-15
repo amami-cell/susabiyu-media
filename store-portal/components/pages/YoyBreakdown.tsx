@@ -6,11 +6,8 @@ import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
-// 金額の日本語表記（億/万）
-const jp = (n: number) => {
-  const a = Math.abs(Math.round(n));
-  return a >= 1e8 ? (a / 1e8).toFixed(2).replace(/\.?0+$/, "") + "億" : Math.round(a / 1e4).toLocaleString() + "万";
-};
+// 金額表記（正確な円）
+const jp = (n: number) => Math.abs(Math.round(n)).toLocaleString();
 const sgnYen = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±") + "¥" + jp(n);
 const yen = (n: number) => "¥" + jp(n);
 

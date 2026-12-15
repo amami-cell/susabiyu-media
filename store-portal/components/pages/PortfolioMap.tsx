@@ -11,7 +11,7 @@ import { Icon } from "../Icon";
 import type { CouponPromo as CP } from "@/lib/types";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const PROMO_MONTH = latestPromoMonth();
 
 // スマホは縦長・余白大のviewBoxにして文字の実寸を確保

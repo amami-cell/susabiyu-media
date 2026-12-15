@@ -5,7 +5,7 @@ import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const NM = ABC_PERIOD_LABELS.length; // 11
 
 function useMobile() {

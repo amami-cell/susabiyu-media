@@ -10,7 +10,7 @@ import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
-const man = (n: number) => "¥" + Math.round(n / 1e4).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 
 type SortKey = "nonala" | "name" | CmCat;
 type ViewMode = "all" | "nonala";

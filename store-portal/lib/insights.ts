@@ -6,7 +6,7 @@ import { FW_PROMO_RCPT } from "./promoReceipt";
 import { computeRoi, DEFAULT_ROI, latestPromoMonth } from "./roi";
 import type { CouponPromo as CP } from "./types";
 
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const PROMO_MONTH = latestPromoMonth();
 export const PROMO_MLABEL = parseInt(PROMO_MONTH.slice(5), 10) + "月";
 

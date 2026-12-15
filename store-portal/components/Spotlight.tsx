@@ -28,7 +28,7 @@ const CAT_BY_CD: Record<string, CmStore> = Object.fromEntries(computeCatMix().fi
 const SUGG_BY_CD: Record<string, Suggestion> = Object.fromEntries(buildSuggestions().map((s) => [s.cd, s]));
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 // 小文字化＋空白除去＋カタカナ→ひらがな統一（かな揺れ吸収）
 const norm = (s: string) => s.toLowerCase().replace(/[\s　]/g, "").replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 

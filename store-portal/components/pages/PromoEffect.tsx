@@ -9,7 +9,7 @@ import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
-const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const signPt = (v: number) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "pt";
 const signPct = (v: number) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%";
 const MONTH_OPTS = Array.from({ length: PE_MONTHS }, (_, i) => i + 1);

@@ -35,7 +35,7 @@ function happyRank(cd: string) {
 }
 
 const norm = (s: string) => s.replace(/[\s　]/g, "");
-const man = (n: number) => "¥" + Math.round(n / 1e4).toLocaleString() + "万";
+const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const abcMatch = (name: string) => ABC_STORES.find((a) => norm(a) === norm(name));
 

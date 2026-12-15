@@ -160,7 +160,7 @@ export default function ScoreCard() {
                 const neutral = m.cont && x.r.disc;
                 return <span key={m.key} className={`sc-cell${included.has(m.key) ? "" : " off"}`} style={neutral ? undefined : devStyle(theme, x.r.dev[m.key])} title={`${m.label}: ${neutral ? "新店のため中立" : x.r.dev[m.key].toFixed(1)}${x.r.raw[m.key] != null ? "（" + m.fmt(x.r.raw[m.key]!) + "）" : ""}`}>{neutral ? "—" : x.r.dev[m.key].toFixed(0)}</span>;
               })}
-              <span className="sc-go" role="button" tabIndex={-1} onClick={(e) => { e.stopPropagation(); open(x.r.cd); }} title="360°ドロワー"><Icon name="Maximize2" size={13} /></span>
+              <span className="sc-go" aria-hidden="true" onClick={(e) => { e.stopPropagation(); open(x.r.cd); }} title="360°ドロワー"><Icon name="Maximize2" size={13} /></span>
             </button>
           ))}
         </div>

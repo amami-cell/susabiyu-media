@@ -94,7 +94,7 @@ export default function PromoEffect() {
           <div className="abc-field" style={{ marginBottom: 12 }}><span>対象店（最大6店）</span>
             <div className="tr-pick">
               {stores.map((s) => <span key={s} className="tr-chip"><i className="tr-chip-dot" style={{ background: "var(--trs0)" }} />{nm(s)}{stores.length > 1 && <button onClick={() => removeStore(s)} aria-label="外す">×</button>}</span>)}
-              {stores.length < 6 && <select className="tr-add" value="" onChange={(e) => { if (e.target.value) addStore(e.target.value); }}>
+              {stores.length < 6 && <select className="tr-add" aria-label="対象店を追加" value="" onChange={(e) => { if (e.target.value) addStore(e.target.value); }}>
                 <option value="">＋店舗を追加</option>
                 {PE_ABC_STORES.filter((s) => !stores.includes(s)).map((s) => <option key={s} value={s}>{nm(s)}</option>)}
               </select>}

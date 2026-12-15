@@ -143,7 +143,7 @@ export default function TrendPage() {
                 <span key={s} className={`tr-chip tr-s${i}`}><i className="tr-chip-dot" />{s.replace(/[\s　]/g, " ")}{stores.length > 1 && <button onClick={() => removeStore(s)} aria-label="外す">×</button>}</span>
               ))}
               {stores.length < MAX_SERIES && (
-                <select className="tr-add" value="" onChange={(e) => { if (e.target.value) addStore(e.target.value); }}>
+                <select className="tr-add" aria-label="店舗を追加" value="" onChange={(e) => { if (e.target.value) addStore(e.target.value); }}>
                   <option value="">＋店舗を追加</option>
                   {ABC_STORES.filter((s) => !stores.includes(s)).map((s) => <option key={s} value={s}>{s.replace(/[\s　]/g, " ")}</option>)}
                 </select>

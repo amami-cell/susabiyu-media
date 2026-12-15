@@ -154,7 +154,7 @@ export default function YoyBreakdown() {
                   <span className={`yb-net ${r.dS >= 0 ? "up" : "down"}`}>{r.dS >= 0 ? "▲" : "▼"}{sgnYen(r.dS)}</span>
                   <span className="yb-split"><em className="yb-k">客数{sgnYen(r.kFactor)}</em><em className="yb-t">単価{sgnYen(r.tFactor)}</em></span>
                 </span>
-                <span className="yb-go" role="button" tabIndex={-1} onClick={(e) => { e.stopPropagation(); openDrawer(r.cd); }} title="360°ドロワーを開く"><Icon name="Maximize2" size={13} /></span>
+                <span className="yb-go" aria-hidden="true" onClick={(e) => { e.stopPropagation(); openDrawer(r.cd); }} title="360°ドロワーを開く"><Icon name="Maximize2" size={13} /></span>
               </button>
             );
           })}

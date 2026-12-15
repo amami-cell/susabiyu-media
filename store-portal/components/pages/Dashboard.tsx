@@ -13,6 +13,8 @@ import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
 import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, type ScMetricKey } from "@/lib/scorecard";
 import { computeYoyRows, yoyTotals } from "@/lib/yoyBreak";
+import { groupDowSummary, buildSuggestions } from "@/lib/heatmap";
+import { computeCatMix, groupCatStats, CM_CATS, CM_CAT_JP, CM_CAT_CLS } from "@/lib/catmix";
 
 const SC_KEYS: ScMetricKey[] = ["sales", "yoyS", "yoyK", "cost", "tanka"];
 // 前年差分解の金額表記（億/万）
@@ -61,6 +63,15 @@ export default function Dashboard() {
     return "客数・客単価とも前年を上回り、両輪で伸長。";
   })();
   const yoySumMax = Math.max(Math.abs(yoy.kFactor), Math.abs(yoy.tFactor), 1);
+
+  // 稼働ヒートマップ（全社の曜日プロファイル＋打ち所）
+  const dow = useMemo(() => groupDowSummary(), []);
+  const dowMax = Math.max(...dow.bars.map((b) => b.sales));
+  const dowSugg = useMemo(() => buildSuggestions().filter((s) => s.ratio <= 0.8).slice(0, 4), []);
+
+  // カテゴリミックス（全社構成・原価率）
+  const catStats = useMemo(() => groupCatStats(computeCatMix()), []);
+  const cg = (c: string) => catStats.find((s) => s.cat === c)!;
 
   // 販促サマリー（当月）
   const pMonth = COUPON_MONTHS[COUPON_MONTHS.length - 1];
@@ -181,6 +192,46 @@ export default function Dashboard() {
           <div className="yb-sum-read"><b>読み取り：</b>{yoyRead}</div>
         </div>
       )}
+
+      {/* 稼働ヒートマップ（曜日）＋ カテゴリミックス 要約 */}
+      <div className="grid2">
+        <div className="card">
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span><span className="emoji">🗓️</span>稼働ヒートマップ（曜日）</span>
+            <span className="exp-bar" style={{ marginLeft: "auto" }}><button className="exp-btn" onClick={() => go("heatmap")}>ヒートマップ ›</button></span>
+          </h3>
+          <div className="hm-sum-bars" style={{ height: 76 }}>
+            {dow.bars.map((b) => (
+              <div key={b.w} className={`hm-gbar${b.w === dow.weakest.w ? " weak" : ""}${b.w === dow.strongest.w ? " strong" : ""}`}>
+                <div className="hm-gbar-track"><i style={{ height: `${(b.sales / dowMax) * 100}%` }} /></div>
+                <span className="hm-gbar-x">{b.jp}</span>
+              </div>
+            ))}
+          </div>
+          <div className="dcard-read">全社 最弱 <b className="down">{dow.weakest.jp}曜</b> / 最強 <b className="up">{dow.strongest.jp}曜</b>（{dow.strongest.jp}曜比 {Math.round(dow.weakest.sales / dow.strongest.sales * 100)}%）。弱い曜日が顕著な店：</div>
+          <div className="dchips">
+            {dowSugg.map((s) => (
+              <button key={s.cd} className="dchip" onClick={() => openStore(s.cd)}>{s.nm.replace(/[\s　]/g, " ")}<em>{s.worstJp}曜 {Math.round(s.ratio * 100)}%</em></button>
+            ))}
+          </div>
+        </div>
+
+        <div className="card">
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span><span className="emoji">🧩</span>カテゴリミックス（全社構成）</span>
+            <span className="exp-bar" style={{ marginLeft: "auto" }}><button className="exp-btn" onClick={() => go("catmix")}>カテゴリミックス ›</button></span>
+          </h3>
+          <div className="cm-legend">
+            {CM_CATS.map((c) => <span key={c} className="cm-leg-i"><i className={`cm-dot ${CM_CAT_CLS[c]}`} />{CM_CAT_JP[c]}</span>)}
+          </div>
+          <div className="cm-stack cm-stack-lg">
+            {catStats.map((s) => s.share >= 0.3 && (
+              <div key={s.cat} className={`cm-seg ${CM_CAT_CLS[s.cat]}`} style={{ width: `${s.share}%` }}>{s.share >= 6 ? `${CM_CAT_JP[s.cat]} ${s.share.toFixed(0)}%` : s.share >= 2.5 ? `${s.share.toFixed(0)}%` : ""}</div>
+            ))}
+          </div>
+          <div className="dcard-read">粗利：<b className="up">飲み放題 {cg("nomihodai").genritsu.toFixed(1)}%・宴会 {cg("enkai").genritsu.toFixed(1)}%</b>（高粗利）／<b className="down">ランチ {cg("lunch").genritsu.toFixed(1)}%</b>（集客商材・低粗利）。高粗利カテゴリを伸ばせる店が狙い目。</div>
+        </div>
+      </div>
 
       <div className="kpis">
         <div className="kpi"><div className="k"><Icon name="MessageSquareText" size={14} />平均媒体評価</div><div className="v">{avg.toFixed(2)}</div><div className="d"><Stars value={avg} /></div></div>

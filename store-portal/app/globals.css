@@ -1238,3 +1238,56 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .hm-sugg-item { flex-wrap: wrap; }
   .hm-sugg-nm { min-width: 0; width: 100%; }
 }
+
+/* ===== カテゴリミックス分析（catmix） ===== */
+.cm-ala { --c: var(--trs0); } /* アラカルト=青 */
+.cm-lun { --c: var(--trs1); } /* ランチ=橙 */
+.cm-enk { --c: var(--trs2); } /* 宴会=aqua */
+.cm-tab { --c: var(--trs3); } /* 食べ放題=黄 */
+.cm-nom { --c: var(--trs4); } /* 飲み放題=マゼンタ */
+
+.cm-sum-h { font-weight: 700; font-size: 13px; }
+.cm-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 8px; }
+.cm-leg-i { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); }
+.cm-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+
+/* 積み上げバー */
+.cm-stack { display: flex; width: 100%; height: 22px; border-radius: 5px; overflow: hidden; background: var(--surface2); gap: 2px; }
+.cm-stack-lg { height: 30px; }
+.cm-seg { background: var(--c); height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; min-width: 0; cursor: default; }
+.cm-stack-lg .cm-seg { font-size: 11.5px; }
+
+/* カテゴリ別統計 */
+.cm-catstat { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+.cm-cs { background: var(--surface); border: 1px solid var(--card-bd); border-radius: 8px; padding: 10px; }
+.cm-cs-h { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.cm-cs-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.cm-cs-row b { font-size: 13px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.cm-cs-row b.lo { color: var(--ok); } .cm-cs-row b.hi { color: var(--crit); }
+.cm-cs-bar { height: 6px; background: var(--surface2); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+.cm-cs-bar i { display: block; height: 100%; background: var(--muted); border-radius: 3px; }
+.cm-cs-bar i.lo { background: var(--ok); } .cm-cs-bar i.hi { background: var(--crit); }
+.cm-sum-read { margin-top: 14px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--card-bd); border-radius: 8px; font-size: 12.5px; line-height: 1.7; }
+.cm-sum-read b.ok { color: var(--ok); } .cm-sum-read b.bad { color: var(--crit); }
+
+/* タイプ分布チップ */
+.cm-types { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-type-chip { border: 1px solid var(--card-bd); background: var(--surface); color: var(--muted); border-radius: 20px; padding: 6px 14px; font-size: 12px; cursor: pointer; }
+.cm-type-chip b { color: var(--fg); margin-left: 4px; }
+.cm-type-chip.on { background: var(--trs0); border-color: var(--trs0); color: #fff; }
+.cm-type-chip.on b { color: #fff; }
+
+/* 店舗別リスト */
+.cm-list { display: flex; flex-direction: column; }
+.cm-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(200px, 2.2fr) 24px; gap: 12px; align-items: center; padding: 9px 6px; border: none; border-bottom: 1px solid var(--line); background: transparent; text-align: left; width: 100%; color: var(--fg); font: inherit; cursor: pointer; }
+.cm-row:hover { background: var(--surface); }
+.cm-row > svg { color: var(--faint); }
+.cm-row:hover > svg { color: var(--trs0); }
+.cm-nm { font-size: 13px; font-weight: 600; min-width: 0; }
+.cm-nm small { display: block; font-weight: 400; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+
+@media (max-width: 700px) {
+  .cm-catstat { grid-template-columns: repeat(2, 1fr); }
+  .cm-row { grid-template-columns: 1fr auto; grid-template-areas: "nm go" "stack stack"; row-gap: 7px; }
+  .cm-nm { grid-area: nm; } .cm-row > .cm-stack { grid-area: stack; } .cm-row > svg { grid-area: go; }
+}

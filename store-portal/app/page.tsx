@@ -24,6 +24,7 @@ import PortfolioMap from "@/components/pages/PortfolioMap";
 import TrendPage from "@/components/pages/TrendPage";
 import YoyBreakdown from "@/components/pages/YoyBreakdown";
 import Heatmap from "@/components/pages/Heatmap";
+import CatMix from "@/components/pages/CatMix";
 import StoreAlerts from "@/components/pages/StoreAlerts";
 import CouponPromo from "@/components/pages/CouponPromo";
 import Campaigns from "@/components/pages/Campaigns";
@@ -168,6 +169,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "trend": return <TrendPage />;
       case "yoybreak": return <YoyBreakdown />;
       case "heatmap": return <Heatmap />;
+      case "catmix": return <CatMix />;
       case "storealert": return <StoreAlerts />;
       case "coupon": return <CouponPromo />;
       case "drawings": return <Drawings />;

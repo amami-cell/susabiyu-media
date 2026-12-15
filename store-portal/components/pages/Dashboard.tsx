@@ -1,5 +1,8 @@
 "use client";
+import { useMemo } from "react";
 import { useStore } from "@/lib/store";
+import { computeInsights, PROMO_MLABEL } from "@/lib/insights";
+import type { CouponPromo as CP } from "@/lib/types";
 import { Icon } from "../Icon";
 import { Stars } from "../Stars";
 import GlobalSearch from "../GlobalSearch";
@@ -27,6 +30,7 @@ export default function Dashboard() {
   const notices = useStore((s) => s.collections.notices) ?? [];
   const campaigns = useStore((s) => s.collections.campaigns) ?? [];
   const coupons = useStore((s) => s.collections.couponPromo) ?? [];
+  const insightGroups = useMemo(() => computeInsights(coupons as CP[]), [coupons]);
 
   // 販促サマリー（当月）
   const pMonth = COUPON_MONTHS[COUPON_MONTHS.length - 1];
@@ -68,6 +72,26 @@ export default function Dashboard() {
       </div>
 
       <GlobalSearch />
+
+      {insightGroups.length > 0 && (
+        <div className="card dins">
+          <div className="dins-h"><span className="emoji">🔔</span>気になる数字（{PROMO_MLABEL}時点・自動検知）<span className="dins-hint">クリックで店舗360°</span></div>
+          <div className="dins-grid">
+            {insightGroups.map((g) => (
+              <div key={g.key} className="dins-grp">
+                <div className="dins-cat">{g.title}</div>
+                {g.items.map((it, i) => (
+                  <button key={it.cd + i} className="dins-row" onClick={() => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: it.cd }))}>
+                    <span className={`spot-dot ${it.tier}`} />
+                    <span className="dins-nm">{it.name}</span>
+                    <span className={`dins-v${it.tier === "crit" ? " bad" : ""}`}>{it.val}</span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="kpis">
         <div className="kpi"><div className="k"><Icon name="MessageSquareText" size={14} />平均媒体評価</div><div className="v">{avg.toFixed(2)}</div><div className="d"><Stars value={avg} /></div></div>

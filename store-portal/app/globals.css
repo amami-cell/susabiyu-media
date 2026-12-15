@@ -1081,3 +1081,17 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .tr-tip-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 1px 0; }
 .tr-tip-row b { color: var(--fg); font-variant-numeric: tabular-nums; }
 .tr-tip-nm { flex: 1; min-width: 0; margin-right: 8px; }
+
+/* ===== ダッシュボード「気になる数字」常設パネル ===== */
+.dins { padding: 14px 16px; }
+.dins-h { font-size: 14px; font-weight: 800; color: var(--fg); display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.dins-h .emoji { font-size: 15px; }
+.dins-hint { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 500; }
+.dins-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 20px; }
+@media (max-width: 860px) { .dins-grid { grid-template-columns: 1fr; } }
+.dins-cat { font-size: 11.5px; font-weight: 700; color: var(--fg); padding: 2px 0 4px; border-bottom: 1px solid var(--line); margin-bottom: 3px; }
+.dins-row { width: 100%; display: flex; align-items: center; gap: 8px; background: none; border: none; padding: 6px 4px; cursor: pointer; color: var(--fg); border-radius: 7px; }
+.dins-row:hover { background: var(--surface2); }
+.dins-nm { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dins-v { font-size: 12px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dins-v.bad { color: var(--crit); }

@@ -179,7 +179,7 @@ body {
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid transparent;
   background: #fff; transition: background-color .15s, color .15s, border-color .15s; font-family: inherit; }
-.chip .n { opacity: .7; margin-left: 5px; font-variant-numeric: tabular-nums; }
+.chip .n { opacity: 1; margin-left: 5px; font-variant-numeric: tabular-nums; }
 .chip.on { background: var(--slate800); color: #fff; border-color: var(--slate800); }
 .chip.c-purple { border-color: #ddd6fe; color: #6d28d9; } .chip.c-red { border-color: #fecaca; color: #b91c1c; }
 .chip.c-blue { border-color: #bfdbfe; color: #1d4ed8; } .chip.c-green { border-color: #bbf7d0; color: #15803d; }
@@ -491,7 +491,8 @@ body:has(.app[data-apptheme="ai-dark"]) {
 /* a11y: ダークのプライマリボタン地は白文字が通る濃さに（.sec=白地とゴールドCTAは除外） */
 .app[data-apptheme="ai-dark"] .btn:not(.sec),
 .app[data-apptheme="ai-dark"] .cp-save,
-.app[data-apptheme="ai-dark"] .np-suggest { background: #2f6cb0; }
+.app[data-apptheme="ai-dark"] .np-suggest,
+.app[data-apptheme="ai-dark"] .dsr-hcat-bar button.active { background: #2f6cb0; border-color: #2f6cb0; }
 .app[data-apptheme="ai-dark"] .update-banner .btn { background: var(--gold); }
 .app[data-apptheme="ai-dark"] .np-badge.tgt { color: #d6c4fb; }
 
@@ -533,6 +534,12 @@ body:has(.app[data-apptheme="ai-dark"]) {
 
 /* チップ（選択中＝明色反転を回避）*/
 .app[data-apptheme="ai-dark"] .chip.on { background: #e6e9ef; color: #0c111a; border-color: #e6e9ef; }
+/* a11y: ダークでのカテゴリチップ色は明色トークン（暗色カードで≥4.5） */
+.app[data-apptheme="ai-dark"] .chip.c-purple { color: var(--purple); border-color: #473a68; }
+.app[data-apptheme="ai-dark"] .chip.c-red { color: var(--crit); border-color: #5a3232; }
+.app[data-apptheme="ai-dark"] .chip.c-blue { color: var(--blue); border-color: #2e4668; }
+.app[data-apptheme="ai-dark"] .chip.c-green { color: var(--ok); border-color: #2a4a35; }
+.app[data-apptheme="ai-dark"] .chip.c-amber { color: var(--warn); border-color: #5a4720; }
 .app[data-apptheme="ai-dark"] .sp.x,
 .app[data-apptheme="ai-dark"] .sp.n { background: #28323f; color: #aab4c2; }
 
@@ -845,6 +852,10 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .dsr-basis.b-プール { background: color-mix(in srgb, var(--blue, #257de0) 16%, transparent); color: var(--blue, #257de0); }
 .dsr-basis.b-推計 { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
 .dsr-basis.b-店別 { background: color-mix(in srgb, var(--purple, #8a63d2) 18%, transparent); color: var(--purple, #8a63d2); }
+/* a11y: ライトでは淡色タイル上の文字を濃くしてAA達成（ダークは明色トークンのまま） */
+.app[data-apptheme="ai"] .dsr-basis.b-内包 { color: #0d5226; }
+.app[data-apptheme="ai"] .dsr-basis.b-推計 { color: #7e3c06; }
+.app[data-apptheme="ai"] .dsr-basis.b-店別 { color: #5a22b0; }
 .dsr-hodai-note { font-size: 10.5px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
 .dsr-zero { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
 .dsr-zero-h { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; color: var(--fg); }
@@ -1533,7 +1544,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .pcal-nm small { font-weight: 400; font-size: 10px; color: var(--muted); }
 .pcal-cell { background: var(--surface2); border-radius: 3px; min-height: 26px; display: flex; align-items: center; }
 .pcal-bar { display: flex; align-items: center; justify-content: flex-start; height: 100%; width: calc(100% + 2px); margin: 0 -1px; border-radius: 3px; font-size: 9.5px; font-weight: 700; color: #fff; padding-left: 5px; white-space: nowrap; overflow: visible; }
-.pcal-bar.run { background: var(--trs0); } .pcal-bar.plan { background: var(--trs2); } .pcal-bar.end { background: var(--faint); }
+.pcal-bar.run { background: #1f6fd0; } .pcal-bar.plan { background: var(--trs2); } .pcal-bar.end { background: var(--faint); }
 
 .pcal-cov { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .pcal-cov-h { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
@@ -1553,7 +1564,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
 /* ===== 成功施策の横展開（crossdeploy） ===== */
 .xd-card { }
 .xd-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.xd-type { font-size: 14px; font-weight: 800; padding: 3px 12px; border-radius: 14px; background: var(--trs0); color: #fff; }
+.xd-type { font-size: 14px; font-weight: 800; padding: 3px 12px; border-radius: 14px; background: #1f6fd0; color: #fff; }
 .xd-angle { font-size: 12px; color: var(--muted); }
 .xd-model { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 11px; background: var(--ok-bg); border-radius: 9px; }
 .xd-model-k { font-size: 11.5px; font-weight: 700; color: var(--ok); }

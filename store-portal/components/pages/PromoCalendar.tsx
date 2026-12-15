@@ -74,7 +74,7 @@ export default function PromoCalendar() {
       <div className="card">
         <div className="cm-sum-h" style={{ marginBottom: 10 }}>🗓️ 施策タイムライン</div>
         {cols.length ? (
-          <div className="pcal-scroll">
+          <div className="pcal-scroll" tabIndex={0} role="group" aria-label="販促カレンダー（横スクロール）">
             <div className="pcal" style={{ gridTemplateColumns: `180px repeat(${cols.length}, minmax(44px, 1fr))` }}>
               <div className="pcal-corner" />
               {cols.map((m) => <div key={m} className="pcal-colh">{mLabel(m).label}</div>)}

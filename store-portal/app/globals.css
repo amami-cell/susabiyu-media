@@ -1169,3 +1169,72 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .yb-rank { grid-area: rank; } .yb-nm { grid-area: nm; } .yb-bars { grid-area: bars; } .yb-metrics { grid-area: metrics; text-align: left; } .yb-go { grid-area: go; }
   .yb-split { justify-content: flex-start; }
 }
+
+/* ===== 稼働ヒートマップ（heatmap） ===== */
+.hm-sum-h { font-weight: 700; font-size: 13px; }
+.hm-sum-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 20px; align-items: center; margin-top: 12px; }
+.hm-sum-bars { display: flex; gap: 8px; align-items: flex-end; height: 110px; }
+.hm-gbar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; }
+.hm-gbar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; background: var(--surface2); border-radius: 4px 4px 0 0; overflow: hidden; }
+.hm-gbar-track i { width: 100%; background: var(--trs0); border-radius: 4px 4px 0 0; display: block; }
+.hm-gbar.weak .hm-gbar-track i { background: var(--crit); }
+.hm-gbar.strong .hm-gbar-track i { background: var(--ok); }
+.hm-gbar-x { font-size: 11px; color: var(--muted); }
+.hm-gbar.weak .hm-gbar-x, .hm-gbar.strong .hm-gbar-x { font-weight: 700; color: var(--fg); }
+.hm-sum-read { font-size: 12.5px; line-height: 1.6; }
+.hm-sum-kv { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.hm-sum-kv span { font-size: 11px; color: var(--muted); width: 32px; }
+.hm-sum-kv b { font-size: 15px; } .hm-sum-kv b.down { color: var(--crit); } .hm-sum-kv b.up { color: var(--ok); }
+.hm-sum-read p { margin: 8px 0 0; color: var(--muted); }
+.hm-sum-read p b { color: var(--fg); }
+
+/* セグメント切替 */
+.hm-seg { display: inline-flex; border: 1px solid var(--card-bd); border-radius: 7px; overflow: hidden; }
+.hm-seg button { border: none; background: transparent; color: var(--muted); font-size: 12px; padding: 6px 12px; cursor: pointer; }
+.hm-seg button.on { background: var(--trs0); color: #fff; font-weight: 700; }
+
+/* カラースケール凡例 */
+.hm-scale { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--muted); }
+.hm-scale-bar { width: 90px; height: 10px; border-radius: 5px; display: inline-block; }
+.hm-scale-bar[data-theme="ai"] { background: linear-gradient(90deg, #e9f2fe, #15579f); }
+.hm-scale-bar[data-theme="ai-dark"] { background: linear-gradient(90deg, #222c3c, #7ab3f4); }
+
+/* ヒートマップ本体 */
+.hm-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.hm-grid { display: grid; gap: 3px; grid-template-columns: minmax(104px, 1.15fr) repeat(var(--cols), minmax(0, 1fr)); }
+.hm-corner { }
+.hm-colh { font-size: 11px; color: var(--muted); text-align: center; font-weight: 600; padding-bottom: 2px; align-self: end; }
+.hm-rowh { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--fg); background: transparent; border: none; cursor: pointer; text-align: left; padding: 0 8px 0 2px; min-width: 0; font-family: inherit; }
+.hm-rowh span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-rowh:hover span { text-decoration: underline; }
+.hm-ini { width: 6px; height: 6px; border-radius: 50%; background: var(--trs0); flex: none; }
+.hm-cell { height: 34px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .08s; }
+.hm-cell:hover { transform: scale(1.06); outline: 2px solid var(--fg); outline-offset: -2px; z-index: 2; }
+.hm-cell.weak { box-shadow: inset 0 0 0 2px rgba(255,255,255,.9); }
+.app[data-apptheme="ai"] .hm-cell.weak { box-shadow: inset 0 0 0 2px rgba(11,30,51,.55); }
+
+/* ツールチップ */
+.hm-tip { position: fixed; z-index: 60; background: var(--card); border: 1px solid var(--card-bd); border-radius: 8px; padding: 8px 10px; font-size: 11px; line-height: 1.5; color: var(--muted); box-shadow: 0 8px 24px rgba(0,0,0,.28); pointer-events: none; max-width: 260px; white-space: pre-line; }
+.hm-tip .hm-tip-h { font-weight: 700; color: var(--fg); font-size: 12px; margin-bottom: 2px; }
+
+/* サジェスト */
+.hm-sugg { display: flex; flex-direction: column; gap: 2px; }
+.hm-sugg-item { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border: none; border-bottom: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; width: 100%; color: var(--fg); font: inherit; }
+.hm-sugg-item:hover { background: var(--surface); }
+.hm-sugg-item > svg { color: var(--faint); flex: none; }
+.hm-sugg-item:hover > svg { color: var(--trs0); }
+.hm-sugg-nm { font-size: 13px; font-weight: 600; min-width: 128px; flex: none; }
+.hm-sugg-body { font-size: 12px; color: var(--muted); flex: 1; }
+.hm-sugg-body b { color: var(--fg); font-weight: 700; }
+.hm-sugg-body b.down { color: var(--crit); }
+.hm-sugg-body em { font-style: normal; color: var(--faint); }
+
+@media (max-width: 700px) {
+  .hm-sum-grid { grid-template-columns: 1fr; gap: 14px; }
+  .hm-grid { grid-template-columns: minmax(78px, 1fr) repeat(var(--cols), minmax(0, 1fr)); gap: 2px; }
+  .hm-cell { height: 30px; font-size: 9.5px; border-radius: 3px; }
+  .hm-rowh { font-size: 10.5px; padding: 0 3px 0 1px; }
+  .hm-colh { font-size: 10px; }
+  .hm-sugg-item { flex-wrap: wrap; }
+  .hm-sugg-nm { min-width: 0; width: 100%; }
+}

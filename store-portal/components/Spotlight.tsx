@@ -28,7 +28,8 @@ const SUGG_BY_CD: Record<string, Suggestion> = Object.fromEntries(buildSuggestio
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
-const norm = (s: string) => s.toLowerCase().replace(/[\s　]/g, "");
+// 小文字化＋空白除去＋カタカナ→ひらがな統一（かな揺れ吸収）
+const norm = (s: string) => s.toLowerCase().replace(/[\s　]/g, "").replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 // 指標ワード → 全店ランキング（FW＋全分析インデックス由来・cdキー）
 type Metric = {
@@ -81,6 +82,64 @@ function parseThreshold(q: string): { num: number; cmp: "ge" | "le" | "gt" | "lt
 }
 const passThreshold = (v: number, t: { num: number; cmp: string }) => t.cmp === "ge" ? v >= t.num : t.cmp === "le" ? v <= t.num : t.cmp === "gt" ? v > t.num : v < t.num;
 const CMP_LABEL: Record<string, string> = { ge: "以上", le: "以下", gt: "超", lt: "未満" };
+
+// キーワード一致スコア：完全一致＞「入力がキーを含む」＞「キーが入力を含む（部分）」
+function matchScore(keys: string[], nt: string): number {
+  let best = 0;
+  for (const k of keys) {
+    const nk = norm(k);
+    if (nk === nt) best = Math.max(best, 10000 + nk.length);
+    else if (nt.includes(nk)) best = Math.max(best, 1000 + nk.length);
+    else if (nk.includes(nt)) best = Math.max(best, nk.length);
+  }
+  return best;
+}
+function bestMetric(nt: string): Metric | null {
+  let md: Metric | null = null, sc = 0;
+  for (const m of METRICS) { const s = matchScore(m.keys, nt); if (s > sc) { sc = s; md = m; } }
+  return md;
+}
+
+// ===== 複合条件（AND）検索 =====
+type Pred = { id: string; keys: string[]; label: string; test: (cd: string) => boolean };
+const PREDICATES: Pred[] = [
+  { id: "decline", keys: ["前年割れ", "前年割", "割れ", "前年マイナス", "前年割れ店"], label: "前年割れ", test: (cd) => { const s = snapOf(cd); return !!s && s.yoySales != null && s.yoySales < 100; } },
+  { id: "grow", keys: ["前年超", "前年プラス", "成長中", "伸びている店"], label: "前年超", test: (cd) => { const s = snapOf(cd); return !!s && s.yoySales != null && s.yoySales >= 100; } },
+  { id: "new", keys: ["新店", "再開", "非連続"], label: "新店・非連続", test: (cd) => !!SCORE_BY_CD[cd]?.disc },
+  { id: "ini", keys: ["イニシエート", "主要店", "ini"], label: "イニシエート", test: (cd) => !!FW_STORE_BY_CD[cd]?.ini },
+  { id: "group", keys: ["グループ店", "グループ会社"], label: "グループ店", test: (cd) => !FW_STORE_BY_CD[cd]?.ini },
+];
+type Thr = { num: number; cmp: "ge" | "le" | "gt" | "lt" };
+type Cond =
+  | { kind: "metric"; m: Metric; thr?: Thr; neg: boolean }
+  | { kind: "catType"; t: CmType; neg: boolean }
+  | { kind: "pred"; p: Pred; neg: boolean };
+function resolveToken(tok: string): Cond | null {
+  let t = tok.trim(); if (!t) return null;
+  let neg = false;
+  if (/^(非|[!！]|not)/i.test(t)) { neg = true; t = t.replace(/^(非|[!！]|not)/i, ""); }
+  if (/(でない|じゃない|以外)$/.test(t)) { neg = true; t = t.replace(/(でない|じゃない|以外)$/, ""); }
+  const nt = norm(t); if (!nt) return null;
+  for (const p of PREDICATES) if (p.keys.some((k) => norm(k) === nt || nt.includes(norm(k)))) return { kind: "pred", p, neg };
+  if (nt.includes("型")) { const ct = CM_TYPES.find((x) => norm(x).includes(nt) || nt.includes(norm(x))); if (ct) return { kind: "catType", t: ct, neg }; }
+  const md = bestMetric(nt);
+  if (md) { const th = parseThreshold(t); return { kind: "metric", m: md, thr: th ?? undefined, neg }; }
+  return null;
+}
+function condLabel(c: Cond): string {
+  const n = c.neg ? "非" : "";
+  if (c.kind === "pred") return n + c.p.label;
+  if (c.kind === "catType") return n + c.t;
+  const base = c.m.label.replace(/が高い店|の店/, "");
+  return n + (c.thr ? `${base}${c.thr.num}${c.m.unit ?? ""}${CMP_LABEL[c.thr.cmp]}` : base);
+}
+function condPass(c: Cond, cd: string): boolean {
+  let ok: boolean;
+  if (c.kind === "pred") ok = c.p.test(cd);
+  else if (c.kind === "catType") ok = CAT_BY_CD[cd]?.type === c.t;
+  else { const v = c.m.val(cd); ok = v != null && (!c.thr || passThreshold(v, c.thr)); }
+  return c.neg ? !ok : ok;
+}
 
 const STORE_IDX = FW_STORES.map((s) => ({ cd: s.cd, name: s.name, ini: s.ini, snap: FW_SNAPSHOTS[s.cd] ?? null, key: norm(s.name) }));
 const PROMO_MONTH = latestPromoMonth();
@@ -202,18 +261,32 @@ export default function Spotlight() {
         if (n.t.includes(query) || norm(n.t).includes(nq)) out.push({ kind: "page", key: n.k, label: n.t, icon: n.icon, run: () => go(n.k) });
       }
     }
+    // 複合条件（AND）：空白・「かつ」等で区切った各トークンを条件化
+    const tokens = query.split(/[\s　,、・＋&＆]+|かつ|and/i).map((t) => t.trim()).filter(Boolean);
+    const conds = tokens.length > 1 ? tokens.map(resolveToken).filter((c): c is Cond => !!c) : [];
+    const compound = conds.length >= 2;
+
     // 店舗タイプ（カテゴリミックス）：「型」を含む時のみ（宴会型／飲み放題型 など）
-    const typeMatch = nq && nq.includes("型") ? (CM_TYPES.find((t) => norm(t).includes(nq) || nq.includes(norm(t))) ?? null) : null;
-    // 指標ランキング（しきい値対応）：最長一致のキーを持つ指標を採用
-    let metricDef: Metric | null = null, metricLen = 0;
-    if (nq) for (const m of METRICS) {
-      let len = 0;
-      for (const k of m.keys) { const nk = norm(k); if (nk.includes(nq) || nq.includes(nk)) len = Math.max(len, nk.length); }
-      if (len > metricLen) { metricLen = len; metricDef = m; }
-    }
+    const typeMatch = !compound && nq && nq.includes("型") ? (CM_TYPES.find((t) => norm(t).includes(nq) || nq.includes(norm(t))) ?? null) : null;
+    // 指標ランキング（しきい値対応）：完全一致優先で指標を採用
+    const metricDef: Metric | null = !compound && nq ? bestMetric(nq) : null;
     const thr = metricDef ? parseThreshold(query) : null;
 
-    if (typeMatch) {
+    if (compound) {
+      const sortCond = conds.find((c) => c.kind === "metric") as Extract<Cond, { kind: "metric" }> | undefined;
+      const sm = sortCond?.m ?? null;
+      const list = STORE_IDX.filter((s) => conds.every((c) => condPass(c, s.cd)))
+        .map((s) => ({ s, v: sm ? sm.val(s.cd) : (SCORE_BY_CD[s.cd]?.comp ?? null) }))
+        .filter((x) => !sm || x.v != null)
+        .sort((a, b) => { const av = a.v ?? -Infinity, bv = b.v ?? -Infinity; return (sm?.dir ?? "high") === "low" ? av - bv : bv - av; })
+        .slice(0, 20);
+      for (const { s, v } of list) {
+        const valText = sm && v != null ? sm.fmt(v) : (SCORE_BY_CD[s.cd] ? `偏差値 ${SCORE_BY_CD[s.cd].comp.toFixed(0)}` : "");
+        out.push({ kind: "metricStore", cd: s.cd, label: s.name, valText, bad: false, run: () => openStore(s.cd) });
+      }
+      title = `🔗 ${conds.map(condLabel).join(" ＋ ")}（${list.length}店該当）`;
+    }
+    else if (typeMatch) {
       const list = Object.values(CAT_BY_CD).filter((c) => c.type === typeMatch).sort((a, b) => b.nonAlaShare - a.nonAlaShare).slice(0, 12);
       for (const c of list) { const cd = c.cd as string; out.push({ kind: "metricStore", cd, label: c.name, valText: `非アラカルト ${c.nonAlaShare.toFixed(0)}%`, bad: false, run: () => openStore(cd) }); }
       title = `🧩 ${typeMatch}の店（非アラカルト比率が高い順）`;
@@ -376,9 +449,9 @@ export default function Spotlight() {
                     {["偏差値", "粗利率", "原価率", "前年割れ", "客単価要因", "宴会", "飲み放題", "弱い曜日", "改善", "悪化", "販促ROI", "全社"].map((c) => <button key={c} className="spot-chip" onClick={() => setQ(c)}>{c}</button>)}
                   </div>
                   <div className="spot-chips" style={{ marginTop: 6 }}>
-                    {["偏差値60以上", "原価率32%以上", "前年95%未満", "宴会型", "飲み放題型"].map((c) => <button key={c} className="spot-chip spot-chip-alt" onClick={() => setQ(c)}>{c}</button>)}
+                    {["偏差値60以上", "原価率32%以上", "前年95%未満", "宴会型", "宴会型 原価率28以上", "前年割れ 偏差値50未満", "イニシエート 改善"].map((c) => <button key={c} className="spot-chip spot-chip-alt" onClick={() => setQ(c)}>{c}</button>)}
                   </div>
-                  <div className="spot-hint-note">店名・指標・<b>しきい値</b>（例「偏差値60以上」）・<b>タイプ</b>（宴会型）・<b>全社</b>サマリーまで横断。<b>⌘K</b>／<b>/</b>起動・<b>↑↓</b>移動・<b>Enter</b>開く・<b>Esc</b>閉じる。</div>
+                  <div className="spot-hint-note"><b>複数条件のAND検索</b>（例「宴会型 原価率28以上」「前年割れ 偏差値50未満」）・<b>しきい値</b>・<b>タイプ</b>・<b>全社</b>まで横断。「非」で除外（例「非イニシエート」）。<b>⌘K</b>／<b>/</b>起動・<b>↑↓</b>移動・<b>Enter</b>開く。</div>
                 </div>
               )}
               {q.trim() && rows.length === 0 && <div className="spot-empty">該当なし。店名や「原価率」「前年割れ」「粗利率」「販促ROI」などで検索してください。</div>}

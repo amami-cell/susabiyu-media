@@ -1356,3 +1356,17 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .sc-cell { grid-column: span 1; }
   .sc-go { display: none; }
 }
+
+/* ===== ダッシュボード常設スコアカード（dscore） ===== */
+.dscore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; }
+.dscore-ch { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+.dscore-ch.up { color: var(--ok); } .dscore-ch.down { color: var(--crit); }
+.dscore-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 6px; border: none; border-bottom: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer; color: var(--fg); font: inherit; }
+.dscore-row:hover { background: var(--surface); }
+.dscore-nm { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dscore-tag { font-size: 10.5px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+.dscore-tag.best { background: var(--ok-bg); color: var(--ok); }
+.dscore-tag.worst { background: var(--crit-bg); color: var(--crit); }
+.dscore-v { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 40px; text-align: right; }
+.dscore-v.up { color: var(--ok); } .dscore-v.down { color: var(--crit); }
+@media (max-width: 700px) { .dscore-grid { grid-template-columns: 1fr; gap: 10px; } }

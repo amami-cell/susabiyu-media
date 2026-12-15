@@ -11,6 +11,9 @@ import { COUPON_MONTHS } from "@/lib/couponData";
 import { ABC_REAL, ABC_STORES } from "@/lib/abcReal";
 import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
+import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, type ScMetricKey } from "@/lib/scorecard";
+
+const SC_KEYS: ScMetricKey[] = ["sales", "yoyS", "yoyK", "cost", "tanka"];
 
 const normName = (s: string) => s.replace(/[\s　]/g, "");
 const abcMatch = (name: string) => ABC_STORES.find((a) => normName(a) === normName(name)) ?? name;
@@ -31,6 +34,17 @@ export default function Dashboard() {
   const campaigns = useStore((s) => s.collections.campaigns) ?? [];
   const coupons = useStore((s) => s.collections.couponPromo) ?? [];
   const insightGroups = useMemo(() => computeInsights(coupons as CP[]), [coupons]);
+
+  // 全店スコアカード（イニシエート店・総合偏差値）
+  const scoreRows = useMemo(() => {
+    const ini = computeScorecard().filter((r) => r.ini).map((r) => ({ r, comp: composite(r, SC_KEYS) }));
+    ini.sort((a, b) => b.comp - a.comp);
+    return ini;
+  }, []);
+  const scTop = scoreRows.slice(0, 3);
+  const scBottom = scoreRows.slice(-3).reverse();
+  const scClass = (d: number) => (d >= 60 ? "up" : d <= 42 ? "down" : "");
+  const openStore = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   // 販促サマリー（当月）
   const pMonth = COUPON_MONTHS[COUPON_MONTHS.length - 1];
@@ -87,6 +101,35 @@ export default function Dashboard() {
                     <span className={`dins-v${it.tier === "crit" ? " bad" : ""}`}>{it.val}</span>
                   </button>
                 ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 全店スコアカード常設 */}
+      {scoreRows.length >= 2 && (
+        <div className="card dscore">
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span><span className="emoji">📊</span>全店スコアカード（偏差値・ｲﾆｼｴｰﾄ{scoreRows.length}店）</span>
+            <span className="dins-hint" style={{ fontWeight: 400 }}>5指標を偏差値化した総合スコア（平均50）</span>
+            <span className="exp-bar" style={{ marginLeft: "auto" }}><button className="exp-btn" onClick={() => go("scorecard")}>全店スコアカード ›</button></span>
+          </h3>
+          <div className="dscore-grid">
+            {[{ title: "▲ 好調トップ3", rows: scTop, mode: "best" as const }, { title: "▼ 要注目ワースト3", rows: scBottom, mode: "worst" as const }].map((col) => (
+              <div key={col.mode} className="dscore-col">
+                <div className={`dscore-ch ${col.mode === "best" ? "up" : "down"}`}>{col.title}</div>
+                {col.rows.map(({ r, comp }) => {
+                  const sw = strengthWeak(r, SC_KEYS);
+                  const mk = sw ? (col.mode === "best" ? sw.best : sw.worst) : null;
+                  return (
+                    <button key={r.cd} className="dscore-row" onClick={() => openStore(r.cd)}>
+                      <span className="dscore-nm">{r.name.replace(/[\s　]/g, " ")}{r.disc ? <em className="sc-new">★新</em> : null}</span>
+                      {mk && <span className={`dscore-tag ${col.mode}`}>{col.mode === "best" ? "強み" : "弱み"}:{SC_METRIC_BY[mk].short}</span>}
+                      <span className={`dscore-v ${scClass(comp)}`}>{comp.toFixed(1)}</span>
+                    </button>
+                  );
+                })}
               </div>
             ))}
           </div>

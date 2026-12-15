@@ -37,6 +37,7 @@ export const NAV: NavEntry[] = [
   { k: "portfolio", icon: "Target", t: "店舗ポートフォリオ" },
   { k: "neighbor", icon: "Scale", t: "近隣比較" },
   { k: "coupon", icon: "Ticket", t: "媒体クーポン" },
+  { k: "promoeffect", icon: "TrendingUp", t: "施策効果測定" },
   { sec: "タスク" },
   { k: "storealert", icon: "TriangleAlert", t: "店舗アラート" },
   { k: "tasks", icon: "ListChecks", t: "タスク" },

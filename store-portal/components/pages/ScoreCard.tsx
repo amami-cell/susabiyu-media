@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
-  computeScorecard, composite, strengthWeak, SC_METRICS, SC_METRIC_BY, monthlyScoreMoM,
+  computeScorecard, composite, strengthWeak, SC_METRICS, SC_METRIC_BY, monthlyScoreMoM, monthlyScoreSeries,
   type ScMetricKey, type ScRow, type MoMEntry,
 } from "@/lib/scorecard";
+import { ABC_PERIOD_LABELS } from "@/lib/abcReal";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
@@ -44,6 +45,7 @@ export default function ScoreCard() {
 
   const all = useMemo(() => computeScorecard(), []);
   const mom = useMemo(() => monthlyScoreMoM(), []);
+  const series = useMemo(() => monthlyScoreSeries(), []);
   const keys = useMemo(() => ALL_KEYS.filter((k) => included.has(k)), [included]);
   const toggle = (k: ScMetricKey) => setIncluded((p) => { const n = new Set(p); if (n.has(k)) { if (n.size > 1) n.delete(k); } else n.add(k); return n; });
 
@@ -103,6 +105,7 @@ export default function ScoreCard() {
               <div className={`v ${scoreCls(selComp)}`}>{selComp.toFixed(1)}</div>
               {mom[selRow.cd] && <div className="sc-mom-line">月次スコア前月比 <MoMArrow e={mom[selRow.cd]} /></div>}
             </div>
+            {series[selRow.cd] && <div className="sc-trend"><span className="sc-trend-k">月次スコア推移（{ABC_PERIOD_LABELS[0]}〜{ABC_PERIOD_LABELS[ABC_PERIOD_LABELS.length - 1]}）</span><Spark data={series[selRow.cd]} big /></div>}
             <div className="sc-mlist">
               {SC_METRICS.map((m) => {
                 const inc = included.has(m.key); const d = selRow.dev[m.key]; const neutral = m.cont && selRow.disc;
@@ -143,7 +146,7 @@ export default function ScoreCard() {
 
         <div className="sc-table">
           <div className="sc-head">
-            <span>#</span><span className="sc-h-nm">店舗</span><span className="sc-h-comp">総合</span>
+            <span>#</span><span className="sc-h-nm">店舗</span><span className="sc-h-comp">総合</span><span className="sc-h-spark">月次推移</span>
             {SC_METRICS.map((m) => <span key={m.key} className={`sc-h-m${included.has(m.key) ? "" : " off"}`} title={m.label}>{m.short}</span>)}
             <span />
           </div>
@@ -152,6 +155,7 @@ export default function ScoreCard() {
               <span className="sc-rank">{i + 1}</span>
               <span className="sc-nm">{x.r.ini ? "◆ " : ""}{nm(x.r.name)}{x.r.disc ? <em className="sc-new">★新</em> : null}</span>
               <span className={`sc-comp ${scoreCls(x.comp)}`}>{x.comp.toFixed(1)}<MoMArrow e={mom[x.r.cd]} /></span>
+              <Spark data={series[x.r.cd]} />
               {SC_METRICS.map((m) => {
                 const neutral = m.cont && x.r.disc;
                 return <span key={m.key} className={`sc-cell${included.has(m.key) ? "" : " off"}`} style={neutral ? undefined : devStyle(theme, x.r.dev[m.key])} title={`${m.label}: ${neutral ? "新店のため中立" : x.r.dev[m.key].toFixed(1)}${x.r.raw[m.key] != null ? "（" + m.fmt(x.r.raw[m.key]!) + "）" : ""}`}>{neutral ? "—" : x.r.dev[m.key].toFixed(0)}</span>;
@@ -172,6 +176,31 @@ function MoMArrow({ e }: { e?: MoMEntry }) {
   const cls = up ? "up" : down ? "down" : "flat";
   const sym = up ? "▲" : down ? "▼" : "→";
   return <em className={`sc-mom ${cls}`} title={`月次スコア前月比：11月 ${e.cur.toFixed(1)} vs 10月 ${e.prev.toFixed(1)}`}>{sym}{Math.abs(e.delta).toFixed(1)}</em>;
+}
+
+function Spark({ data, big }: { data?: (number | null)[]; big?: boolean }) {
+  if (!data) return <span className="sc-spark-empty">—</span>;
+  const pts = data.map((v, i) => ({ i, v })).filter((p): p is { i: number; v: number } => p.v != null);
+  if (pts.length < 2) return <span className="sc-spark-empty">—</span>;
+  const W = 58, H = 20, P = 2.5;
+  // 系列の最小〜最大に自動スケールして形を強調（50が範囲内なら基準線を表示）
+  const vals = pts.map((p) => p.v);
+  const dmin = Math.min(...vals), dmax = Math.max(...vals);
+  const pad = (dmax - dmin) * 0.3 || 2;
+  const lo = dmin - pad, hi = dmax + pad;
+  const xs = (i: number) => P + (i / (data.length - 1)) * (W - 2 * P);
+  const ys = (v: number) => P + (1 - (v - lo) / (hi - lo)) * (H - 2 * P);
+  const d = pts.map((p, j) => `${j ? "L" : "M"}${xs(p.i).toFixed(1)} ${ys(p.v).toFixed(1)}`).join(" ");
+  const first = pts[0], last = pts[pts.length - 1];
+  const cls = last.v - first.v >= 0.3 ? "up" : last.v - first.v <= -0.3 ? "down" : "flat";
+  const show50 = lo <= 50 && 50 <= hi;
+  return (
+    <svg className={`sc-spark${big ? " sc-spark-lg" : ""}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="月次スコア推移">
+      {show50 && <line x1={P} y1={ys(50)} x2={W - P} y2={ys(50)} className="sc-spark-base" />}
+      <path d={d} className={`sc-spark-l ${cls}`} fill="none" />
+      <circle cx={xs(last.i)} cy={ys(last.v)} r={big ? 2.4 : 1.9} className={`sc-spark-dot ${cls}`} />
+    </svg>
+  );
 }
 
 function Radar({ row, keys, theme }: { row: ScRow; keys: ScMetricKey[]; theme: "ai" | "ai-dark" }) {

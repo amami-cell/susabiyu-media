@@ -103,6 +103,20 @@ function monthScores(mIdx: number): Map<string, number> {
   return out;
 }
 
+// 月次スコアの系列（各月の月次偏差値、データ無しは null）。cd キー。
+export function monthlyScoreSeries(): Record<string, (number | null)[]> {
+  const N = ABC_MONTHS_WITH_DATA;
+  const perMonth: Map<string, number>[] = [];
+  for (let m = 0; m < N; m++) perMonth.push(monthScores(m));
+  const out: Record<string, (number | null)[]> = {};
+  for (const name of ABC_STORES) {
+    const cd = ABC_NAME_TO_CD[normNm(name)];
+    if (!cd) continue;
+    out[cd] = perMonth.map((mm) => mm.get(name) ?? null);
+  }
+  return out;
+}
+
 export function monthlyScoreMoM(): Record<string, MoMEntry> {
   const last = ABC_MONTHS_WITH_DATA - 1; // 11月 index
   if (last < 1) return {};

@@ -1328,7 +1328,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
 
 /* ランキング表 */
 .sc-table { display: flex; flex-direction: column; }
-.sc-head, .sc-row { display: grid; grid-template-columns: 30px minmax(130px, 1.4fr) 56px repeat(5, minmax(0, 1fr)) 28px; gap: 5px; align-items: center; }
+.sc-head, .sc-row { display: grid; grid-template-columns: 28px minmax(118px, 1.3fr) 52px 64px repeat(5, minmax(0, 1fr)) 26px; gap: 5px; align-items: center; }
 .sc-head { padding: 0 4px 6px; font-size: 11px; color: var(--muted); font-weight: 600; }
 .sc-head span { text-align: center; } .sc-head .sc-h-nm { text-align: left; } .sc-head .sc-h-m.off { opacity: .35; }
 .sc-row { padding: 5px 4px; border: none; border-bottom: 1px solid var(--line); background: transparent; width: 100%; color: var(--fg); font: inherit; cursor: pointer; }
@@ -1385,3 +1385,16 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .sc-mom.up { color: var(--ok); } .sc-mom.down { color: var(--crit); } .sc-mom.flat { color: var(--faint); }
 .sc-mom-line { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
 .dscore-row .sc-mom { margin-right: 2px; }
+
+/* ===== 月次スコア スパークライン（sc-spark） ===== */
+.sc-h-spark { text-align: center; }
+.sc-spark { width: 58px; height: 20px; display: block; margin: 0 auto; overflow: visible; }
+.sc-spark-lg { width: 150px; height: 46px; }
+.sc-spark-base { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 2; }
+.sc-spark-l { stroke: var(--muted); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.sc-spark-l.up { stroke: var(--ok); } .sc-spark-l.down { stroke: var(--crit); } .sc-spark-l.flat { stroke: var(--muted); }
+.sc-spark-dot { fill: var(--muted); } .sc-spark-dot.up { fill: var(--ok); } .sc-spark-dot.down { fill: var(--crit); }
+.sc-spark-empty { color: var(--faint); font-size: 11px; text-align: center; display: block; }
+.sc-trend { margin-top: 12px; }
+.sc-trend-k { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+@media (max-width: 760px) { .sc-row > .sc-spark, .sc-row > .sc-spark-empty { display: none; } }

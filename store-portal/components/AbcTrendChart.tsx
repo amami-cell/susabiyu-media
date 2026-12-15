@@ -58,7 +58,7 @@ export default function AbcTrendChart({
       {/* 凡例（直接ラベル） */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", marginBottom: 10 }}>
         {cats.map((c) => (
-          <span key={c.key} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-secondary,#555)" }}>
+          <span key={c.key} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--muted)" }}>
             <span style={{ width: 11, height: 11, borderRadius: 3, background: c.color, display: "inline-block" }} />
             {c.label}
           </span>
@@ -72,8 +72,8 @@ export default function AbcTrendChart({
           const y = yFor(v);
           return (
             <g key={i}>
-              <line x1={mL} y1={y} x2={W - mR} y2={y} stroke="#e6e8ee" strokeWidth={1} />
-              <text x={mL - 8} y={y + 4} textAnchor="end" fontSize={11} fill="#8a8f9a">{fmtYen(v)}</text>
+              <line x1={mL} y1={y} x2={W - mR} y2={y} style={{ stroke: "var(--card-bd)" }} strokeWidth={1} />
+              <text x={mL - 8} y={y + 4} textAnchor="end" fontSize={11} style={{ fill: "var(--muted)" }}>{fmtYen(v)}</text>
             </g>
           );
         })}
@@ -106,21 +106,21 @@ export default function AbcTrendChart({
               {/* 選択月リング */}
               {isSel && !empty && (
                 <rect x={x - 2} y={yFor(totals[mi]) - 2} width={barW + 4} height={yFor(0) - yFor(totals[mi]) + 4}
-                      fill="none" stroke="#191919" strokeWidth={1.5} rx={3} />
+                      fill="none" style={{ stroke: "var(--fg)" }} strokeWidth={1.5} rx={3} />
               )}
               {/* 合計ラベル */}
               {!empty && (
                 <text x={cx} y={yFor(totals[mi]) - 6} textAnchor="middle" fontSize={10.5}
-                      fontWeight={isSel ? 700 : 400} fill="#333">{fmtYen(totals[mi])}</text>
+                      fontWeight={isSel ? 700 : 400} style={{ fill: "var(--fg)" }}>{fmtYen(totals[mi])}</text>
               )}
               {/* 月ラベル */}
               <text x={cx} y={H - mB + 20} textAnchor="middle" fontSize={11.5}
-                    fontWeight={isSel ? 700 : 400} fill={isSel ? "#191919" : "#666"}>{months[mi]}</text>
+                    fontWeight={isSel ? 700 : 400} style={{ fill: isSel ? "var(--fg)" : "var(--muted)" }}>{months[mi]}</text>
             </g>
           );
         })}
         {/* X軸 */}
-        <line x1={mL} y1={yFor(0)} x2={W - mR} y2={yFor(0)} stroke="#c9ccd4" strokeWidth={1} />
+        <line x1={mL} y1={yFor(0)} x2={W - mR} y2={yFor(0)} style={{ stroke: "var(--card-bd)" }} strokeWidth={1} />
       </svg>
 
       {/* ホバー内訳ツールチップ */}
@@ -128,7 +128,7 @@ export default function AbcTrendChart({
         <div style={{
           position: "absolute", left: `calc(${(hover.x / W) * 100}% )`, top: 24,
           transform: "translateX(-50%)", pointerEvents: "none",
-          background: "#fff", border: "1px solid #e2e4ea", borderRadius: 8,
+          background: "var(--card)", color: "var(--fg)", border: "1px solid var(--card-bd)", borderRadius: 8,
           boxShadow: "0 6px 20px rgba(0,0,0,.12)", padding: "8px 10px", fontSize: 12, zIndex: 5, minWidth: 150,
         }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>{months[hover.mi]} 売上 {fmtYen(totals[hover.mi])}</div>

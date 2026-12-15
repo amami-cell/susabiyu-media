@@ -13,24 +13,24 @@ export default function AbcNomiTest() {
   const [tanka, setTanka] = useState(1650); // 想定パック単価(円)
   const [riyo, setRiyo] = useState(50);     // 飲み放題利用率(%)
 
-  const td: React.CSSProperties = { padding: "7px 8px", fontSize: 12, borderBottom: "1px solid #eef0f4", textAlign: "right", fontVariantNumeric: "tabular-nums" };
-  const th: React.CSSProperties = { padding: "7px 8px", fontSize: 11.5, fontWeight: 600, color: "#555", textAlign: "right", borderBottom: "2px solid #e6e8ee", whiteSpace: "nowrap" };
+  const td: React.CSSProperties = { padding: "7px 8px", fontSize: 12, borderBottom: "1px solid var(--card-bd)", textAlign: "right", fontVariantNumeric: "tabular-nums" };
+  const th: React.CSSProperties = { padding: "7px 8px", fontSize: 11.5, fontWeight: 600, color: "var(--muted)", textAlign: "right", borderBottom: "2px solid var(--card-bd)", whiteSpace: "nowrap" };
 
   const slider: React.CSSProperties = { width: 180, verticalAlign: "middle" };
 
   return (
     <div>
       {/* パラメータ */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 28px", alignItems: "center", marginBottom: 14, padding: "10px 12px", background: "#f7f6fd", borderRadius: 10 }}>
-        <label style={{ fontSize: 12, color: "#444" }}>
-          想定パック単価：<b style={{ color: "#4b2fc7", fontSize: 14 }}>¥{tanka.toLocaleString()}</b>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "12px 28px", alignItems: "center", marginBottom: 14, padding: "10px 12px", background: "var(--surface2)", borderRadius: 10 }}>
+        <label style={{ fontSize: 12, color: "var(--muted)" }}>
+          想定パック単価：<b style={{ color: "var(--purple)", fontSize: 14 }}>¥{tanka.toLocaleString()}</b>
           <br /><input type="range" min={800} max={3000} step={50} value={tanka} onChange={(e) => setTanka(+e.target.value)} style={slider} />
         </label>
-        <label style={{ fontSize: 12, color: "#444" }}>
-          飲み放題 利用率：<b style={{ color: "#4b2fc7", fontSize: 14 }}>{riyo}%</b>
+        <label style={{ fontSize: 12, color: "var(--muted)" }}>
+          飲み放題 利用率：<b style={{ color: "var(--purple)", fontSize: 14 }}>{riyo}%</b>
           <br /><input type="range" min={10} max={100} step={5} value={riyo} onChange={(e) => setRiyo(+e.target.value)} style={slider} />
         </label>
-        <span style={{ fontSize: 11.5, color: "#888" }}>※ 推定パック売上＝お通し客数 × 利用率 × 単価。スライダーで条件を調整できます。</span>
+        <span style={{ fontSize: 11.5, color: "var(--muted)" }}>※ 推定パック売上＝お通し客数 × 利用率 × 単価。スライダーで条件を調整できます。</span>
       </div>
 
       <div style={{ overflowX: "auto" }}>
@@ -58,11 +58,11 @@ export default function AbcNomiTest() {
                   <td style={td}>{fmtYen(r.drinkCost)}</td>
                   <td style={td}>{fmtYen(r.drinkSales)}</td>
                   <td style={td}>{hasKyaku ? fmtYen(packRev) : "—"}</td>
-                  <td style={{ ...td, color: "#b01818", fontWeight: 600 }}>{r.drinkRate.toFixed(1)}%</td>
+                  <td style={{ ...td, color: "var(--crit)", fontWeight: 600 }}>{r.drinkRate.toFixed(1)}%</td>
                   <td style={td}>
                     {newRate == null
-                      ? <span style={{ color: "#999" }}>客数計上なし</span>
-                      : <b style={{ color: newRate <= 25 ? "#1f9254" : newRate <= 35 ? "#c98a00" : "#b01818", fontSize: 13 }}>{newRate.toFixed(1)}%</b>}
+                      ? <span style={{ color: "var(--faint)" }}>客数計上なし</span>
+                      : <b style={{ color: newRate <= 25 ? "var(--ok)" : newRate <= 35 ? "var(--warn)" : "var(--crit)", fontSize: 13 }}>{newRate.toFixed(1)}%</b>}
                   </td>
                 </tr>
               );

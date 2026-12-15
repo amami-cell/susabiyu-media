@@ -11,7 +11,7 @@ import { COUPON_MONTHS } from "@/lib/couponData";
 import { ABC_REAL, ABC_STORES } from "@/lib/abcReal";
 import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
-import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, type ScMetricKey } from "@/lib/scorecard";
+import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, monthlyScoreMoM, type ScMetricKey } from "@/lib/scorecard";
 import { computeYoyRows, yoyTotals } from "@/lib/yoyBreak";
 import { groupDowSummary, buildSuggestions } from "@/lib/heatmap";
 import { computeCatMix, groupCatStats, CM_CATS, CM_CAT_JP, CM_CAT_CLS } from "@/lib/catmix";
@@ -48,6 +48,7 @@ export default function Dashboard() {
     ini.sort((a, b) => b.comp - a.comp);
     return ini;
   }, []);
+  const scMom = useMemo(() => monthlyScoreMoM(), []);
   const scTop = scoreRows.slice(0, 3);
   const scBottom = scoreRows.slice(-3).reverse();
   const scClass = (d: number) => (d >= 60 ? "up" : d <= 42 ? "down" : "");
@@ -153,6 +154,7 @@ export default function Dashboard() {
                     <button key={r.cd} className="dscore-row" onClick={() => openStore(r.cd)}>
                       <span className="dscore-nm">{r.name.replace(/[\s　]/g, " ")}{r.disc ? <em className="sc-new">★新</em> : null}</span>
                       {mk && <span className={`dscore-tag ${col.mode}`}>{col.mode === "best" ? "強み" : "弱み"}:{SC_METRIC_BY[mk].short}</span>}
+                      {(() => { const e = scMom[r.cd]; if (!e) return null; const up = e.delta >= 0.05, down = e.delta <= -0.05; return <span className={`sc-mom ${up ? "up" : down ? "down" : "flat"}`} title={`月次スコア前月比：11月 ${e.cur.toFixed(1)} vs 10月 ${e.prev.toFixed(1)}`}>{up ? "▲" : down ? "▼" : "→"}{Math.abs(e.delta).toFixed(1)}</span>; })()}
                       <span className={`dscore-v ${scClass(comp)}`}>{comp.toFixed(1)}</span>
                     </button>
                   );

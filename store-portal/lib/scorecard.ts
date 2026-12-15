@@ -3,7 +3,8 @@
 //   ・標準化の母集団は「継続店（前年比≤160かつ非null）」に限定
 //   ・非連続店の前年比偏差値は中立50扱い（★新店バッジ）
 import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
-import { FW_STORE_BY_CD } from "@/lib/fwStores";
+import { FW_STORE_BY_CD, FW_STORES } from "@/lib/fwStores";
+import { ABC_REAL, ABC_STORES, ABC_MONTHS_WITH_DATA } from "@/lib/abcReal";
 
 export const ACTIVE_MIN = 3e7;
 export const YOY_DISC = 160; // 前年比がこれを超える＝非連続店（新店/再開）
@@ -67,6 +68,54 @@ export function computeScorecard(): ScRow[] {
 export function composite(row: ScRow, keys: ScMetricKey[]): number {
   if (!keys.length) return 50;
   return keys.reduce((a, k) => a + row.dev[k], 0) / keys.length;
+}
+
+// ===== 月次スコアの前月比（ABC実データ・イニシエート店） =====
+// 月次で追える3指標（売上規模・収益性(原価率逆)・単価力）だけで各月の偏差値を算出し、
+// 直近月 vs 前月の月次スコア差を返す。本体の5指標総合偏差値とは別物。
+export type MoMEntry = { cur: number; prev: number; delta: number };
+const normNm = (s: string) => s.replace(/[\s　]/g, "");
+const ABC_NAME_TO_CD = Object.fromEntries(FW_STORES.map((s) => [normNm(s.name), s.cd]));
+
+type MonthAgg = { sales: number; genritsu: number; tanka: number };
+function abcMonth(name: string, mIdx: number): MonthAgg | null {
+  const sy = ABC_REAL[name] as unknown as Record<string, { month: number; uriage: number; kyakusu: number; genkaritsu: number }[]>;
+  if (!sy) return null;
+  let u = 0, k = 0, costYen = 0;
+  for (const cat of Object.keys(sy)) {
+    const r = sy[cat]?.[mIdx];
+    if (r && r.uriage > 0) { u += r.uriage; k += r.kyakusu; costYen += r.uriage * (r.genkaritsu / 100); }
+  }
+  if (u <= 0 || k <= 0) return null;
+  return { sales: u, genritsu: (costYen / u) * 100, tanka: u / k };
+}
+
+function monthScores(mIdx: number): Map<string, number> {
+  const rows = ABC_STORES.map((name) => ({ name, a: abcMonth(name, mIdx) })).filter((x): x is { name: string; a: MonthAgg } => x.a != null);
+  const col = (f: (a: MonthAgg) => number) => meanSd(rows.map((r) => f(r.a)));
+  const sS = col((a) => a.sales), sG = col((a) => a.genritsu), sT = col((a) => a.tanka);
+  const dev = (x: number, st: { m: number; sd: number }, better: 1 | -1) => clampDev(50 + 10 * better * (x - st.m) / st.sd);
+  const out = new Map<string, number>();
+  for (const r of rows) {
+    const comp = (dev(r.a.sales, sS, 1) + dev(r.a.genritsu, sG, -1) + dev(r.a.tanka, sT, 1)) / 3;
+    out.set(r.name, comp);
+  }
+  return out;
+}
+
+export function monthlyScoreMoM(): Record<string, MoMEntry> {
+  const last = ABC_MONTHS_WITH_DATA - 1; // 11月 index
+  if (last < 1) return {};
+  const cur = monthScores(last), prev = monthScores(last - 1);
+  const out: Record<string, MoMEntry> = {};
+  for (const name of ABC_STORES) {
+    const c = cur.get(name), p = prev.get(name);
+    if (c == null || p == null) continue;
+    const cd = ABC_NAME_TO_CD[normNm(name)];
+    if (!cd) continue;
+    out[cd] = { cur: c, prev: p, delta: c - p };
+  }
+  return out;
 }
 
 // 強み・弱み（対象指標の中で偏差値が最大・最小）

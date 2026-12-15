@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
-  computeScorecard, composite, strengthWeak, SC_METRICS, SC_METRIC_BY,
-  type ScMetricKey, type ScRow,
+  computeScorecard, composite, strengthWeak, SC_METRICS, SC_METRIC_BY, monthlyScoreMoM,
+  type ScMetricKey, type ScRow, type MoMEntry,
 } from "@/lib/scorecard";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
@@ -43,6 +43,7 @@ export default function ScoreCard() {
   const [sel, setSel] = useState<string | null>(null);
 
   const all = useMemo(() => computeScorecard(), []);
+  const mom = useMemo(() => monthlyScoreMoM(), []);
   const keys = useMemo(() => ALL_KEYS.filter((k) => included.has(k)), [included]);
   const toggle = (k: ScMetricKey) => setIncluded((p) => { const n = new Set(p); if (n.has(k)) { if (n.size > 1) n.delete(k); } else n.add(k); return n; });
 
@@ -100,6 +101,7 @@ export default function ScoreCard() {
             <div className="sc-bigscore">
               <div className="k">総合偏差値{selRow.ini ? "・ｲﾆｼｴｰﾄ" : ""}{selRow.disc ? "・★新店" : ""}</div>
               <div className={`v ${scoreCls(selComp)}`}>{selComp.toFixed(1)}</div>
+              {mom[selRow.cd] && <div className="sc-mom-line">月次スコア前月比 <MoMArrow e={mom[selRow.cd]} /></div>}
             </div>
             <div className="sc-mlist">
               {SC_METRICS.map((m) => {
@@ -149,7 +151,7 @@ export default function ScoreCard() {
             <button key={x.r.cd} className={`sc-row${selRow?.cd === x.r.cd ? " on" : ""}`} onClick={() => setSel(x.r.cd)}>
               <span className="sc-rank">{i + 1}</span>
               <span className="sc-nm">{x.r.ini ? "◆ " : ""}{nm(x.r.name)}{x.r.disc ? <em className="sc-new">★新</em> : null}</span>
-              <span className={`sc-comp ${scoreCls(x.comp)}`}>{x.comp.toFixed(1)}</span>
+              <span className={`sc-comp ${scoreCls(x.comp)}`}>{x.comp.toFixed(1)}<MoMArrow e={mom[x.r.cd]} /></span>
               {SC_METRICS.map((m) => {
                 const neutral = m.cont && x.r.disc;
                 return <span key={m.key} className={`sc-cell${included.has(m.key) ? "" : " off"}`} style={neutral ? undefined : devStyle(theme, x.r.dev[m.key])} title={`${m.label}: ${neutral ? "新店のため中立" : x.r.dev[m.key].toFixed(1)}${x.r.raw[m.key] != null ? "（" + m.fmt(x.r.raw[m.key]!) + "）" : ""}`}>{neutral ? "—" : x.r.dev[m.key].toFixed(0)}</span>;
@@ -158,10 +160,18 @@ export default function ScoreCard() {
             </button>
           ))}
         </div>
-        <div className="tr-note">※ 偏差値＝各指標を平均50・標準偏差10に標準化（20〜80にクランプ）。原価率は低いほど高評価（逆向き）。<b>前年比（成長・集客）は継続店で標準化</b>し、前年比が取得不能/160%超の<b>★新店・再開店は中立50扱い</b>（強み/弱み判定からも除外）。総合は選択中の指標の平均。青＝平均超、赤＝平均未満。クリックで上のレーダーに反映、360°アイコンでドロワー。</div>
+        <div className="tr-note">※ 偏差値＝各指標を平均50・標準偏差10に標準化（20〜80にクランプ）。原価率は低いほど高評価（逆向き）。<b>前年比（成長・集客）は継続店で標準化</b>し、前年比が取得不能/160%超の<b>★新店・再開店は中立50扱い</b>（強み/弱み判定からも除外）。総合は選択中の指標の平均。青＝平均超、赤＝平均未満。クリックで上のレーダーに反映、360°アイコンでドロワー。<b>総合偏差値横の▲▼＝月次スコア前月比</b>（売上・収益性・単価の3指標をABC実データで月次偏差値化した11月vs10月差／イニシエート{Object.keys(mom).length}店のみ。前年比を含む5指標総合とは別物）。</div>
       </div>
     </div>
   );
+}
+
+function MoMArrow({ e }: { e?: MoMEntry }) {
+  if (!e) return null;
+  const up = e.delta >= 0.05, down = e.delta <= -0.05;
+  const cls = up ? "up" : down ? "down" : "flat";
+  const sym = up ? "▲" : down ? "▼" : "→";
+  return <em className={`sc-mom ${cls}`} title={`月次スコア前月比：11月 ${e.cur.toFixed(1)} vs 10月 ${e.prev.toFixed(1)}`}>{sym}{Math.abs(e.delta).toFixed(1)}</em>;
 }
 
 function Radar({ row, keys, theme }: { row: ScRow; keys: ScMetricKey[]; theme: "ai" | "ai-dark" }) {

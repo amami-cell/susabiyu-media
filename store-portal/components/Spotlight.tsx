@@ -11,15 +11,29 @@ import { computeRoi, DEFAULT_ROI, ROI_LABEL, latestPromoMonth } from "@/lib/roi"
 import { ABC_REAL, ABC_PERIOD } from "@/lib/abcReal";
 import { computeInsights } from "@/lib/insights";
 import type { CouponPromo as CP } from "@/lib/types";
+import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, monthlyScoreMoM, monthlyScoreSeries, type ScMetricKey } from "@/lib/scorecard";
+import { computeYoyRows, yoyType, YOY_TYPE_LABEL, type YoyRow } from "@/lib/yoyBreak";
+import { computeCatMix, CM_CATS, CM_CAT_JP, CM_TYPES, type CmStore, type CmType } from "@/lib/catmix";
+import { buildSuggestions, type Suggestion } from "@/lib/heatmap";
+
+// ===== 全分析の横断インデックス（モジュール初期化時に1回） =====
+const SC_KEYS5: ScMetricKey[] = ["sales", "yoyS", "yoyK", "cost", "tanka"];
+const SCORE_BY_CD: Record<string, { comp: number; sw: { best: ScMetricKey; worst: ScMetricKey } | null; disc: boolean }> =
+  Object.fromEntries(computeScorecard().map((r) => [r.cd, { comp: composite(r, SC_KEYS5), sw: strengthWeak(r, SC_KEYS5), disc: r.disc }]));
+const MOM_BY_CD = monthlyScoreMoM();
+const SERIES_BY_CD = monthlyScoreSeries();
+const YOY_BY_CD: Record<string, YoyRow> = Object.fromEntries(computeYoyRows({ activeOnly: true }).map((r) => [r.cd, r]));
+const CAT_BY_CD: Record<string, CmStore> = Object.fromEntries(computeCatMix().filter((c) => c.cd).map((c) => [c.cd as string, c]));
+const SUGG_BY_CD: Record<string, Suggestion> = Object.fromEntries(buildSuggestions().map((s) => [s.cd, s]));
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
 const norm = (s: string) => s.toLowerCase().replace(/[\s　]/g, "");
 
-// 指標ワード → 全店ランキング（FWスナップショット由来）
+// 指標ワード → 全店ランキング（FW＋全分析インデックス由来・cdキー）
 type Metric = {
-  id: string; keys: string[]; label: string; dir: "high" | "low";
-  val: (s: FwSnapshot) => number | null; fmt: (v: number) => string;
+  id: string; keys: string[]; label: string; dir: "high" | "low"; unit?: string;
+  val: (cd: string) => number | null; fmt: (v: number) => string;
   bad?: (v: number) => boolean; // 要注意ハイライト
 };
 function bandShare(s: FwSnapshot, k: keyof FwSnapshot["bands"]): number | null {
@@ -27,18 +41,46 @@ function bandShare(s: FwSnapshot, k: keyof FwSnapshot["bands"]): number | null {
   const t = b.lunch + b.idle + b.dinner + b.late; if (t <= 0) return null;
   return (b[k] / t) * 100;
 }
+const snapOf = (cd: string): FwSnapshot | null => FW_SNAPSHOTS[cd] ?? null;
+const sv = (cd: string, f: (s: FwSnapshot) => number | null) => { const s = snapOf(cd); return s ? f(s) : null; };
+const signMan = (v: number) => (v >= 0 ? "+" : "−") + man(Math.abs(v));
 const METRICS: Metric[] = [
-  { id: "cost", keys: ["原価率", "原価", "げんか", "cost"], label: "原価率が高い店", dir: "high", val: (s) => s.costRate, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v >= 31 },
-  { id: "margin", keys: ["粗利率", "粗利", "あらり", "利益率"], label: "粗利率が高い店", dir: "high", val: (s) => 100 - s.costRate, fmt: (v) => v.toFixed(1) + "%" },
-  { id: "yoyS", keys: ["前年割れ", "前年", "昨対", "売上前年", "成長", "成長率", "伸び", "yoy"], label: "売上が前年割れの店", dir: "low", val: (s) => s.yoySales, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
-  { id: "yoyK", keys: ["客数前年", "客数割れ", "客数減", "客数成長"], label: "客数が前年割れの店", dir: "low", val: (s) => s.yoyKyaku, fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
-  { id: "sales", keys: ["売上", "うりあげ", "規模", "月商", "sales"], label: "売上が大きい店", dir: "high", val: (s) => s.salesTaxIncl, fmt: (v) => man(v) },
-  { id: "kyaku", keys: ["客数", "きゃくすう", "来客"], label: "客数が多い店", dir: "high", val: (s) => s.kyaku, fmt: (v) => v.toLocaleString() + "人" },
-  { id: "tanka", keys: ["客単価", "単価", "たんか"], label: "客単価が高い店", dir: "high", val: (s) => s.kyakutanka, fmt: (v) => yen(v) },
-  { id: "late", keys: ["深夜", "夜", "late", "22時"], label: "深夜帯の比率が高い店", dir: "high", val: (s) => bandShare(s, "late"), fmt: (v) => v.toFixed(0) + "%" },
-  { id: "lunch", keys: ["ランチ", "昼", "lunch"], label: "ランチ比率が高い店", dir: "high", val: (s) => bandShare(s, "lunch"), fmt: (v) => v.toFixed(0) + "%" },
+  // FWスナップショット
+  { id: "cost", keys: ["原価率", "原価", "げんか", "cost"], label: "原価率が高い店", dir: "high", unit: "%", val: (cd) => sv(cd, (s) => s.costRate), fmt: (v) => v.toFixed(1) + "%", bad: (v) => v >= 31 },
+  { id: "margin", keys: ["粗利率", "粗利", "あらり", "利益率"], label: "粗利率が高い店", dir: "high", unit: "%", val: (cd) => sv(cd, (s) => 100 - s.costRate), fmt: (v) => v.toFixed(1) + "%" },
+  { id: "yoyS", keys: ["前年割れ", "前年", "昨対", "売上前年", "成長", "成長率", "伸び", "yoy"], label: "売上が前年割れの店", dir: "low", unit: "%", val: (cd) => sv(cd, (s) => s.yoySales), fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
+  { id: "yoyK", keys: ["客数前年", "客数割れ", "客数減", "客数成長"], label: "客数が前年割れの店", dir: "low", unit: "%", val: (cd) => sv(cd, (s) => s.yoyKyaku), fmt: (v) => v.toFixed(1) + "%", bad: (v) => v < 100 },
+  { id: "sales", keys: ["売上", "うりあげ", "規模", "月商", "sales"], label: "売上が大きい店", dir: "high", val: (cd) => sv(cd, (s) => s.salesTaxIncl), fmt: (v) => man(v) },
+  { id: "kyaku", keys: ["客数", "きゃくすう", "来客"], label: "客数が多い店", dir: "high", unit: "人", val: (cd) => sv(cd, (s) => s.kyaku), fmt: (v) => v.toLocaleString() + "人" },
+  { id: "tanka", keys: ["客単価", "単価", "たんか"], label: "客単価が高い店", dir: "high", val: (cd) => sv(cd, (s) => s.kyakutanka), fmt: (v) => yen(v) },
+  { id: "late", keys: ["深夜", "夜", "late", "22時"], label: "深夜帯の比率が高い店", dir: "high", unit: "%", val: (cd) => sv(cd, (s) => bandShare(s, "late")), fmt: (v) => v.toFixed(0) + "%" },
+  { id: "lunch", keys: ["ランチ帯", "昼帯", "lunch"], label: "ランチ帯の比率が高い店", dir: "high", unit: "%", val: (cd) => sv(cd, (s) => bandShare(s, "lunch")), fmt: (v) => v.toFixed(0) + "%" },
+  // スコアカード
+  { id: "score", keys: ["偏差値", "スコア", "総合スコア", "総合偏差値", "ランキング", "score"], label: "総合偏差値（スコア）が高い店", dir: "high", val: (cd) => SCORE_BY_CD[cd]?.comp ?? null, fmt: (v) => v.toFixed(1) },
+  { id: "momUp", keys: ["改善", "勢い", "上昇", "月次改善", "伸びている"], label: "月次スコアが改善した店", dir: "high", val: (cd) => MOM_BY_CD[cd]?.delta ?? null, fmt: (v) => (v >= 0 ? "▲" : "▼") + Math.abs(v).toFixed(1), bad: (v) => v < 0 },
+  { id: "momDown", keys: ["悪化", "失速", "下降", "月次悪化", "落ちている"], label: "月次スコアが悪化した店", dir: "low", val: (cd) => MOM_BY_CD[cd]?.delta ?? null, fmt: (v) => (v >= 0 ? "▲" : "▼") + Math.abs(v).toFixed(1), bad: (v) => v < 0 },
+  // 前年差分解
+  { id: "ds", keys: ["売上前年差", "前年差", "増減額", "前年差分解"], label: "売上前年差が大きい店", dir: "high", val: (cd) => YOY_BY_CD[cd]?.dS ?? null, fmt: signMan, bad: (v) => v < 0 },
+  { id: "tfac", keys: ["客単価要因", "単価要因", "単価低下"], label: "客単価要因がマイナス（単価低下）の店", dir: "low", val: (cd) => YOY_BY_CD[cd]?.tFactor ?? null, fmt: signMan, bad: (v) => v < 0 },
+  { id: "kfac", keys: ["客数要因", "集客要因"], label: "客数要因がマイナス（集客減）の店", dir: "low", val: (cd) => YOY_BY_CD[cd]?.kFactor ?? null, fmt: signMan, bad: (v) => v < 0 },
+  // カテゴリ構成
+  { id: "enk", keys: ["宴会", "えんかい", "コース"], label: "宴会構成が高い店", dir: "high", unit: "%", val: (cd) => CAT_BY_CD[cd]?.share.enkai ?? null, fmt: (v) => v.toFixed(0) + "%" },
+  { id: "nomi", keys: ["飲み放題", "飲放", "のみほうだい"], label: "飲み放題構成が高い店", dir: "high", unit: "%", val: (cd) => CAT_BY_CD[cd]?.share.nomihodai ?? null, fmt: (v) => v.toFixed(0) + "%" },
+  { id: "tabe", keys: ["食べ放題", "食放", "たべほうだい"], label: "食べ放題構成が高い店", dir: "high", unit: "%", val: (cd) => CAT_BY_CD[cd]?.share.tabehodai ?? null, fmt: (v) => v.toFixed(0) + "%" },
+  { id: "lunchcat", keys: ["ランチ構成", "ランチ比率", "昼構成"], label: "ランチ構成が高い店", dir: "high", unit: "%", val: (cd) => CAT_BY_CD[cd]?.share.lunch ?? null, fmt: (v) => v.toFixed(0) + "%" },
 ];
 const ROI_KEYS = ["roi", "クーポンroi", "販促roi", "赤字", "止めるべき", "クーポン赤字", "販促赤字", "損"];
+const DOW_KEYS = ["弱い曜日", "曜日", "閑散", "弱曜日", "打ち所"];
+const ZENSHA_KEYS = ["全社", "ぜんしゃ", "サマリー", "全体", "まとめ"];
+// しきい値パース（例: 偏差値60以上 / 原価率32%以上 / 前年95未満）
+function parseThreshold(q: string): { num: number; cmp: "ge" | "le" | "gt" | "lt" } | null {
+  const m = q.match(/(\d+(?:\.\d+)?)/); if (!m) return null;
+  const num = parseFloat(m[1]);
+  const cmp = /以上|≥|＞=|>=/.test(q) ? "ge" : /超|より上|＞|>/.test(q) ? "gt" : /以下|≤|＜=|<=/.test(q) ? "le" : /未満|より下|＜|</.test(q) ? "lt" : null;
+  return cmp ? { num, cmp } : { num, cmp: "ge" }; // 比較語なし＝以上
+}
+const passThreshold = (v: number, t: { num: number; cmp: string }) => t.cmp === "ge" ? v >= t.num : t.cmp === "le" ? v <= t.num : t.cmp === "gt" ? v > t.num : v < t.num;
+const CMP_LABEL: Record<string, string> = { ge: "以上", le: "以下", gt: "超", lt: "未満" };
 
 const STORE_IDX = FW_STORES.map((s) => ({ cd: s.cd, name: s.name, ini: s.ini, snap: FW_SNAPSHOTS[s.cd] ?? null, key: norm(s.name) }));
 const PROMO_MONTH = latestPromoMonth();
@@ -71,11 +113,21 @@ const JUMPS: { k: string; t: string; icon: string }[] = [
   { k: "coupon", t: "媒体クーポン", icon: "Ticket" },
 ];
 const NAV_ITEMS = NAV.filter((n): n is Extract<(typeof NAV)[number], { k: string }> => "k" in n && !("soon" in n && n.soon) && !("ext" in n && n.ext));
+// 分析ページへのジャンプ（店舗引き継ぎはしないがそのページを開く）
+const ANALYSIS_JUMPS: { k: string; t: string; icon: string }[] = [
+  { k: "scorecard", t: "全店スコアカード", icon: "Gauge" },
+  { k: "yoybreak", t: "前年差分解", icon: "SplitSquareHorizontal" },
+  { k: "heatmap", t: "稼働ヒートマップ", icon: "CalendarClock" },
+  { k: "catmix", t: "カテゴリミックス", icon: "PieChart" },
+  { k: "trend", t: "店舗トレンド", icon: "Activity" },
+  { k: "portfolio", t: "店舗ポートフォリオ", icon: "Target" },
+];
 
 type Row =
   | { kind: "page"; key: string; label: string; icon: string; run: () => void }
   | { kind: "store"; cd: string; label: string; sub: string; run: () => void }
-  | { kind: "metricStore"; cd: string; label: string; valText: string; bad: boolean; run: () => void };
+  | { kind: "metricStore"; cd: string; label: string; valText: string; bad: boolean; run: () => void }
+  | { kind: "answer"; label: string; valText: string; icon: string; bad?: boolean; run: () => void };
 
 export default function Spotlight() {
   const [open, setOpen] = useState(false);
@@ -135,17 +187,50 @@ export default function Spotlight() {
         if (n.t.includes(query) || norm(n.t).includes(nq)) out.push({ kind: "page", key: n.k, label: n.t, icon: n.icon, run: () => go(n.k) });
       }
     }
-    // 指標ランキング
-    const metricDef = nq ? (METRICS.find((m) => m.keys.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) ?? null) : null;
-    if (metricDef) {
+    // 店舗タイプ（カテゴリミックス）：「型」を含む時のみ（宴会型／飲み放題型 など）
+    const typeMatch = nq && nq.includes("型") ? (CM_TYPES.find((t) => norm(t).includes(nq) || nq.includes(norm(t))) ?? null) : null;
+    // 指標ランキング（しきい値対応）：最長一致のキーを持つ指標を採用
+    let metricDef: Metric | null = null, metricLen = 0;
+    if (nq) for (const m of METRICS) {
+      let len = 0;
+      for (const k of m.keys) { const nk = norm(k); if (nk.includes(nq) || nq.includes(nk)) len = Math.max(len, nk.length); }
+      if (len > metricLen) { metricLen = len; metricDef = m; }
+    }
+    const thr = metricDef ? parseThreshold(query) : null;
+
+    if (typeMatch) {
+      const list = Object.values(CAT_BY_CD).filter((c) => c.type === typeMatch).sort((a, b) => b.nonAlaShare - a.nonAlaShare).slice(0, 12);
+      for (const c of list) { const cd = c.cd as string; out.push({ kind: "metricStore", cd, label: c.name, valText: `非アラカルト ${c.nonAlaShare.toFixed(0)}%`, bad: false, run: () => openStore(cd) }); }
+      title = `🧩 ${typeMatch}の店（非アラカルト比率が高い順）`;
+    } else if (metricDef) {
       const md = metricDef;
-      const ranked = STORE_IDX
-        .map((s) => ({ s, v: s.snap ? md.val(s.snap) : null }))
-        .filter((x): x is { s: typeof STORE_IDX[number]; v: number } => x.v != null)
-        .sort((a, b) => (md.dir === "high" ? b.v - a.v : a.v - b.v))
-        .slice(0, 8);
+      let ranked = STORE_IDX
+        .map((s) => ({ s, v: md.val(s.cd) }))
+        .filter((x): x is { s: typeof STORE_IDX[number]; v: number } => x.v != null);
+      if (thr) ranked = ranked.filter((x) => passThreshold(x.v, thr));
+      ranked = ranked.sort((a, b) => (md.dir === "high" ? b.v - a.v : a.v - b.v)).slice(0, thr ? 20 : 8);
       for (const { s, v } of ranked) out.push({ kind: "metricStore", cd: s.cd, label: s.name, valText: md.fmt(v), bad: md.bad?.(v) ?? false, run: () => openStore(s.cd) });
-      title = `📊 ${md.label}（全社・${md.dir === "low" ? "低い順" : "高い順"}）`;
+      title = thr
+        ? `📊 ${md.label.replace(/が高い店|の店/, "")}が ${thr.num}${md.unit ?? ""}${CMP_LABEL[thr.cmp]}（${ranked.length}店）`
+        : `📊 ${md.label}（全社・${md.dir === "low" ? "低い順" : "高い順"}）`;
+    }
+    // 全社サマリー（答えを直接表示）
+    else if (nq && ZENSHA_KEYS.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) {
+      const yt = Object.values(YOY_BY_CD).reduce((a, r) => ({ dS: a.dS + r.dS, k: a.k + r.kFactor, t: a.t + r.tFactor }), { dS: 0, k: 0, t: 0 });
+      const dowAll = [...Object.values(SUGG_BY_CD)].sort((a, b) => a.ratio - b.ratio)[0];
+      const scores = Object.entries(SCORE_BY_CD).map(([cd, v]) => ({ cd, ...v })).sort((a, b) => b.comp - a.comp);
+      const top = scores[0], bot = scores[scores.length - 1];
+      out.push({ kind: "answer", icon: "SplitSquareHorizontal", label: `売上前年差（全社）：客数要因 ${signMan(yt.k)}／客単価要因 ${signMan(yt.t)}`, valText: signMan(yt.dS), bad: yt.dS < 0, run: () => go("yoybreak") });
+      if (dowAll) out.push({ kind: "answer", icon: "CalendarClock", label: `最も弱い曜日が顕著：${dowAll.nm.replace(/[\s　]/g, " ")}`, valText: `${dowAll.worstJp}曜 ${Math.round(dowAll.ratio * 100)}%`, bad: true, run: () => go("heatmap") });
+      if (top) out.push({ kind: "answer", icon: "Gauge", label: `スコア最高：${FW_STORE_BY_CD[top.cd]?.name ?? top.cd}`, valText: top.comp.toFixed(1), run: () => openStore(top.cd) });
+      if (bot) out.push({ kind: "answer", icon: "Gauge", label: `スコア最低：${FW_STORE_BY_CD[bot.cd]?.name ?? bot.cd}`, valText: bot.comp.toFixed(1), bad: true, run: () => openStore(bot.cd) });
+      title = "🏢 全社サマリー（クリックで各分析へ）";
+    }
+    // 弱い曜日（打ち所）
+    else if (nq && DOW_KEYS.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) {
+      const list = [...Object.values(SUGG_BY_CD)].filter((s) => s.ratio <= 0.9).sort((a, b) => a.ratio - b.ratio).slice(0, 12);
+      for (const s of list) out.push({ kind: "metricStore", cd: s.cd, label: s.nm, valText: `${s.worstJp}曜 ${Math.round(s.ratio * 100)}%`, bad: true, run: () => openStore(s.cd) });
+      if (list.length) title = "🗓️ 弱い曜日が顕著な店（店平均比が低い順）";
     }
     // 販促ROI（赤字・止めるべき）
     else if (nq && ROI_KEYS.some((k) => norm(k).includes(nq) || nq.includes(norm(k)))) {
@@ -213,7 +298,7 @@ export default function Spotlight() {
           <>
             <div className="spot-in">
               <Icon name="Search" size={18} />
-              <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="店名・指標で横断検索（例: 歌舞伎 / 原価率 / 前年割れ / 粗利率 / 販促ROI）" />
+              <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="店名・指標・しきい値で横断検索（例: 歌舞伎 / 偏差値60以上 / 客単価要因 / 宴会型 / 弱い曜日 / 全社）" />
               <kbd>ESC</kbd>
             </div>
             <div className="spot-body">
@@ -248,21 +333,24 @@ export default function Spotlight() {
                       ))}
                     </div>
                   )}
-                  <div className="spot-hint-h" style={{ marginTop: (hasInsights || recentStores.length) ? 16 : 0 }}>指標から探す</div>
+                  <div className="spot-hint-h" style={{ marginTop: (hasInsights || recentStores.length) ? 16 : 0 }}>指標・分析から探す</div>
                   <div className="spot-chips">
-                    {METRICS.map((m) => <button key={m.id} className="spot-chip" onClick={() => setQ(m.keys[0])}>{m.keys[0]}</button>)}
-                    <button className="spot-chip" onClick={() => setQ("販促ROI")}>販促ROI</button>
+                    {["偏差値", "粗利率", "原価率", "前年割れ", "客単価要因", "宴会", "飲み放題", "弱い曜日", "改善", "悪化", "販促ROI", "全社"].map((c) => <button key={c} className="spot-chip" onClick={() => setQ(c)}>{c}</button>)}
                   </div>
-                  <div className="spot-hint-note">店名を入力すると全データ断面を表示。<b>⌘K</b>／<b>/</b>で起動・<b>↑↓</b>で移動・<b>Enter</b>で開く・<b>Esc</b>で閉じる。</div>
+                  <div className="spot-chips" style={{ marginTop: 6 }}>
+                    {["偏差値60以上", "原価率32%以上", "前年95%未満", "宴会型", "飲み放題型"].map((c) => <button key={c} className="spot-chip spot-chip-alt" onClick={() => setQ(c)}>{c}</button>)}
+                  </div>
+                  <div className="spot-hint-note">店名・指標・<b>しきい値</b>（例「偏差値60以上」）・<b>タイプ</b>（宴会型）・<b>全社</b>サマリーまで横断。<b>⌘K</b>／<b>/</b>起動・<b>↑↓</b>移動・<b>Enter</b>開く・<b>Esc</b>閉じる。</div>
                 </div>
               )}
               {q.trim() && rows.length === 0 && <div className="spot-empty">該当なし。店名や「原価率」「前年割れ」「粗利率」「販促ROI」などで検索してください。</div>}
               {secTitle && <div className="spot-sec">{secTitle}</div>}
               {rows.map((r, i) => (
-                <button key={r.kind + (("key" in r) ? r.key : r.cd) + i} className={`spot-row${i === sel ? " on" : ""}`} onMouseMove={() => setSel(i)} onClick={() => r.run()}>
+                <button key={r.kind + ("key" in r ? r.key : "cd" in r ? r.cd : r.label) + i} className={`spot-row${i === sel ? " on" : ""}`} onMouseMove={() => setSel(i)} onClick={() => r.run()}>
                   {r.kind === "page" && <><Icon name={r.icon} size={15} /><span className="spot-row-l">{r.label}</span><span className="spot-row-tag">ページ</span></>}
                   {r.kind === "store" && <><Icon name="Store" size={15} /><span className="spot-row-l">{r.label}<small>{r.sub}</small></span><span className="spot-row-go">開く →</span></>}
                   {r.kind === "metricStore" && <><Icon name="Store" size={15} /><span className="spot-row-l">{r.label}</span><span className={`spot-row-v${r.bad ? " bad" : ""}`}>{r.valText}</span></>}
+                  {r.kind === "answer" && <><Icon name={r.icon} size={15} /><span className="spot-row-l">{r.label}</span><span className={`spot-row-v${r.bad ? " bad" : ""}`}>{r.valText}</span></>}
                 </button>
               ))}
             </div>
@@ -286,6 +374,39 @@ export default function Spotlight() {
                   <div className="spot-kpi"><div className="k">前年比（売上）</div><div className="v" style={{ color: snap.yoySales != null ? (snap.yoySales >= 100 ? "var(--ok)" : "var(--crit)") : undefined }}>{snap.yoySales != null ? snap.yoySales.toFixed(1) + "%" : "—"}</div></div>
                   <div className="spot-kpi"><div className="k">前年比（客数）</div><div className="v" style={{ color: snap.yoyKyaku != null ? (snap.yoyKyaku >= 100 ? "var(--ok)" : "var(--crit)") : undefined }}>{snap.yoyKyaku != null ? snap.yoyKyaku.toFixed(1) + "%" : "—"}</div></div>
                 </div>
+                {(() => {
+                  const sc = SCORE_BY_CD[detail!]; const yo = YOY_BY_CD[detail!]; const ct = CAT_BY_CD[detail!]; const sg = SUGG_BY_CD[detail!]; const mo = MOM_BY_CD[detail!]; const ser = SERIES_BY_CD[detail!];
+                  if (!sc && !yo && !ct && !sg) return null;
+                  return (
+                    <>
+                      <div className="spot-d-sec">分析ダイジェスト</div>
+                      <div className="spot-meta">
+                        {sc && <div className="spot-meta-c">
+                          <div className="spot-meta-k">総合偏差値{sc.disc ? "・★新店" : ""}</div>
+                          <div className="spot-meta-v" style={{ color: sc.comp >= 60 ? "var(--ok)" : sc.comp <= 42 ? "var(--crit)" : undefined }}>{sc.comp.toFixed(1)}{mo && <span className={`spot-mom ${mo.delta >= 0.05 ? "up" : mo.delta <= -0.05 ? "down" : ""}`}>{mo.delta >= 0.05 ? "▲" : mo.delta <= -0.05 ? "▼" : "→"}{Math.abs(mo.delta).toFixed(1)}</span>}</div>
+                          {sc.sw && <div className="spot-meta-s">強み {SC_METRIC_BY[sc.sw.best].short}／弱み {SC_METRIC_BY[sc.sw.worst].short}</div>}
+                          {ser && <MiniSpark data={ser} />}
+                        </div>}
+                        {yo && <div className="spot-meta-c">
+                          <div className="spot-meta-k">売上前年差</div>
+                          <div className="spot-meta-v" style={{ color: yo.dS >= 0 ? "var(--ok)" : "var(--crit)" }}>{yo.dS >= 0 ? "▲" : "▼"}{signMan(yo.dS)}</div>
+                          <div className="spot-meta-s">客数 {signMan(yo.kFactor)}／単価 {signMan(yo.tFactor)}</div>
+                          <div className="spot-meta-s">{YOY_TYPE_LABEL[yoyType(yo)]}</div>
+                        </div>}
+                        {ct && <div className="spot-meta-c">
+                          <div className="spot-meta-k">カテゴリ型</div>
+                          <div className="spot-meta-v" style={{ fontSize: 15 }}>{ct.type}</div>
+                          <div className="spot-meta-s">{CM_CATS.filter((c) => c !== "arakaruto" && ct.share[c] >= 1).sort((a, b) => ct.share[b] - ct.share[a]).slice(0, 3).map((c) => `${CM_CAT_JP[c]}${ct.share[c].toFixed(0)}%`).join("・") || "アラカルト中心"}</div>
+                        </div>}
+                        {sg && <div className="spot-meta-c">
+                          <div className="spot-meta-k">弱い曜日</div>
+                          <div className="spot-meta-v" style={{ color: sg.ratio <= 0.85 ? "var(--crit)" : undefined }}>{sg.worstJp}曜</div>
+                          <div className="spot-meta-s">店平均比 {Math.round(sg.ratio * 100)}%{sg.thinBand ? `・薄い帯あり` : ""}</div>
+                        </div>}
+                      </div>
+                    </>
+                  );
+                })()}
                 <div className="spot-d-sec">販促ROI（{PROMO_MLABEL}・既定前提の試算）</div>
                 {roi ? (
                   <div className={`spot-roi spot-roi-${roi.state}`}>
@@ -340,9 +461,35 @@ export default function Spotlight() {
             <div className="spot-jumps">
               {JUMPS.map((j) => <button key={j.k} className="spot-jump" onClick={() => go(j.k, detail)}><Icon name={j.icon} size={15} />{j.t}</button>)}
             </div>
+            <div className="spot-d-sec">分析ページを開く</div>
+            <div className="spot-jumps">
+              {ANALYSIS_JUMPS.map((j) => <button key={j.k} className="spot-jump" onClick={() => go(j.k, detail)}><Icon name={j.icon} size={15} />{j.t}</button>)}
+            </div>
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+function MiniSpark({ data }: { data: (number | null)[] }) {
+  const pts = data.map((v, i) => ({ i, v })).filter((p): p is { i: number; v: number } => p.v != null);
+  if (pts.length < 2) return null;
+  const W = 120, H = 26, P = 3;
+  const vals = pts.map((p) => p.v);
+  const dmin = Math.min(...vals), dmax = Math.max(...vals);
+  const pad = (dmax - dmin) * 0.3 || 2;
+  const lo = dmin - pad, hi = dmax + pad;
+  const xs = (i: number) => P + (i / (data.length - 1)) * (W - 2 * P);
+  const ys = (v: number) => P + (1 - (v - lo) / (hi - lo)) * (H - 2 * P);
+  const d = pts.map((p, j) => `${j ? "L" : "M"}${xs(p.i).toFixed(1)} ${ys(p.v).toFixed(1)}`).join(" ");
+  const first = pts[0], last = pts[pts.length - 1];
+  const cls = last.v - first.v >= 0.3 ? "up" : last.v - first.v <= -0.3 ? "down" : "flat";
+  return (
+    <svg className="spot-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="月次スコア推移">
+      {lo <= 50 && 50 <= hi && <line x1={P} y1={ys(50)} x2={W - P} y2={ys(50)} className="sc-spark-base" />}
+      <path d={d} className={`sc-spark-l ${cls}`} fill="none" />
+      <circle cx={xs(last.i)} cy={ys(last.v)} r={2} className={`sc-spark-dot ${cls}`} />
+    </svg>
   );
 }

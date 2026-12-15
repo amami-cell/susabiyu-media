@@ -12,7 +12,6 @@ export interface Store {
   tel: string;
   open: string;
   warn: number;
-  media?: string;
   note?: string;
 }
 

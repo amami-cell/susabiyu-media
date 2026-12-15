@@ -48,7 +48,6 @@ export default function Drawer({ store, onClose }: { store: Store | null; onClos
                 <dt>開店日</dt><dd>{store.open}</dd>
                 <dt>電話</dt><dd>{store.tel}</dd>
                 <dt>店舗コード</dt><dd>{store.code}</dd>
-                <dt>媒体</dt><dd>{store.media ?? "—"}</dd>
                 <dt>備考</dt><dd className="muted">{store.note ?? "本部管理。詳細は「詳細を開く」から。"}</dd>
               </dl>
             </div>

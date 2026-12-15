@@ -22,6 +22,7 @@ import AbcAnalysis from "@/components/pages/AbcAnalysis";
 import NeighborCompare from "@/components/pages/NeighborCompare";
 import PortfolioMap from "@/components/pages/PortfolioMap";
 import TrendPage from "@/components/pages/TrendPage";
+import YoyBreakdown from "@/components/pages/YoyBreakdown";
 import StoreAlerts from "@/components/pages/StoreAlerts";
 import CouponPromo from "@/components/pages/CouponPromo";
 import Campaigns from "@/components/pages/Campaigns";
@@ -164,6 +165,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "neighbor": return <NeighborCompare />;
       case "portfolio": return <PortfolioMap />;
       case "trend": return <TrendPage />;
+      case "yoybreak": return <YoyBreakdown />;
       case "storealert": return <StoreAlerts />;
       case "coupon": return <CouponPromo />;
       case "drawings": return <Drawings />;

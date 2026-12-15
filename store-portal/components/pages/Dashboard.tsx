@@ -12,8 +12,13 @@ import { ABC_REAL, ABC_STORES } from "@/lib/abcReal";
 import { FW_STORES } from "@/lib/fwStores";
 import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
 import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, type ScMetricKey } from "@/lib/scorecard";
+import { computeYoyRows, yoyTotals } from "@/lib/yoyBreak";
 
 const SC_KEYS: ScMetricKey[] = ["sales", "yoyS", "yoyK", "cost", "tanka"];
+// 前年差分解の金額表記（億/万）
+const ybJp = (n: number) => { const a = Math.abs(Math.round(n)); return a >= 1e8 ? (a / 1e8).toFixed(2).replace(/\.?0+$/, "") + "億" : Math.round(a / 1e4).toLocaleString() + "万"; };
+const ybSgn = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "±") + "¥" + ybJp(n);
+const ybYen = (n: number) => "¥" + ybJp(n);
 
 const normName = (s: string) => s.replace(/[\s　]/g, "");
 const abcMatch = (name: string) => ABC_STORES.find((a) => normName(a) === normName(name)) ?? name;
@@ -45,6 +50,17 @@ export default function Dashboard() {
   const scBottom = scoreRows.slice(-3).reverse();
   const scClass = (d: number) => (d >= 60 ? "up" : d <= 42 ? "down" : "");
   const openStore = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
+
+  // 売上前年差の要因分解（全社・稼働店）
+  const yoy = useMemo(() => yoyTotals(computeYoyRows({ activeOnly: true })), []);
+  const yoyRead = (() => {
+    const k = yoy.kFactor, t = yoy.tFactor;
+    if (k >= 0 && t < 0) return "客数は取れているが客単価の低下が売上を押し下げ。打ち手は単価向上（高単価メニュー・セット・コース誘導）。";
+    if (k < 0 && t >= 0) return "客単価は保てているが客数減が効いている。打ち手は集客（販促・予約導線）。";
+    if (k < 0 && t < 0) return "客数・客単価ともマイナス。集客と単価の両面でテコ入れが必要。";
+    return "客数・客単価とも前年を上回り、両輪で伸長。";
+  })();
+  const yoySumMax = Math.max(Math.abs(yoy.kFactor), Math.abs(yoy.tFactor), 1);
 
   // 販促サマリー（当月）
   const pMonth = COUPON_MONTHS[COUPON_MONTHS.length - 1];
@@ -133,6 +149,36 @@ export default function Dashboard() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* 売上前年差の要因分解（全社）常設 */}
+      {yoy.n > 0 && (
+        <div className="card">
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span><span className="emoji">📈</span>売上前年差の要因分解（全社{yoy.n}店）</span>
+            <span className="exp-bar" style={{ marginLeft: "auto" }}><button className="exp-btn" onClick={() => go("yoybreak")}>前年差分解 ›</button></span>
+          </h3>
+          <div className="yb-sum-grid">
+            <div className="yb-sum-net">
+              <div className="k">売上 前年差</div>
+              <div className={`v ${yoy.dS >= 0 ? "up" : "down"}`}>{yoy.dS >= 0 ? "▲" : "▼"}{ybSgn(yoy.dS)}</div>
+              <div className="s">前年 {ybYen(yoy.S0)} → 今年 {ybYen(yoy.S1)}</div>
+            </div>
+            <div className="yb-sum-bars">
+              <div className="yb-sum-row">
+                <span className="yb-lab"><i className="yb-dot yb-k" />客数要因</span>
+                <span className="yb-mini"><i className="yb-mini-z" /><i className={`yb-mini-b yb-k ${yoy.kFactor >= 0 ? "pos" : "neg"}`} style={{ width: `${Math.abs(yoy.kFactor) / yoySumMax * 50}%` }} /></span>
+                <span className={`yb-val ${yoy.kFactor >= 0 ? "up" : "down"}`}>{ybSgn(yoy.kFactor)}</span>
+              </div>
+              <div className="yb-sum-row">
+                <span className="yb-lab"><i className="yb-dot yb-t" />客単価要因</span>
+                <span className="yb-mini"><i className="yb-mini-z" /><i className={`yb-mini-b yb-t ${yoy.tFactor >= 0 ? "pos" : "neg"}`} style={{ width: `${Math.abs(yoy.tFactor) / yoySumMax * 50}%` }} /></span>
+                <span className={`yb-val ${yoy.tFactor >= 0 ? "up" : "down"}`}>{ybSgn(yoy.tFactor)}</span>
+              </div>
+            </div>
+          </div>
+          <div className="yb-sum-read"><b>読み取り：</b>{yoyRead}</div>
         </div>
       )}
 

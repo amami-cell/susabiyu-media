@@ -135,14 +135,29 @@ export default function Spotlight() {
   const [sel, setSel] = useState(0);
   const [detail, setDetail] = useState<string | null>(null); // cd of opened store
   const [recent, setRecent] = useState<string[]>([]);
+  const [pins, setPins] = useState<string[]>([]);
+  const [compare, setCompare] = useState<string[]>([]);
+  const [showCompare, setShowCompare] = useState(false);
   const coupons = useStore((s) => s.collections.couponPromo) as CP[] | undefined;
   const inputRef = useRef<HTMLInputElement>(null);
+  const MAX_CMP = 4;
 
-  useEffect(() => { try { const r = JSON.parse(localStorage.getItem("spot-recent") || "[]"); if (Array.isArray(r)) setRecent(r.filter((c) => typeof c === "string" && FW_STORE_BY_CD[c]).slice(0, 8)); } catch {} }, []);
+  useEffect(() => {
+    const load = (k: string) => { try { const r = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(r) ? r.filter((c) => typeof c === "string" && FW_STORE_BY_CD[c]) : []; } catch { return []; } };
+    setRecent(load("spot-recent").slice(0, 8));
+    setPins(load("spot-pins").slice(0, 12));
+    setCompare(load("spot-compare").slice(0, MAX_CMP));
+  }, []);
+  const persist = (k: string, v: string[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  const togglePin = (cd: string) => setPins((p) => { const next = p.includes(cd) ? p.filter((x) => x !== cd) : [cd, ...p].slice(0, 12); persist("spot-pins", next); return next; });
+  const toggleCompare = (cd: string) => setCompare((p) => { const next = p.includes(cd) ? p.filter((x) => x !== cd) : (p.length >= MAX_CMP ? p : [...p, cd]); persist("spot-compare", next); return next; });
+  const clearCompare = () => { setCompare([]); persist("spot-compare", []); setShowCompare(false); };
 
   // 店舗を開く＝最近見た店に記録＋詳細表示
   const openStore = (cd: string) => {
-    setRecent((prev) => { const next = [cd, ...prev.filter((x) => x !== cd)].slice(0, 8); try { localStorage.setItem("spot-recent", JSON.stringify(next)); } catch {} return next; });
+    setRecent((prev) => { const next = [cd, ...prev.filter((x) => x !== cd)].slice(0, 8); persist("spot-recent", next); return next; });
+    setShowCompare(false);
     setDetail(cd);
   };
 
@@ -249,7 +264,10 @@ export default function Spotlight() {
         .sort((a, b) => (a.ini === b.ini ? (a.snap ? -1 : 1) - (b.snap ? -1 : 1) : a.ini ? -1 : 1))
         .slice(0, 8);
       for (const s of hits) {
-        const sub = s.snap ? `売上 ${man(s.snap.salesTaxIncl)}・原価率 ${s.snap.costRate.toFixed(1)}%・前年 ${s.snap.yoySales != null ? s.snap.yoySales.toFixed(0) + "%" : "—"}` : `cd ${s.cd}・FW詳細データなし`;
+        const sc = SCORE_BY_CD[s.cd]; const ct = CAT_BY_CD[s.cd];
+        const sub = s.snap
+          ? `${sc ? `偏差値 ${sc.comp.toFixed(0)}・` : ""}売上 ${man(s.snap.salesTaxIncl)}・前年 ${s.snap.yoySales != null ? s.snap.yoySales.toFixed(0) + "%" : "—"}${ct ? `・${ct.type}` : ""}`
+          : `cd ${s.cd}・FW詳細データなし`;
         out.push({ kind: "store", cd: s.cd, label: s.name + (s.ini ? "" : "（グループ）"), sub, run: () => openStore(s.cd) });
       }
     }
@@ -272,8 +290,8 @@ export default function Spotlight() {
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") { e.preventDefault(); if (detail) setDetail(null); else setOpen(false); return; }
-    if (detail) return;
+    if (e.key === "Escape") { e.preventDefault(); if (showCompare) setShowCompare(false); else if (detail) setDetail(null); else setOpen(false); return; }
+    if (detail || showCompare) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setSel((i) => Math.min(i + 1, rows.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setSel((i) => Math.max(i - 1, 0)); }
     else if (e.key === "Enter") { e.preventDefault(); rows[sel]?.run(); }
@@ -294,18 +312,38 @@ export default function Spotlight() {
   return (
     <div className="spot-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="spot" role="dialog" aria-modal="true" onKeyDown={onKeyDown}>
-        {!detail && (
+        {!detail && !showCompare && (
           <>
             <div className="spot-in">
               <Icon name="Search" size={18} />
               <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="店名・指標・しきい値で横断検索（例: 歌舞伎 / 偏差値60以上 / 客単価要因 / 宴会型 / 弱い曜日 / 全社）" />
               <kbd>ESC</kbd>
             </div>
+            {compare.length > 0 && (
+              <div className="spot-cmptray">
+                <span className="spot-cmptray-l">⚖️ 比較トレイ</span>
+                {compare.map((cd) => <span key={cd} className="spot-cmptray-chip">{(FW_STORE_BY_CD[cd]?.name ?? cd).replace(/[\s　]/g, " ")}<button onClick={() => toggleCompare(cd)} aria-label="外す">×</button></span>)}
+                <button className="spot-cmptray-go" disabled={compare.length < 2} onClick={() => { setDetail(null); setShowCompare(true); }}>比較を見る（{compare.length}）</button>
+                <button className="spot-cmptray-clear" onClick={clearCompare}>クリア</button>
+              </div>
+            )}
             <div className="spot-body">
               {!q.trim() && (
                 <div className="spot-hint">
-                  {recentStores.length > 0 && (
+                  {pins.length > 0 && (
                     <div className="spot-ins-wrap">
+                      <div className="spot-hint-h">📌 ピン留め</div>
+                      {pins.map((cd) => { const s = FW_STORE_BY_CD[cd]; if (!s) return null; const sc = SCORE_BY_CD[cd]; return (
+                        <button key={"pin" + cd} className="spot-row spot-ins" onClick={() => openStore(cd)}>
+                          <Icon name="Store" size={15} />
+                          <span className="spot-row-l">{s.name}{s.ini ? "" : "（グループ）"}</span>
+                          {sc && <span className="spot-row-v" style={{ color: sc.comp >= 60 ? "var(--ok)" : sc.comp <= 42 ? "var(--crit)" : undefined }}>偏差値 {sc.comp.toFixed(0)}</span>}
+                        </button>
+                      ); })}
+                    </div>
+                  )}
+                  {recentStores.length > 0 && (
+                    <div className="spot-ins-wrap" style={{ marginTop: pins.length ? 16 : 0 }}>
                       <div className="spot-hint-h">🕘 最近見た店</div>
                       {recentStores.map((s) => (
                         <button key={"rc" + s.cd} className="spot-row spot-ins" onClick={() => openStore(s.cd)}>
@@ -363,6 +401,11 @@ export default function Spotlight() {
               <button className="spot-back" onClick={() => setDetail(null)} aria-label="戻る"><Icon name="ArrowLeft" size={16} /></button>
               <div className="spot-d-title">{dStore.name}{dStore.ini && <span className="spot-ini">イニシエート</span>}</div>
               <div className="spot-d-sub">cd {dStore.cd}{snap ? `・${snap.period}` : ""}</div>
+              <div className="spot-d-actions">
+                <button className={`spot-act${pins.includes(dStore.cd) ? " on" : ""}`} onClick={() => togglePin(dStore.cd)} title="ピン留め">{pins.includes(dStore.cd) ? "📌 ピン中" : "📌 ピン"}</button>
+                <button className={`spot-act${compare.includes(dStore.cd) ? " on" : ""}`} disabled={!compare.includes(dStore.cd) && compare.length >= MAX_CMP} onClick={() => toggleCompare(dStore.cd)} title="比較に追加">{compare.includes(dStore.cd) ? "⚖️ 比較中" : "⚖️ 比較に追加"}</button>
+                {compare.length >= 2 && <button className="spot-act" onClick={() => { setDetail(null); setShowCompare(true); }}>比較を見る（{compare.length}）</button>}
+              </div>
             </div>
             {snap ? (
               <>
@@ -467,7 +510,63 @@ export default function Spotlight() {
             </div>
           </div>
         )}
+
+        {showCompare && <CompareView cds={compare} onClose={() => setShowCompare(false)} onOpen={openStore} onRemove={toggleCompare} />}
       </div>
+    </div>
+  );
+}
+
+// ===== 店舗比較ビュー =====
+function CompareView({ cds, onClose, onOpen, onRemove }: { cds: string[]; onClose: () => void; onOpen: (cd: string) => void; onRemove: (cd: string) => void }) {
+  const cols = cds.map((cd) => ({ cd, s: FW_STORE_BY_CD[cd], snap: FW_SNAPSHOTS[cd] ?? null, sc: SCORE_BY_CD[cd], yo: YOY_BY_CD[cd], ct: CAT_BY_CD[cd], sg: SUGG_BY_CD[cd], ser: SERIES_BY_CD[cd] }));
+  type R = { k: string; get: (c: (typeof cols)[number]) => number | null; fmt: (v: number) => string; better: "high" | "low" | null };
+  const metricRows: R[] = [
+    { k: "総合偏差値", get: (c) => c.sc?.comp ?? null, fmt: (v) => v.toFixed(1), better: "high" },
+    { k: "売上（税込）", get: (c) => c.snap?.salesTaxIncl ?? null, fmt: man, better: "high" },
+    { k: "前年比（売上）", get: (c) => c.snap?.yoySales ?? null, fmt: (v) => v.toFixed(1) + "%", better: "high" },
+    { k: "前年比（客数）", get: (c) => c.snap?.yoyKyaku ?? null, fmt: (v) => v.toFixed(1) + "%", better: "high" },
+    { k: "原価率", get: (c) => c.snap?.costRate ?? null, fmt: (v) => v.toFixed(1) + "%", better: "low" },
+    { k: "客単価", get: (c) => c.snap?.kyakutanka ?? null, fmt: yen, better: "high" },
+    { k: "売上前年差", get: (c) => c.yo?.dS ?? null, fmt: (v) => (v >= 0 ? "+" : "−") + man(Math.abs(v)), better: "high" },
+    { k: "客単価要因", get: (c) => c.yo?.tFactor ?? null, fmt: (v) => (v >= 0 ? "+" : "−") + man(Math.abs(v)), better: "high" },
+  ];
+  const best = (r: R) => {
+    if (!r.better) return null;
+    const vals = cols.map((c) => r.get(c)).filter((v): v is number => v != null);
+    if (!vals.length) return null;
+    return r.better === "high" ? Math.max(...vals) : Math.min(...vals);
+  };
+  return (
+    <div className="spot-detail spot-cmp">
+      <div className="spot-d-head">
+        <button className="spot-back" onClick={onClose} aria-label="検索へ戻る"><Icon name="ArrowLeft" size={16} /></button>
+        <div className="spot-d-title">店舗比較（{cols.length}店）</div>
+        <div className="spot-d-sub">気になる店を横並びで比較。各指標の最良値をハイライト。</div>
+      </div>
+      <div className="spot-cmp-grid" style={{ gridTemplateColumns: `130px repeat(${cols.length}, 1fr)` }}>
+        <div className="spot-cmp-corner" />
+        {cols.map((c) => (
+          <div key={c.cd} className="spot-cmp-h">
+            <button className="spot-cmp-nm" onClick={() => onOpen(c.cd)} title="詳細を開く">{(c.s?.name ?? c.cd).replace(/[\s　]/g, " ")}</button>
+            {c.ct && <span className="spot-cmp-type">{c.ct.type}</span>}
+            <button className="spot-cmp-x" onClick={() => onRemove(c.cd)} aria-label="外す">×</button>
+          </div>
+        ))}
+        {metricRows.map((r) => { const b = best(r); return (
+          <div key={r.k} className="spot-cmp-row" style={{ display: "contents" }}>
+            <div className="spot-cmp-k">{r.k}</div>
+            {cols.map((c) => { const v = r.get(c); const isBest = v != null && b != null && v === b && cols.length > 1; return (
+              <div key={c.cd} className={`spot-cmp-v${isBest ? " best" : ""}`}>{v == null ? "—" : r.fmt(v)}</div>
+            ); })}
+          </div>
+        ); })}
+        <div className="spot-cmp-k">月次推移</div>
+        {cols.map((c) => <div key={c.cd} className="spot-cmp-v">{c.ser ? <MiniSpark data={c.ser} /> : "—"}</div>)}
+        <div className="spot-cmp-k">弱い曜日</div>
+        {cols.map((c) => <div key={c.cd} className="spot-cmp-v">{c.sg ? `${c.sg.worstJp}曜 ${Math.round(c.sg.ratio * 100)}%` : "—"}</div>)}
+      </div>
+      <div className="spot-cmp-note">※ 総合偏差値は5指標（売上・前年比売上/客数・収益性・単価）の標準化平均。緑＝その行の最良値。店名クリックで360°ドロワー。</div>
     </div>
   );
 }

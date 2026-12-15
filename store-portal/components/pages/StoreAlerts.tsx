@@ -8,6 +8,7 @@ import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { computeRoi, DEFAULT_ROI, latestPromoMonth, type RoiState } from "@/lib/roi";
+import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import type { CouponPromo as CP, Task } from "@/lib/types";
 
 const man = (n: number) => "¥" + (Math.round(n / 1e3) / 10).toLocaleString() + "万";
@@ -72,6 +73,11 @@ export default function StoreAlerts() {
   const makeAll = async () => {
     for (const f of shown) if (!isDone(f)) await makeTask(f);
   };
+  const exportCsv = () => {
+    const head = ["店舗", "cd", "アラート", "値", "重大度", "優先度", "起票状態"];
+    const body = shown.map((f) => [f.store, f.cd, f.ruleLabel, f.valText, f.tier === "crit" ? "重大" : "注意", f.priority, isDone(f) ? "起票済み" : "未起票"]);
+    downloadCsv(`店舗アラート_${todayTag()}`, [head, ...body]);
+  };
 
   return (
     <div className="pg">
@@ -95,6 +101,7 @@ export default function StoreAlerts() {
         <button type="button" className={`al-sum-c al-sum-btn${critOnly ? " on" : ""}`} onClick={() => setCritOnly(true)}><div className="al-sum-v" style={{ color: "var(--crit)" }}>{nCrit}</div><div className="al-sum-k">重大のみ{critOnly ? "（表示中）" : ""}</div></button>
         <div className="al-sum-c"><div className="al-sum-v">{pending}</div><div className="al-sum-k">未起票{critOnly ? "(重大)" : ""}</div></div>
         <div className="al-sum-act">
+          <span className="exp-bar" style={{ marginRight: 8 }}><button className="exp-btn" onClick={exportCsv} disabled={shown.length === 0}><Icon name="Download" size={12} />CSV</button></span>
           <button className="btn al-allbtn" disabled={pending === 0} onClick={makeAll}><Icon name="ListChecks" size={13} />未起票をまとめてタスク化（{pending}）</button>
         </div>
       </div>

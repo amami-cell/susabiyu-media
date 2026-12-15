@@ -33,8 +33,21 @@ function cellStyle(theme: "ai" | "ai-dark", p: number): React.CSSProperties {
   const r = RAMP[theme];
   const cl = Math.max(0, Math.min(1, p));
   const rgb = [0, 1, 2].map((i) => Math.round(r.lo[i] + (r.hi[i] - r.lo[i]) * cl));
-  const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
-  return { background: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, color: lum < 0.56 ? "#fff" : "#0b1e33" };
+  return { background: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, color: cellText(rgb) };
+}
+// セル塗りに対しWCAG AA(≥4.5)を満たす文字色を選ぶ。白/濃紺が通ればそれを優先し、
+// どちらも届かない中間色のみ白/黒の高い方にフォールバック（必ず≥4.5）。
+function wcagL(x: number[]): number {
+  const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(x[0]) + 0.7152 * f(x[1]) + 0.0722 * f(x[2]);
+}
+function cellText(rgb: number[]): string {
+  const bg = wcagL(rgb);
+  const cr = (tl: number) => { const hi = Math.max(bg, tl), lo = Math.min(bg, tl); return (hi + 0.05) / (lo + 0.05); };
+  const cw = cr(1), cn = cr(wcagL([11, 30, 51])), cb = cr(0);
+  if (cw >= 4.5 && cw >= cn) return "#fff";
+  if (cn >= 4.5) return "#0b1e33";
+  return cw >= cb ? "#fff" : "#000";
 }
 
 type DowMode = "index" | "real";

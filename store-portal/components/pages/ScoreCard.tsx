@@ -26,12 +26,24 @@ const DIV: Record<"ai" | "ai-dark", { weak: number[]; mid: number[]; strong: num
   ai: { weak: [217, 103, 78], mid: [233, 237, 242], strong: [47, 127, 209] },
   "ai-dark": { weak: [198, 86, 62], mid: [38, 43, 51], strong: [63, 138, 224] },
 };
+// 塗りに対しWCAG AA(≥4.5)を満たす文字色を選ぶ（白/濃紺が通ればそれを優先）。
+function wcagL(x: number[]): number {
+  const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(x[0]) + 0.7152 * f(x[1]) + 0.0722 * f(x[2]);
+}
+function cellText(rgb: number[]): string {
+  const bg = wcagL(rgb);
+  const cr = (tl: number) => { const hi = Math.max(bg, tl), lo = Math.min(bg, tl); return (hi + 0.05) / (lo + 0.05); };
+  const cw = cr(1), cn = cr(wcagL([11, 30, 51])), cb = cr(0);
+  if (cw >= 4.5 && cw >= cn) return "#fff";
+  if (cn >= 4.5) return "#0b1e33";
+  return cw >= cb ? "#fff" : "#000";
+}
 function devStyle(theme: "ai" | "ai-dark", dev: number): React.CSSProperties {
   const d = DIV[theme]; const t = Math.max(-1, Math.min(1, (dev - 50) / 15));
   const to = t < 0 ? d.weak : d.strong; const k = Math.abs(t);
   const rgb = [0, 1, 2].map((i) => Math.round(d.mid[i] + (to[i] - d.mid[i]) * k));
-  const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
-  return { background: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, color: lum < 0.5 ? "#fff" : "#0b1e33" };
+  return { background: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, color: cellText(rgb) };
 }
 
 type SortKey = "comp" | ScMetricKey;

@@ -5,6 +5,7 @@ import {
   kyakutankaNet, kyakutankaGross, kumitanka, costRate, grossProfit, yoyPct,
   periodLabel, type Agg, type BandKey,
 } from "@/lib/timeband";
+import { genderAgg, hasGender, usable as gUsable, manPct, womanPct, total as gTotal, coverage as gCoverage } from "@/lib/gender";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
@@ -65,6 +66,12 @@ export default function Timeband() {
   // 帯別構成（全日に対する比率）
   const bandAgg = useMemo(() => BANDS.map((b) => ({ b, a: aggregate(cd, year, months, new Set(b.hours)) })), [cd, year, months]);
   const bandNetMax = Math.max(1, ...bandAgg.map((x) => x.a.net));
+
+  // 客層（男女比）。POSで客層入力した店舗のみ記録。gyr=この店・年に男女データ有無。
+  const gStoreYear = useMemo(() => hasGender(cd, year), [cd, year]);
+  const gSel = useMemo(() => genderAgg(cd, year, months, hourSet), [cd, year, months, hourSet]);          // 選択帯
+  const gSelOk = gUsable(gSel);
+  const gBands = useMemo(() => BANDS.map((b) => ({ b, g: genderAgg(cd, year, months, new Set(b.hours)) })), [cd, year, months]);
 
   const storeName = TB_STORES.find((s) => s.cd === cd)?.name ?? cd;
   const bandLabel = band === "all" ? "全日" : band === "custom" ? `${hLabel(cFrom)}〜${hLabel(cTo === 23 ? 23 : cTo)}` : BANDS.find((b) => b.key === band)!.label;
@@ -180,6 +187,56 @@ export default function Timeband() {
                 <div className="d muted">粗利 {yen(grossProfit(cur))}（税抜）</div>
               </div>
             </div>
+          </div>
+
+          {/* 客層（男女比） */}
+          <div className="card">
+            <h3><span className="emoji">👥</span>客層（男女比）<span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>FW実測・POS客層入力ベース</span></h3>
+            {!gStoreYear ? (
+              <div className="abc-note" style={{ marginTop: 2 }}>この店舗は客層（男女）データをPOSで記録していません（{year}年）。男女比は客層ボタンを運用している店舗のみ表示されます。</div>
+            ) : (
+              <>
+                <div className="tb-gwrap">
+                  <div className="tb-glead">
+                    <span>{bandLabel}（{bandRange}）の男女比</span>
+                    {!gSelOk && gTotal(gSel) > 0 && <span className="muted" style={{ fontSize: 11 }}>※この帯は客層入力が一部のみ（カバー率 {(gCoverage(gSel) * 100).toFixed(0)}%）参考値</span>}
+                  </div>
+                  {gTotal(gSel) > 0 ? (
+                    <>
+                      <div className="tb-gbar" role="img" aria-label={`男${manPct(gSel).toFixed(0)}% 女${womanPct(gSel).toFixed(0)}%`}>
+                        <i className="man" style={{ width: `${manPct(gSel)}%` }} />
+                        <i className="woman" style={{ width: `${womanPct(gSel)}%` }} />
+                      </div>
+                      <div className="tb-glabels">
+                        <span className="tb-glab man"><i />男 {manPct(gSel).toFixed(0)}%<em>{num(gSel.man)}人</em></span>
+                        <span className="tb-glab woman"><i />女 {womanPct(gSel).toFixed(0)}%<em>{num(gSel.woman)}人</em></span>
+                      </div>
+                    </>
+                  ) : <div className="abc-note" style={{ marginTop: 2 }}>選択した時間帯の客層データがありません。</div>}
+                </div>
+
+                <div className="tb-gbands">
+                  {gBands.map(({ b, g }) => {
+                    const t = gTotal(g);
+                    return (
+                      <div key={b.key} className="tb-gband-row">
+                        <span className="tb-gband-lab"><i className={`tb-dot ${b.cls}`} />{b.label}<em>{b.range}</em></span>
+                        {t > 0 ? (
+                          <>
+                            <span className="tb-gband-bar" role="img" aria-label={`${b.label} 男${manPct(g).toFixed(0)}% 女${womanPct(g).toFixed(0)}%`}>
+                              <i className="man" style={{ width: `${manPct(g)}%` }} />
+                              <i className="woman" style={{ width: `${womanPct(g)}%` }} />
+                            </span>
+                            <span className="tb-gband-v">男{manPct(g).toFixed(0)}<em>/</em>女{womanPct(g).toFixed(0)}</span>
+                          </>
+                        ) : <span className="tb-gband-nd muted">データなし</span>}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="abc-note">※ 男女比はPOSの客層入力に基づく実測。入力カバー率が低い帯は参考値、無記録の帯は「データなし」。</div>
+              </>
+            )}
           </div>
 
           {/* 時刻別内訳 */}

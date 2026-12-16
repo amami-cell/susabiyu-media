@@ -32,6 +32,7 @@ export const NAV: NavEntry[] = [
   { k: "trend", icon: "Activity", t: "店舗トレンド" },
   { k: "yoybreak", icon: "SplitSquareHorizontal", t: "前年差分解" },
   { k: "heatmap", icon: "CalendarClock", t: "稼働ヒートマップ" },
+  { k: "timeband", icon: "Clock", t: "時間帯別売上" },
   { k: "catmix", icon: "PieChart", t: "カテゴリミックス" },
   { k: "scorecard", icon: "Gauge", t: "全店スコアカード" },
   { k: "portfolio", icon: "Target", t: "店舗ポートフォリオ" },

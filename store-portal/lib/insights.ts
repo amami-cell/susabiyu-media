@@ -4,6 +4,7 @@ import { FW_SNAPSHOTS } from "./fwSnapshots";
 import { FW_PROMO } from "./promoFw";
 import { FW_PROMO_RCPT } from "./promoReceipt";
 import { computeRoi, DEFAULT_ROI, latestPromoMonth } from "./roi";
+import { discountActualOrNull } from "./discount";
 import type { CouponPromo as CP } from "./types";
 
 const man = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -31,7 +32,7 @@ export function computeInsights(coupons: CP[]): InsightGroup[] {
   for (const r of coupons) {
     const uses = FW_PROMO[r.cd]?.months?.[PROMO_MONTH]?.cq ?? r.counts?.[PROMO_MONTH] ?? 0;
     const discS = FW_PROMO_RCPT[r.cd]?.months?.[PROMO_MONTH]?.discS ?? 0;
-    const res = computeRoi(uses * (r.kyakutanka || 0), discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, DEFAULT_ROI);
+    const res = computeRoi(uses * (r.kyakutanka || 0), discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, DEFAULT_ROI, discountActualOrNull(r.cd, PROMO_MONTH));
     if (res && res.state !== "good") roi.push({ cd: r.cd, name: FW_STORE_BY_CD[r.cd]?.name ?? r.store, val: `${res.state === "stop" ? "止めるべき " : ""}${res.roiVal >= 0 ? "+" : "−"}${man(Math.abs(res.roiVal))}/月`, sev: -res.roiVal / 10000 + (res.state === "stop" ? 50 : 0), tier: res.state === "stop" ? "crit" : "warn" });
   }
   const bySev = (a: InsightItem, b: InsightItem) => b.sev - a.sev;

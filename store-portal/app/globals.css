@@ -789,8 +789,9 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .roi-pill-good { color: var(--ok); background: var(--ok-bg); }
 .roi-pill-warn { color: var(--warn); background: var(--warn-bg); }
 .roi-pill-stop { color: var(--crit); background: var(--crit-bg); }
-.roi-row.roi-stop td { background: var(--crit-bg); }
-.roi-row.roi-stop td.rowh { background: var(--crit-bg); }
+/* 止めるべき行：全面赤塗りは内部の赤文字/薄文字とコントラストが不足するため、
+   左アクセント線＋行頭セルのみ淡色でマーキング（文字・ピルは通常背景でAA達成） */
+.roi-row.roi-stop td.rowh { box-shadow: inset 3px 0 0 var(--crit); font-weight: 700; }
 .roi-est { font-size: 9px; color: var(--faint); margin-left: 2px; vertical-align: super; }
 .roi-fee-cell { white-space: nowrap; }
 .roi-fee-h small { display: block; font-size: 9.5px; color: var(--faint); font-weight: 500; }

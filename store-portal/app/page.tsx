@@ -23,6 +23,7 @@ import TrendPage from "@/components/pages/TrendPage";
 import YoyBreakdown from "@/components/pages/YoyBreakdown";
 import Heatmap from "@/components/pages/Heatmap";
 import Timeband from "@/components/pages/Timeband";
+import DowTime from "@/components/pages/DowTime";
 import CatMix from "@/components/pages/CatMix";
 import ScoreCard from "@/components/pages/ScoreCard";
 import PromoEffect from "@/components/pages/PromoEffect";
@@ -172,6 +173,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "yoybreak": return <YoyBreakdown />;
       case "heatmap": return <Heatmap />;
       case "timeband": return <Timeband />;
+      case "dowtime": return <DowTime />;
       case "catmix": return <CatMix />;
       case "scorecard": return <ScoreCard />;
       case "promoeffect": return <PromoEffect />;

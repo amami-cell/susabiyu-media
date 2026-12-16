@@ -8,7 +8,7 @@ import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { computeRoi, DEFAULT_ROI, ROI_LABEL, latestPromoMonth } from "@/lib/roi";
-import { discountActualOrNull } from "@/lib/discount";
+import { discountMediaOrNull } from "@/lib/discount";
 import { ABC_REAL, ABC_PERIOD } from "@/lib/abcReal";
 import { computeInsights } from "@/lib/insights";
 import type { CouponPromo as CP } from "@/lib/types";
@@ -348,7 +348,7 @@ export default function Spotlight() {
       const list = (coupons ?? []).map((r) => {
         const uses = FW_PROMO[r.cd]?.months?.[PROMO_MONTH]?.cq ?? r.counts?.[PROMO_MONTH] ?? 0;
         const discS = FW_PROMO_RCPT[r.cd]?.months?.[PROMO_MONTH]?.discS ?? 0;
-        const res = computeRoi(uses * (r.kyakutanka || 0), discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, DEFAULT_ROI, discountActualOrNull(r.cd, PROMO_MONTH));
+        const res = computeRoi(uses * (r.kyakutanka || 0), discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, DEFAULT_ROI, discountMediaOrNull(r.cd, PROMO_MONTH));
         return { cd: r.cd, res };
       }).filter((x) => x.res && x.res.state !== "good").sort((a, b) => a.res!.roiVal - b.res!.roiVal).slice(0, 8);
       for (const { cd, res } of list) out.push({ kind: "metricStore", cd, label: FW_STORE_BY_CD[cd]?.name ?? cd, valText: `${res!.state === "stop" ? "止めるべき " : ""}${res!.roiVal >= 0 ? "+" : "−"}${man(Math.abs(res!.roiVal))}/月`, bad: true, run: () => openStore(cd) });
@@ -431,7 +431,7 @@ export default function Spotlight() {
     const uses = FW_PROMO[detail]?.months?.[PROMO_MONTH]?.cq ?? cpRow?.counts?.[PROMO_MONTH] ?? 0;
     const kt = cpRow?.kyakutanka ?? snap?.kyakutanka ?? 0;
     const discS = FW_PROMO_RCPT[detail]?.months?.[PROMO_MONTH]?.discS ?? 0;
-    return computeRoi(uses * kt, discS, snap?.costRate, cpRow?.mediaFees, DEFAULT_ROI, discountActualOrNull(detail, PROMO_MONTH));
+    return computeRoi(uses * kt, discS, snap?.costRate, cpRow?.mediaFees, DEFAULT_ROI, discountMediaOrNull(detail, PROMO_MONTH));
   })();
 
   return (

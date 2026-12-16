@@ -11,7 +11,7 @@ import { FW_PROMO_LINES } from "@/lib/promoLines";
 import { FW_PROMO_DETECT } from "@/lib/promoDetect";
 import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
 import { computeRoi, latestPromoMonth, FEE_MEDIA, type RoiResult } from "@/lib/roi";
-import { discountDetail, discountActualPrevYear, hasDiscountData } from "@/lib/discount";
+import { discountDetail, discountMediaPrevYear, hasDiscountData } from "@/lib/discount";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
 const MNM = ["", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
@@ -138,7 +138,7 @@ export default function CouponPromo() {
     const a = { kani, genshiMenu, genshiDisc, baitai };
     for (const r of rows) {
       const dd = discountDetail(r.cd, month);
-      const ga = dd.hasData ? dd.total : undefined; // 実測値引額（収集済みなら実測、未収集は推計にフォールバック）
+      const ga = dd.hasData ? dd.media : undefined; // 媒体系クーポンの実測値引額（スタッフ割・直接入力は除外。未収集は推計にフォールバック）
       const res = computeRoi(metrics[r.id].coupon, metrics[r.id].discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, a, ga);
       if (!res) continue;
       list.push({ r, ...res });
@@ -154,13 +154,13 @@ export default function CouponPromo() {
     return { list, totalRoi, totalInc, nGood, nWarn, nStop, stopLoss, nReal };
   }, [rows, metrics, kani, genshiMenu, genshiDisc, baitai, month]);
 
-  // 値引・クーポン実測の内訳（当月・値引実額がある店）
+  // 値引・クーポン実測の内訳（当月・媒体系クーポンがある店）
   const discList = useMemo(() => {
     return rows.map((r) => {
       const dd = discountDetail(r.cd, month);
-      const py = discountActualPrevYear(r.cd, month);
+      const py = discountMediaPrevYear(r.cd, month);
       return { r, dd, py };
-    }).filter((x) => x.dd.hasData && x.dd.total > 0).sort((a, b) => b.dd.total - a.dd.total);
+    }).filter((x) => x.dd.hasData && x.dd.media > 0).sort((a, b) => b.dd.media - a.dd.media);
   }, [rows, month]);
   const discAnyData = useMemo(() => rows.some((r) => hasDiscountData(r.cd)), [rows]);
 
@@ -389,7 +389,7 @@ export default function CouponPromo() {
           ※ <b>粗利ROI ＝ 増分粗利 −（原資＋媒体費）</b>／
           増分粗利 ＝ 関与売上(税抜) ×（1−カニバリ率{kani}%）× 粗利率（＝1−FW原価率。データの無い店は70%）／
           <b>原資 ＝ メニュー型関与売上×{genshiMenu}%（粗利ベース・推計）＋ 値引型の原資</b>。
-          <b>値引型の原資は収集済みの店は<span className="roi-est">FW実測の値引額</span>（値割引＋単品値引＋サービス券）を使用</b>、未収集の店は 値引関与売上×{genshiDisc}% の推計。
+          <b>値引型の原資は収集済みの店は<span className="roi-est">FW実測の媒体系クーポン値引額</span></b>（食べログ/HP/ぐるなび/三井SPM等。<b>スタッフ割・手動値引は除外</b>）、未収集の店は 値引関与売上×{genshiDisc}% の推計。
           <b>黒字</b>＝ROIプラス／<b>赤字</b>＝原資・媒体費が利益を食う（見直せば黒字化余地）／<b>止めるべき</b>＝増分粗利が原資すら賄えず、出すほど損。
           <b>媒体費は食べログ/ぐるなび/HPGの月額を媒体別に入力</b>（空欄＝0、保存され次回も反映。合計がROIに反映。いずれも未入力の店は上の「既定」額で試算し<span className="roi-est">既定</span>と表示）。店名クリックで近隣比較へ。
         </div>
@@ -399,14 +399,14 @@ export default function CouponPromo() {
       {discAnyData && (
         <div className="card abc-detail">
           <h3 style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <span><span className="emoji">🧾</span>値引・クーポン実測（{mLabel(month)}）</span>
-            <span className="roi-badge">FW実測</span>
+            <span><span className="emoji">🧾</span>媒体系クーポン 実測原資（{mLabel(month)}）</span>
+            <span className="roi-badge">FW実測・媒体系のみ</span>
             {discList.length > 0 && (
               <span className="exp-bar" style={{ marginLeft: "auto" }}>
                 <button className="exp-btn" onClick={() => {
-                  const head = ["店舗", "値引実額", "値割引", "単品値引", "サービス券", "件数", "前年比%", "主な値引種別"];
-                  const body = discList.map(({ r, dd, py }) => [r.store, Math.round(dd.total), Math.round(dd.ne), Math.round(dd.tan), Math.round(dd.sv), dd.count, py ? (dd.total / py * 100).toFixed(1) : "", dd.types.slice(0, 2).map((t) => `${t.name}(${yen(t.kingaku)})`).join(" ")]);
-                  downloadCsv(`値引実測_${mLabel(month)}_${todayTag()}`, [head, ...body]);
+                  const head = ["店舗", "媒体系原資", "社内系(除外)", "総値引", "前年比%(媒体系)", "主な媒体クーポン種別"];
+                  const body = discList.map(({ r, dd, py }) => [r.store, Math.round(dd.media), Math.round(dd.internal), Math.round(dd.total), py ? (dd.media / py * 100).toFixed(1) : "", dd.mediaTypes.slice(0, 3).map((t) => `${t.name}(${yen(t.kingaku)})`).join(" ")]);
+                  downloadCsv(`媒体系クーポン原資_${mLabel(month)}_${todayTag()}`, [head, ...body]);
                 }}><Icon name="Download" size={12} />CSV</button>
               </span>
             )}
@@ -415,29 +415,28 @@ export default function CouponPromo() {
             <div className="tbl-wrap">
               <table className="abc-table cmp-table">
                 <thead>
-                  <tr><th className="rowh">店舗</th><th>値引実額</th><th>内訳（値割引／単品／サービス券）</th><th>件数</th><th>前年比</th><th>主な値引種別</th></tr>
+                  <tr><th className="rowh">店舗</th><th>媒体系原資<br /><span className="unit">ROI使用</span></th><th>社内系<br /><span className="unit">除外</span></th><th>前年比</th><th>主な媒体クーポン種別</th></tr>
                 </thead>
                 <tbody>
                   {discList.map(({ r, dd, py }) => {
-                    const yp = py && py > 0 ? (dd.total / py) * 100 : null;
+                    const yp = py && py > 0 ? (dd.media / py) * 100 : null;
                     return (
                       <tr key={r.id}>
                         <td className="rowh"><b>{r.store}</b></td>
-                        <td style={{ fontWeight: 800 }}>{yen(dd.total)}</td>
-                        <td className="muted" style={{ fontSize: 12 }}>{yen(dd.ne)}／{yen(dd.tan)}／{yen(dd.sv)}</td>
-                        <td>{dd.count}件</td>
+                        <td style={{ fontWeight: 800, color: "var(--blue)" }}>{yen(dd.media)}</td>
+                        <td className="muted" style={{ fontSize: 12 }}>{yen(dd.internal)}<span className="unit"> スタッフ割・手動等</span></td>
                         <td style={{ fontWeight: 700, color: yp == null ? "var(--muted)" : yp >= 100 ? "var(--crit)" : "var(--ok)" }}>{yp == null ? "—" : (yp >= 100 ? "▲" : "▼") + yp.toFixed(0) + "%"}</td>
-                        <td className="muted" style={{ fontSize: 12, maxWidth: 280, whiteSpace: "normal" }}>{dd.types.slice(0, 3).map((t) => `${t.name} ${yen(t.kingaku)}`).join("・") || "—"}</td>
+                        <td className="muted" style={{ fontSize: 12, maxWidth: 300, whiteSpace: "normal" }}>{dd.mediaTypes.slice(0, 3).map((t) => `${t.name} ${yen(t.kingaku)}`).join("・") || "—"}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
             </div>
-          ) : <div className="roi-empty">{mLabel(month)}は値引・クーポンの実績がありません。</div>}
+          ) : <div className="roi-empty">{mLabel(month)}は媒体系クーポンの値引実績がありません。</div>}
           <div className="abc-note">
-            ※ FW <b>値割引明細＋単品値割引＋サービス券明細</b>の実額（原資）。上の販促ROIの<b>値引型原資はこの実測値</b>を使用。
-            前年比は値引額の増減（<span style={{ color: "var(--crit)" }}>▲＝値引増（原資増）</span>／<span style={{ color: "var(--ok)" }}>▼＝値引減</span>）。
+            ※ FW値割引明細の実額から<b>媒体系（食べログ／ホットペッパー／ぐるなび／三井SPM／各種クーポン等）のみ</b>を原資として抽出し、販促ROIに使用。
+            <b>スタッフ割引・直接入力・名称未登録は「社内系」として除外</b>。前年比は媒体系原資の増減（<span style={{ color: "var(--crit)" }}>▲＝増</span>／<span style={{ color: "var(--ok)" }}>▼＝減</span>）。
           </div>
         </div>
       )}

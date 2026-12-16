@@ -8,7 +8,7 @@ import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
 import { FW_PROMO } from "@/lib/promoFw";
 import { FW_PROMO_RCPT } from "@/lib/promoReceipt";
 import { computeRoi, DEFAULT_ROI, latestPromoMonth, type RoiState } from "@/lib/roi";
-import { discountActualOrNull } from "@/lib/discount";
+import { discountMediaOrNull } from "@/lib/discount";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import type { CouponPromo as CP, Task } from "@/lib/types";
 
@@ -38,7 +38,7 @@ export default function StoreAlerts() {
     for (const r of coupons) {
       const uses = FW_PROMO[r.cd]?.months?.[PROMO_MONTH]?.cq ?? r.counts?.[PROMO_MONTH] ?? 0;
       const discS = FW_PROMO_RCPT[r.cd]?.months?.[PROMO_MONTH]?.discS ?? 0;
-      const res = computeRoi(uses * (r.kyakutanka || 0), discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, DEFAULT_ROI, discountActualOrNull(r.cd, PROMO_MONTH));
+      const res = computeRoi(uses * (r.kyakutanka || 0), discS, FW_SNAPSHOTS[r.cd]?.costRate, r.mediaFees, DEFAULT_ROI, discountMediaOrNull(r.cd, PROMO_MONTH));
       if (res) m[r.cd] = res.state;
     }
     return m;

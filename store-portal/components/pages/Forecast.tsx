@@ -86,22 +86,24 @@ export default function Forecast() {
   const tasks = (useStore((s) => s.collections.tasks) ?? []) as Task[];
   const taskIds = useMemo(() => new Set(tasks.map((t) => t.id)), [tasks]);
 
-  // アラート店の優先タスク化（要対策の最弱次元を添える）
+  // アラート店の優先タスク化（要対策＝最弱の「時間帯」と「曜日」の2軸を併記）。
+  // 時間帯は構成比8%以上で最も前年比が低い帯（ディナー偏重を避け、アイドル/昼も拾う）。
   const atid = (cd: string) => `task-fcalert-${cd}`;
   const weakestLever = (cd: string): string => {
+    const parts: string[] = [];
     if (hasBandData(cd)) {
-      const bs = bandForecast(cd).filter((b) => b.yoyPct != null && b.share >= 0.15).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
-      if (bs[0] && (bs[0].yoyPct as number) < 100) return `${bs[0].label}帯(前年比${(bs[0].yoyPct as number).toFixed(0)}%)`;
+      const bs = bandForecast(cd).filter((b) => b.yoyPct != null && (b.yoyPct as number) < 100 && b.share >= 0.08).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
+      if (bs[0]) parts.push(`${bs[0].label}帯${(bs[0].yoyPct as number).toFixed(0)}%`);
     }
-    const wd = weekdayBreakdown(cd).filter((d) => d.days >= 2 && d.yoyPct != null).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
-    if (wd[0] && (wd[0].yoyPct as number) < 100) return `${wd[0].label}曜(前年比${(wd[0].yoyPct as number).toFixed(0)}%)`;
-    return "";
+    const wd = weekdayBreakdown(cd).filter((d) => d.days >= 2 && d.yoyPct != null && (d.yoyPct as number) < 100).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
+    if (wd[0]) parts.push(`${wd[0].label}曜${(wd[0].yoyPct as number).toFixed(0)}%`);
+    return parts.join("・");
   };
   const makeAlertTask = (a: ReturnType<typeof forecastAlerts>[number]) => {
     const id = atid(a.cd);
     if (taskIds.has(id)) return;
     const lever = weakestLever(a.cd);
-    const title = `【${nmx(a.name)}】着地 前年比${a.yoyPct.toFixed(0)}%・前年まであと${man(a.prevFull - a.fcNet)}（優先挽回）${lever ? ` 要対策:${lever}` : ""}`;
+    const title = `【${nmx(a.name)}】着地 前年比${a.yoyPct.toFixed(0)}%・前年まであと${man(a.prevFull - a.fcNet)}（優先挽回）${lever ? ` 要対策(前年比):${lever}` : ""}`;
     create("tasks", { id, title, assignee: "本部販促", due: "", status: "未着手", priority: "高" } as Task);
   };
   const pendingAlerts = useMemo(() => alerts.filter((a) => !taskIds.has(atid(a.cd))), [alerts, taskIds]);
@@ -164,7 +166,7 @@ export default function Forecast() {
               </div>
             );})}
           </div>
-          <div className="abc-note">※ 着地見込みが前年同月を下回る見込みの店舗（前年比97%未満）。重大＝90%未満。店名クリックで下の詳細に反映。「優先タスク化」で<b>タスク一覧</b>に優先度「高」で登録（不足額・要対策の時間帯つき）。</div>
+          <div className="abc-note">※ 着地見込みが前年同月を下回る見込みの店舗（前年比97%未満）。重大＝90%未満。店名クリックで下の詳細に反映。「優先タスク化」で<b>タスク一覧</b>に優先度「高」で登録（不足額・要対策の時間帯/曜日つき）。</div>
         </div>
       )}
 

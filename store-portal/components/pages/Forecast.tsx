@@ -1,9 +1,11 @@
 "use client";
 import { useMemo, useState } from "react";
 import {
-  FC_STORES, FC_MONTH, FC_PREV_MONTH, FC_MONTH_DAYS, FC_AS_OF_DAY, FC_YEAR, FC_MON,
-  forecastStore, groupForecast, cumulative, type Forecast,
+  FC_STORES, FC_MONTH, FC_MONTH_DAYS, FC_AS_OF_DAY, FC_YEAR, FC_MON,
+  forecastStore, groupForecast, cumulative, fcMain, weekdayBreakdown, forecastAlerts,
+  type Forecast,
 } from "@/lib/forecast";
+import { bandForecast, hasBandData } from "@/lib/forecastBand";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
@@ -22,44 +24,35 @@ function YoyBadge({ p }: { p: number | null }) {
 function CumChart({ cd, fc }: { cd: string; fc: Forecast }) {
   const data = useMemo(() => cumulative(cd), [cd]);
   if (!data.length) return null;
+  const landing = fcMain(fc);
   const W = 760, H = 250, PL = 58, PR = 16, PT = 14, PB = 26;
   const iw = W - PL - PR, ih = H - PT - PB;
-  const maxY = Math.max(1, fc.prevFullNet, fc.fcNet ?? 0, ...data.map((p) => Math.max(p.prev, p.cur ?? 0)));
+  const maxY = Math.max(1, fc.prevFullNet, landing ?? 0, ...data.map((p) => Math.max(p.prev, p.cur ?? 0)));
   const x = (d: number) => PL + ((d - 1) / (FC_MONTH_DAYS - 1)) * iw;
   const y = (v: number) => PT + ih - (v / maxY) * ih;
   const prevPts = data.map((p) => `${x(p.day)},${y(p.prev)}`).join(" ");
   const curData = data.filter((p) => p.cur != null) as { day: number; cur: number; prev: number }[];
   const curPts = curData.map((p) => `${x(p.day)},${y(p.cur)}`).join(" ");
   const lastCur = curData[curData.length - 1];
-  // 着地予測の点線（最終実績点 → 月末着地見込み）
-  const projEnd = fc.fcNet != null ? { x: x(FC_MONTH_DAYS), y: y(fc.fcNet) } : null;
-  // Yグリッド 4分割
+  const projEnd = landing != null ? { x: x(FC_MONTH_DAYS), y: y(landing) } : null;
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ v: maxY * f, yy: y(maxY * f) }));
   const xticks = [1, 5, 10, 15, 20, 25, FC_MONTH_DAYS];
   return (
     <div className="fc-chartwrap">
       <svg viewBox={`0 0 ${W} ${H}`} className="fc-chart" role="img"
-        aria-label={`${fc.name} 当月累積売上と前年累積の推移。着地見込み ${yen(fc.fcNet ?? 0)}`}>
+        aria-label={`${fc.name} 当月累積売上と前年累積の推移。着地見込み ${yen(landing ?? 0)}`}>
         {ticks.map((t, i) => (
           <g key={i}>
             <line x1={PL} y1={t.yy} x2={W - PR} y2={t.yy} className="fc-grid" />
             <text x={PL - 8} y={t.yy + 3} className="fc-ylab" textAnchor="end">{Math.round(t.v / 10000).toLocaleString()}万</text>
           </g>
         ))}
-        {xticks.map((d) => (
-          <text key={d} x={x(d)} y={H - 8} className="fc-xlab" textAnchor="middle">{d}</text>
-        ))}
-        {/* 前年累積 */}
+        {xticks.map((d) => <text key={d} x={x(d)} y={H - 8} className="fc-xlab" textAnchor="middle">{d}</text>)}
         <polyline points={prevPts} className="fc-prev" fill="none" />
-        {/* 着地予測 点線 */}
-        {projEnd && lastCur && (
-          <line x1={x(lastCur.day)} y1={y(lastCur.cur)} x2={projEnd.x} y2={projEnd.y} className="fc-proj" />
-        )}
-        {/* 当月累積（実績） */}
+        {projEnd && lastCur && <line x1={x(lastCur.day)} y1={y(lastCur.cur)} x2={projEnd.x} y2={projEnd.y} className="fc-proj" />}
         <polyline points={curPts} className="fc-cur" fill="none" />
         {lastCur && <circle cx={x(lastCur.day)} cy={y(lastCur.cur)} r={3.5} className="fc-dot-cur" />}
         {projEnd && <circle cx={projEnd.x} cy={projEnd.y} r={4} className="fc-dot-fc" />}
-        {/* 前年同月末 点 */}
         <circle cx={x(FC_MONTH_DAYS)} cy={y(fc.prevFullNet)} r={3} className="fc-dot-prev" />
       </svg>
       <div className="fc-legend">
@@ -78,9 +71,15 @@ export default function Forecast() {
   const [sort, setSort] = useState<SortKey>("fc");
   const g = useMemo(() => groupForecast(), []);
   const fc = useMemo(() => forecastStore(cd), [cd]);
+  const alerts = useMemo(() => forecastAlerts(), []);
+  const wd = useMemo(() => weekdayBreakdown(cd), [cd]);
+  const bands = useMemo(() => (hasBandData(cd) ? bandForecast(cd) : []), [cd]);
+  const wdMax = Math.max(1, ...wd.map((x) => x.fcNet ?? x.curNet));
+  const bandMax = Math.max(1, ...bands.map((x) => x.fcNet));
 
   const monthLabel = `${FC_YEAR}年${FC_MON}月`;
   const prevLabel = `${FC_YEAR - 1}年${FC_MON}月`;
+  const fcShow = fc ? fcMain(fc) : null;
 
   const rows = useMemo(() => {
     const arr = [...FC_STORES];
@@ -88,16 +87,16 @@ export default function Forecast() {
       if (sort === "yoy") return (b.yoyPct ?? -1) - (a.yoyPct ?? -1);
       if (sort === "prev") return b.prevFullNet - a.prevFullNet;
       if (sort === "progress") return (b.progressRate ?? 0) - (a.progressRate ?? 0);
-      return (b.fcNet ?? 0) - (a.fcNet ?? 0);
+      return (fcMain(b) ?? 0) - (fcMain(a) ?? 0);
     });
     return arr;
   }, [sort]);
 
   const exportCsv = () => {
-    const head = ["店舗", `当月累計(〜${FC_AS_OF_DAY}日,税抜)`, "経過日数", "進捗率%", "着地見込み(税抜)", `${prevLabel}実績`, "前年比%", "日割り着地(参考)"];
+    const head = ["店舗", `当月累計(〜${FC_AS_OF_DAY}日,税抜)`, "経過日数", "進捗率%", "着地(曜日補正)", "着地(日付ベース)", `${prevLabel}実績`, "前年比%", "日割り着地"];
     const body = rows.map((f) => [
       f.name, Math.round(f.curNet), f.lastDay, f.progressRate != null ? (f.progressRate * 100).toFixed(1) : "",
-      f.fcNet != null ? Math.round(f.fcNet) : "", Math.round(f.prevFullNet),
+      f.fcNetWd != null ? Math.round(f.fcNetWd) : "", f.fcNet != null ? Math.round(f.fcNet) : "", Math.round(f.prevFullNet),
       f.yoyPct != null ? f.yoyPct.toFixed(1) : "", f.dayPaceNet != null ? Math.round(f.dayPaceNet) : "",
     ]);
     downloadCsv(`着地予測_${FC_MONTH}_${todayTag()}`, [head, ...body]);
@@ -107,8 +106,27 @@ export default function Forecast() {
     <div className="pg">
       <div className="page-head">
         <h2>着地予測</h2>
-        <span className="sp">FW実測（fn27・日別）。前年同期間の進捗率から{monthLabel}の月末着地を予測。日割り法も併記。</span>
+        <span className="sp">FW実測（fn27・日別）。前年同期間の進捗率＋曜日補正で{monthLabel}の月末着地を予測。アラート・曜日/時間帯内訳つき。</span>
       </div>
+
+      {/* 着地アラート */}
+      {alerts.length > 0 && (
+        <div className="card fc-alert-card">
+          <h3><span className="emoji">⚠️</span>着地アラート<span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>前年割れ見込み {alerts.length}店（{FC_MON}/{FC_AS_OF_DAY} 時点）</span></h3>
+          <div className="fc-alerts">
+            {alerts.map((a) => (
+              <button key={a.cd} className={`fc-alert ${a.sev}`} onClick={() => setCd(a.cd)}>
+                <span className="fc-al-sev">{a.sev === "crit" ? "重大" : "注意"}</span>
+                <span className="fc-al-name">{a.name.replace(/[\s　]/g, " ")}</span>
+                <span className="fc-al-yoy">前年比 {a.yoyPct.toFixed(1)}%</span>
+                <span className="fc-al-fc">着地 {man(a.fcNet)}<em>／前年 {man(a.prevFull)}</em></span>
+                <span className="fc-al-need">前年まで あと{man(a.prevFull - a.fcNet)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="abc-note">※ 着地見込みが前年同月を下回る見込みの店舗（前年比97%未満）。重大＝90%未満。クリックで下の詳細に反映。</div>
+        </div>
+      )}
 
       {/* 全社サマリー */}
       <div className="card">
@@ -123,22 +141,22 @@ export default function Forecast() {
             <div className="d muted">{FC_MON}/1〜{FC_MON}/{g.asOf}</div>
           </div>
           <div className="kpi">
-            <div className="k"><Icon name="TrendingUp" size={14} />着地見込み（進捗率法）</div>
-            <div className="v" style={{ color: "var(--blue)" }}>{yen(g.fcNet)}</div>
+            <div className="k"><Icon name="TrendingUp" size={14} />着地見込み（曜日補正）</div>
+            <div className="v" style={{ color: "var(--blue)" }}>{yen(g.fcNetWd)}</div>
             <div className="d"><YoyBadge p={g.yoyPct} /></div>
           </div>
           <div className="kpi">
             <div className="k"><Icon name="Calendar" size={14} />{prevLabel} 実績</div>
             <div className="v">{yen(g.prevFullNet)}</div>
-            <div className="d muted">着地見込みとの差 {g.fcNet - g.prevFullNet >= 0 ? "+" : ""}{man(g.fcNet - g.prevFullNet)}</div>
+            <div className="d muted">着地差 {g.fcNetWd - g.prevFullNet >= 0 ? "+" : ""}{man(g.fcNetWd - g.prevFullNet)}</div>
           </div>
           <div className="kpi">
-            <div className="k"><Icon name="Gauge" size={14} />日割り法 着地（参考）</div>
-            <div className="v">{yen(g.dayPaceNet)}</div>
-            <div className="d muted">当月累計 ÷ 経過日数 × {FC_MONTH_DAYS}日</div>
+            <div className="k"><Icon name="Gauge" size={14} />参考：他手法</div>
+            <div className="v" style={{ fontSize: 20 }}>{yen(g.fcNet)}</div>
+            <div className="d muted">日付ベース進捗率法／日割り {man(g.dayPaceNet)}</div>
           </div>
         </div>
-        <div className="abc-note">※ 着地見込み＝当月累計 ÷（前年同期間の累計 ÷ 前年同月合計）。前年の月内ペース（週末・月初月末の山）を反映。日割り法は単純平均のため参考値。</div>
+        <div className="abc-note">※ 主軸＝曜日補正進捗率法（残り日数を前年の曜日別日販で加重）。前年の週末・年末の山と、当月に残る曜日構成を反映。日付ベース・日割り法は参考。</div>
       </div>
 
       {/* 店舗詳細 */}
@@ -164,8 +182,8 @@ export default function Forecast() {
                 <div className="d muted">税込 {yen(fc.curGross)}・{fc.lastDay}日経過</div>
               </div>
               <div className="kpi">
-                <div className="k"><Icon name="TrendingUp" size={14} />着地見込み（税抜）</div>
-                <div className="v" style={{ color: "var(--blue)" }}>{fc.fcNet != null ? yen(fc.fcNet) : "—"}</div>
+                <div className="k"><Icon name="TrendingUp" size={14} />着地見込み（曜日補正）</div>
+                <div className="v" style={{ color: "var(--blue)" }}>{fcShow != null ? yen(fcShow) : "—"}</div>
                 <div className="d"><YoyBadge p={fc.yoyPct} /></div>
               </div>
               <div className="kpi">
@@ -176,7 +194,7 @@ export default function Forecast() {
               <div className="kpi">
                 <div className="k"><Icon name="Calendar" size={14} />{prevLabel} 実績</div>
                 <div className="v">{yen(fc.prevFullNet)}</div>
-                <div className="d muted">着地差 {fc.fcNet != null ? ((fc.fcNet - fc.prevFullNet >= 0 ? "+" : "") + man(fc.fcNet - fc.prevFullNet)) : "—"}</div>
+                <div className="d muted">着地差 {fcShow != null ? ((fcShow - fc.prevFullNet >= 0 ? "+" : "") + man(fcShow - fc.prevFullNet)) : "—"}</div>
               </div>
               <div className="kpi">
                 <div className="k"><Icon name="Target" size={14} />着地客数（見込み）</div>
@@ -184,14 +202,51 @@ export default function Forecast() {
                 <div className="d muted">当月累計 {num(fc.curKyaku)}人</div>
               </div>
               <div className="kpi">
-                <div className="k"><Icon name="Gauge" size={14} />日割り法 着地（参考）</div>
-                <div className="v">{fc.dayPaceNet != null ? yen(fc.dayPaceNet) : "—"}</div>
-                <div className="d muted">単純平均ペース</div>
+                <div className="k"><Icon name="Gauge" size={14} />参考：他手法 着地</div>
+                <div className="v" style={{ fontSize: 20 }}>{fc.fcNet != null ? yen(fc.fcNet) : "—"}</div>
+                <div className="d muted">日付ベース／日割り {fc.dayPaceNet != null ? man(fc.dayPaceNet) : "—"}</div>
               </div>
             </div>
-            {!fc.hasPrev && <div className="abc-note" style={{ color: "var(--warn)" }}>※ この店舗は前年同月の実績がないため、進捗率法は算出できません（日割り法のみ）。</div>}
+            {!fc.hasPrev && <div className="abc-note" style={{ color: "var(--warn)" }}>※ この店舗は前年同月の実績がないため、進捗率法・曜日補正法は算出できません（日割り法のみ）。</div>}
+
             <h4 className="fc-sub"><span className="emoji">📈</span>日別の累積推移（当月 vs 前年）</h4>
             <CumChart cd={cd} fc={fc} />
+
+            {/* 曜日別 着地内訳 */}
+            {fc.hasPrev && (
+              <>
+                <h4 className="fc-sub"><span className="emoji">📅</span>曜日別の着地内訳</h4>
+                <div className="fc-break">
+                  {wd.map((d) => (
+                    <div key={d.w} className="fc-brk-row">
+                      <span className="fc-brk-lab">{d.label}<em>{d.days}日</em></span>
+                      <span className="fc-brk-bar"><i style={{ width: `${((d.fcNet ?? d.curNet) / wdMax) * 100}%` }} /></span>
+                      <span className="fc-brk-v">{d.fcNet != null ? man(d.fcNet) : man(d.curNet)}</span>
+                      <span className="fc-brk-yoy">{d.yoyPct == null ? <span className="muted">—</span> : <span className={d.yoyPct >= 100 ? "fc-up" : "fc-down"}>{d.yoyPct >= 100 ? "▲" : "▼"}{d.yoyPct.toFixed(0)}%</span>}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="abc-note">※ 各曜日の当月実績を同曜日の前年進捗で着地換算。前年比＝曜日着地÷前年同曜日合計。どの曜日が伸び悩むか把握用。</div>
+              </>
+            )}
+
+            {/* 時間帯別 着地内訳 */}
+            {bands.length > 0 && (
+              <>
+                <h4 className="fc-sub"><span className="emoji">🕒</span>時間帯別の着地内訳</h4>
+                <div className="fc-break">
+                  {bands.map((b) => (
+                    <div key={b.key} className="fc-brk-row">
+                      <span className="fc-brk-lab"><i className={`tb-dot ${b.cls}`} />{b.label}<em>{b.range}</em></span>
+                      <span className="fc-brk-bar"><i className={b.cls} style={{ width: `${(b.fcNet / bandMax) * 100}%` }} /></span>
+                      <span className="fc-brk-v">{man(b.fcNet)}<em>{(b.share * 100).toFixed(0)}%</em></span>
+                      <span className="fc-brk-yoy">{b.yoyPct == null ? <span className="muted">—</span> : <span className={b.yoyPct >= 100 ? "fc-up" : "fc-down"}>{b.yoyPct >= 100 ? "▲" : "▼"}{b.yoyPct.toFixed(0)}%</span>}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="abc-note">※ 着地見込み（曜日補正）を当月の時間帯構成比で按分。前年比＝時間帯着地÷前年同月の同帯。残り期間の注力時間帯の判断用。</div>
+              </>
+            )}
           </>
         )}
       </div>
@@ -216,28 +271,31 @@ export default function Forecast() {
                 <th style={{ textAlign: "left" }}>店舗</th>
                 <th>当月累計<em>〜{FC_AS_OF_DAY}日</em></th>
                 <th>進捗率</th>
-                <th>着地見込み</th>
+                <th>着地見込み<em>曜日補正</em></th>
                 <th>{prevLabel}</th>
                 <th>前年比</th>
                 <th>日割り着地<em>参考</em></th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((f) => (
-                <tr key={f.cd} className={cd === f.cd ? "on" : ""} onClick={() => setCd(f.cd)}>
-                  <td style={{ textAlign: "left" }}>{f.name.replace(/[\s　]/g, " ")}</td>
-                  <td>{man(f.curNet)}</td>
-                  <td>{pctTxt(f.progressRate != null ? f.progressRate * 100 : null, 0)}</td>
-                  <td style={{ fontWeight: 700 }}>{f.fcNet != null ? man(f.fcNet) : "—"}</td>
-                  <td>{man(f.prevFullNet)}</td>
-                  <td>{f.yoyPct == null ? <span className="muted">—</span> : <span className={f.yoyPct >= 100 ? "fc-up" : "fc-down"}>{f.yoyPct >= 100 ? "▲" : "▼"}{f.yoyPct.toFixed(1)}%</span>}</td>
-                  <td className="muted">{f.dayPaceNet != null ? man(f.dayPaceNet) : "—"}</td>
-                </tr>
-              ))}
+              {rows.map((f) => {
+                const landing = fcMain(f);
+                return (
+                  <tr key={f.cd} className={cd === f.cd ? "on" : ""} onClick={() => setCd(f.cd)}>
+                    <td style={{ textAlign: "left" }}>{f.name.replace(/[\s　]/g, " ")}</td>
+                    <td>{man(f.curNet)}</td>
+                    <td>{pctTxt(f.progressRate != null ? f.progressRate * 100 : null, 0)}</td>
+                    <td style={{ fontWeight: 700 }}>{landing != null ? man(landing) : "—"}</td>
+                    <td>{man(f.prevFullNet)}</td>
+                    <td>{f.yoyPct == null ? <span className="muted">—</span> : <span className={f.yoyPct >= 100 ? "fc-up" : "fc-down"}>{f.yoyPct >= 100 ? "▲" : "▼"}{f.yoyPct.toFixed(1)}%</span>}</td>
+                    <td className="muted">{f.dayPaceNet != null ? man(f.dayPaceNet) : "—"}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-        <div className="abc-note">※ 金額は税抜（万円表示）。行クリックで上の詳細に反映。前年比＝着地見込み÷前年同月。</div>
+        <div className="abc-note">※ 金額は税抜（万円表示）。着地見込み＝曜日補正進捗率法。行クリックで上の詳細に反映。前年比＝着地÷前年同月。</div>
       </div>
     </div>
   );

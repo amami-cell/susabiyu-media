@@ -1682,6 +1682,35 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .fc-table tbody tr.on { background: var(--blue-bg); }
 .fc-up { color: var(--ok); font-weight: 700; }
 .fc-down { color: var(--crit); font-weight: 700; }
+/* 着地アラート */
+.fc-alert-card { border-left: 3px solid var(--warn); }
+.fc-alerts { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; margin: 4px 0 2px; }
+.fc-alert { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "sev name yoy" "sev fc need"; gap: 1px 10px; align-items: center; text-align: left; padding: 9px 12px; border: 1px solid var(--card-bd); border-radius: 9px; background: var(--surface); cursor: pointer; font: inherit; }
+.fc-alert:hover { background: var(--surface2); }
+.fc-alert.crit { border-color: var(--crit); background: var(--crit-bg); }
+.fc-alert.warn { border-color: var(--warn); }
+.fc-al-sev { grid-area: sev; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 5px; white-space: nowrap; }
+.fc-alert.crit .fc-al-sev { background: #b91c1c; color: #fff; }
+.fc-alert.warn .fc-al-sev { background: #92400e; color: #fff; }
+.fc-al-name { grid-area: name; font-size: 13px; font-weight: 700; }
+.fc-al-yoy { grid-area: yoy; font-size: 13px; font-weight: 700; color: var(--crit); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fc-al-fc { grid-area: fc; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fc-al-fc em { font-style: normal; }
+.fc-al-need { grid-area: need; font-size: 12px; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 曜日/時間帯 着地内訳 バー */
+.fc-break { display: flex; flex-direction: column; gap: 6px; }
+.fc-brk-row { display: grid; grid-template-columns: 92px 1fr 118px 60px; gap: 12px; align-items: center; }
+.fc-brk-lab { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
+.fc-brk-lab em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 11px; }
+.fc-brk-bar { height: 14px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.fc-brk-bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); }
+.fc-brk-v { font-size: 13px; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fc-brk-v em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 5px; }
+.fc-brk-yoy { font-size: 12px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .fc-brk-row { grid-template-columns: 76px 1fr auto; }
+  .fc-brk-yoy { grid-column: 1 / -1; order: 5; text-align: left; }
+}
 
 /* ===== 曜日×時間帯（dowtime） ===== */
 .dt-head { font-size: 13px; font-weight: 700; margin-bottom: 10px; }

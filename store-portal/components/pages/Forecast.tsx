@@ -8,7 +8,12 @@ import {
 import { bandForecast, hasBandData } from "@/lib/forecastBand";
 import { promoForecast, groupPromo } from "@/lib/forecastPromo";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useStore } from "@/lib/store";
+import { useCreate } from "@/lib/useMutate";
+import type { Task } from "@/lib/types";
 import { Icon } from "../Icon";
+
+const nmx = (s: string) => s.replace(/[\s　]/g, " ");
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + (n / 10000).toLocaleString(undefined, { maximumFractionDigits: 0 }) + "万";
@@ -77,6 +82,30 @@ export default function Forecast() {
   const bands = useMemo(() => (hasBandData(cd) ? bandForecast(cd) : []), [cd]);
   const promo = useMemo(() => promoForecast(cd), [cd]);
   const gPromo = useMemo(() => groupPromo(), []);
+  const create = useCreate();
+  const tasks = (useStore((s) => s.collections.tasks) ?? []) as Task[];
+  const taskIds = useMemo(() => new Set(tasks.map((t) => t.id)), [tasks]);
+
+  // アラート店の優先タスク化（要対策の最弱次元を添える）
+  const atid = (cd: string) => `task-fcalert-${cd}`;
+  const weakestLever = (cd: string): string => {
+    if (hasBandData(cd)) {
+      const bs = bandForecast(cd).filter((b) => b.yoyPct != null && b.share >= 0.15).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
+      if (bs[0] && (bs[0].yoyPct as number) < 100) return `${bs[0].label}帯(前年比${(bs[0].yoyPct as number).toFixed(0)}%)`;
+    }
+    const wd = weekdayBreakdown(cd).filter((d) => d.days >= 2 && d.yoyPct != null).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
+    if (wd[0] && (wd[0].yoyPct as number) < 100) return `${wd[0].label}曜(前年比${(wd[0].yoyPct as number).toFixed(0)}%)`;
+    return "";
+  };
+  const makeAlertTask = (a: ReturnType<typeof forecastAlerts>[number]) => {
+    const id = atid(a.cd);
+    if (taskIds.has(id)) return;
+    const lever = weakestLever(a.cd);
+    const title = `【${nmx(a.name)}】着地 前年比${a.yoyPct.toFixed(0)}%・前年まであと${man(a.prevFull - a.fcNet)}（優先挽回）${lever ? ` 要対策:${lever}` : ""}`;
+    create("tasks", { id, title, assignee: "本部販促", due: "", status: "未着手", priority: "高" } as Task);
+  };
+  const pendingAlerts = useMemo(() => alerts.filter((a) => !taskIds.has(atid(a.cd))), [alerts, taskIds]);
+  const makeAllAlertTasks = () => pendingAlerts.forEach(makeAlertTask);
   const wdMax = Math.max(1, ...wd.map((x) => x.fcNet ?? x.curNet));
   const bandMax = Math.max(1, ...bands.map((x) => x.fcNet));
 
@@ -115,19 +144,27 @@ export default function Forecast() {
       {/* 着地アラート */}
       {alerts.length > 0 && (
         <div className="card fc-alert-card">
-          <h3><span className="emoji">⚠️</span>着地アラート<span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>前年割れ見込み {alerts.length}店（{FC_MON}/{FC_AS_OF_DAY} 時点）</span></h3>
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span><span className="emoji">⚠️</span>着地アラート<span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>前年割れ見込み {alerts.length}店（{FC_MON}/{FC_AS_OF_DAY} 時点）</span></span>
+            <button className="na-btn fc-al-bulk" style={{ marginLeft: "auto" }} disabled={!pendingAlerts.length} onClick={makeAllAlertTasks}>
+              {pendingAlerts.length ? `＋ 全アラート店を優先タスク化（${pendingAlerts.length}店）` : "✓ 全アラート店 タスク化済"}
+            </button>
+          </h3>
           <div className="fc-alerts">
-            {alerts.map((a) => (
-              <button key={a.cd} className={`fc-alert ${a.sev}`} onClick={() => setCd(a.cd)}>
+            {alerts.map((a) => {
+              const done = taskIds.has(atid(a.cd));
+              return (
+              <div key={a.cd} className={`fc-alert ${a.sev}`}>
                 <span className="fc-al-sev">{a.sev === "crit" ? "重大" : "注意"}</span>
-                <span className="fc-al-name">{a.name.replace(/[\s　]/g, " ")}</span>
+                <button className="fc-al-name" onClick={() => setCd(a.cd)}>{a.name.replace(/[\s　]/g, " ")}</button>
                 <span className="fc-al-yoy">前年比 {a.yoyPct.toFixed(1)}%</span>
                 <span className="fc-al-fc">着地 {man(a.fcNet)}<em>／前年 {man(a.prevFull)}</em></span>
                 <span className="fc-al-need">前年まで あと{man(a.prevFull - a.fcNet)}</span>
-              </button>
-            ))}
+                <button className={`na-btn fc-al-task${done ? " done" : ""}`} disabled={done} onClick={() => makeAlertTask(a)}>{done ? "✓ タスク化済" : "＋ 優先タスク化"}</button>
+              </div>
+            );})}
           </div>
-          <div className="abc-note">※ 着地見込みが前年同月を下回る見込みの店舗（前年比97%未満）。重大＝90%未満。クリックで下の詳細に反映。</div>
+          <div className="abc-note">※ 着地見込みが前年同月を下回る見込みの店舗（前年比97%未満）。重大＝90%未満。店名クリックで下の詳細に反映。「優先タスク化」で<b>タスク一覧</b>に優先度「高」で登録（不足額・要対策の時間帯つき）。</div>
         </div>
       )}
 

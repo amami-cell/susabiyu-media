@@ -1704,14 +1704,16 @@ body:has(.app[data-apptheme="ai-dark"]) {
 /* 着地アラート */
 .fc-alert-card { border-left: 3px solid var(--warn); }
 .fc-alerts { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; margin: 4px 0 2px; }
-.fc-alert { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "sev name yoy" "sev fc need"; gap: 1px 10px; align-items: center; text-align: left; padding: 9px 12px; border: 1px solid var(--card-bd); border-radius: 9px; background: var(--surface); cursor: pointer; font: inherit; }
-.fc-alert:hover { background: var(--surface2); }
+.fc-alert { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "sev name yoy" "sev fc need" "sev task task"; gap: 2px 10px; align-items: center; text-align: left; padding: 9px 12px; border: 1px solid var(--card-bd); border-radius: 9px; background: var(--surface); }
 .fc-alert.crit { border-color: var(--crit); background: var(--crit-bg); }
 .fc-alert.warn { border-color: var(--warn); }
 .fc-al-sev { grid-area: sev; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 5px; white-space: nowrap; }
 .fc-alert.crit .fc-al-sev { background: #b91c1c; color: #fff; }
 .fc-alert.warn .fc-al-sev { background: #92400e; color: #fff; }
-.fc-al-name { grid-area: name; font-size: 13px; font-weight: 700; }
+.fc-al-name { grid-area: name; font-size: 13px; font-weight: 700; color: var(--fg); background: none; border: none; padding: 0; text-align: left; cursor: pointer; }
+.fc-al-name:hover { text-decoration: underline; }
+.fc-al-task { grid-area: task; justify-self: start; margin-top: 4px; font-size: 11px; padding: 3px 9px; }
+.fc-al-bulk { font-size: 12px; white-space: nowrap; }
 .fc-al-yoy { grid-area: yoy; font-size: 13px; font-weight: 700; color: var(--crit); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fc-al-fc { grid-area: fc; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .fc-al-fc em { font-style: normal; }

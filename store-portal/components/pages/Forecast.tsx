@@ -6,6 +6,7 @@ import {
   type Forecast,
 } from "@/lib/forecast";
 import { bandForecast, hasBandData } from "@/lib/forecastBand";
+import { promoForecast, groupPromo } from "@/lib/forecastPromo";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
@@ -74,6 +75,8 @@ export default function Forecast() {
   const alerts = useMemo(() => forecastAlerts(), []);
   const wd = useMemo(() => weekdayBreakdown(cd), [cd]);
   const bands = useMemo(() => (hasBandData(cd) ? bandForecast(cd) : []), [cd]);
+  const promo = useMemo(() => promoForecast(cd), [cd]);
+  const gPromo = useMemo(() => groupPromo(), []);
   const wdMax = Math.max(1, ...wd.map((x) => x.fcNet ?? x.curNet));
   const bandMax = Math.max(1, ...bands.map((x) => x.fcNet));
 
@@ -157,6 +160,14 @@ export default function Forecast() {
           </div>
         </div>
         <div className="abc-note">※ 主軸＝曜日補正進捗率法（残り日数を前年の曜日別日販で加重）。前年の週末・年末の山と、当月に残る曜日構成を反映。日付ベース・日割り法は参考。</div>
+        {gPromo.prevTotal > 0 && (
+          <div className="fc-gpromo">
+            <span className="emoji">🎟️</span>販促（値引・クーポン原資）着地：<b>{man(gPromo.landTotal)}</b>
+            <span className="muted">（前年 {man(gPromo.prevTotal)}{gPromo.yoyTotal != null && <> ・<em className={gPromo.yoyTotal >= 100 ? "fc-up" : "fc-down"}>前年比{gPromo.yoyTotal.toFixed(0)}%</em></>}）</span>
+            ／うち媒体系 <b style={{ color: "var(--purple)" }}>{man(gPromo.landMedia)}</b>
+            {gPromo.yoyMedia != null && <span className="muted">（<em className={gPromo.yoyMedia >= 100 ? "fc-up" : "fc-down"}>前年比{gPromo.yoyMedia.toFixed(0)}%</em>）</span>}
+          </div>
+        )}
       </div>
 
       {/* 店舗詳細 */}
@@ -245,6 +256,34 @@ export default function Forecast() {
                   ))}
                 </div>
                 <div className="abc-note">※ 着地見込み（曜日補正）を当月の時間帯構成比で按分。前年比＝時間帯着地÷前年同月の同帯。残り期間の注力時間帯の判断用。</div>
+              </>
+            )}
+
+            {/* 販促反映の着地 */}
+            {promo && promo.hasData && (
+              <>
+                <h4 className="fc-sub"><span className="emoji">🎟️</span>販促反映の着地（値引・クーポン原資）</h4>
+                <div className="fc-promo">
+                  <div className="fc-pm">
+                    <span className="fc-pm-k">値引・クーポン総額 着地</span>
+                    <span className="fc-pm-v">{man(promo.landTotal)}</span>
+                    <span className="fc-pm-d">当月 {man(promo.curTotal)}{promo.yoyTotal != null && <> ／<em className={promo.yoyTotal >= 100 ? "fc-up" : "fc-down"}>前年比{promo.yoyTotal.toFixed(0)}%</em></>}</span>
+                  </div>
+                  <div className="fc-pm">
+                    <span className="fc-pm-k">うち媒体系クーポン 着地</span>
+                    <span className="fc-pm-v" style={{ color: "var(--purple)" }}>{man(promo.landMedia)}</span>
+                    <span className="fc-pm-d">{promo.yoyMedia != null ? <em className={promo.yoyMedia >= 100 ? "fc-up" : "fc-down"}>前年比{promo.yoyMedia.toFixed(0)}%</em> : <span className="muted">前年媒体実績なし</span>}</span>
+                  </div>
+                  <div className="fc-pm">
+                    <span className="fc-pm-k">販促費率（対売上着地）</span>
+                    <span className="fc-pm-v">{promo.promoRateLand != null ? promo.promoRateLand.toFixed(2) + "%" : "—"}</span>
+                    <span className="fc-pm-d muted">前年 {promo.promoRatePrev != null ? promo.promoRatePrev.toFixed(2) + "%" : "—"}</span>
+                  </div>
+                </div>
+                {promo.mediaTypesLand.length > 0 && (
+                  <div className="fc-promo-types"><span className="muted">主な媒体クーポン（着地換算）：</span>{promo.mediaTypesLand.map((t, i) => <span key={i} className="fc-mt">{t.name} {man(t.land)}</span>)}</div>
+                )}
+                <div className="abc-note">※ POS記録の値引・クーポン原資を売上着地率（{promo.scale.toFixed(2)}倍）で着地換算。媒体系＝食べログ/HP/ぐるなび/クーポン等、社内系（スタッフ割引・直接入力）は媒体から除外。原資ベースのため販促費の全体ではありません。</div>
               </>
             )}
           </>

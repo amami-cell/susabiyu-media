@@ -1749,6 +1749,12 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .pb-rows { display: flex; flex-direction: column; gap: 8px; }
 .pb-row { display: grid; grid-template-columns: 128px 1fr 150px 92px 110px auto; gap: 12px; align-items: center; }
 .pb-task { font-size: 11px; padding: 4px 10px; white-space: nowrap; }
+.pb-al-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.pb-al-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; border: 1px solid var(--card-bd); border-radius: 999px; padding: 4px 11px; background: var(--surface); }
+.pb-al-chip b { font-weight: 700; }
+.pb-al-chip em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pb-al-chip.done { border-color: var(--ok); }
+.pb-al-done { color: var(--ok); font-weight: 700; }
 .pb-lab { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
 .pb-lab em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 11px; }
 .pb-bar { height: 16px; background: var(--surface2); border-radius: 4px; overflow: hidden; }

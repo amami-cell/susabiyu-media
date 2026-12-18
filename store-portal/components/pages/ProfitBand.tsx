@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
-import { profitByBand, PB_STORES, PB_YEARS } from "@/lib/profitBand";
+import { profitByBand, PB_STORES, PB_YEARS, type BandProfit } from "@/lib/profitBand";
+import { forecastAlerts } from "@/lib/forecast";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
@@ -22,14 +23,26 @@ export default function ProfitBand() {
   const create = useCreate();
   const tasks = (useStore((s) => s.collections.tasks) ?? []) as Task[];
   const taskIds = useMemo(() => new Set(tasks.map((t) => t.id)), [tasks]);
-  const btid = (key: string) => `task-profitband-${cd}-${key}`;
-  const makeBandTask = (b: typeof r.bands[number]) => {
-    const id = btid(b.key);
+  const btid = (storeCd: string, key: string) => `task-profitband-${storeCd}-${key}`;
+  const makeBandTask = (storeCd: string, storeName: string, b: BandProfit) => {
+    const id = btid(storeCd, b.key);
     if (taskIds.has(id)) return;
     const eff = b.index >= 0 ? `高効率帯(稼ぐ指数+${b.index.toFixed(1)}・粗利率${(100 - b.costRate).toFixed(0)}%)` : `粗利率${(100 - b.costRate).toFixed(0)}%`;
-    const title = `【${scopeShort}】${b.label}帯（${b.range}）の集客施策 ｜ ${eff}・粗利${man(b.gp)}`;
+    const title = `【${storeName}】${b.label}帯（${b.range}）の集客施策 ｜ ${eff}・粗利${man(b.gp)}`;
     create("tasks", { id, title, assignee: "本部販促", due: "", status: "未着手", priority: b.index >= 0.2 ? "高" : "中" } as Task);
   };
+
+  // 着地アラート店 × 各店の最効率帯（構成比10%以上で稼ぐ指数が最大）
+  const alertBest = useMemo(() => {
+    return forecastAlerts().map((a) => {
+      const res = profitByBand(a.cd, year);
+      const mat = res.bands.filter((b) => b.salesShare >= 10);
+      const best = (mat.length ? mat : res.bands).reduce((x, y) => (y.index > x.index ? y : x), (mat.length ? mat : res.bands)[0]);
+      return best ? { cd: a.cd, name: nm(a.name), band: best, yoyPct: a.yoyPct } : null;
+    }).filter(Boolean) as { cd: string; name: string; band: BandProfit; yoyPct: number }[];
+  }, [year]);
+  const alertPending = alertBest.filter((x) => !taskIds.has(btid(x.cd, x.band.key)));
+  const makeAllAlertBest = () => alertPending.forEach((x) => makeBandTask(x.cd, x.name, x.band));
 
   const exportCsv = () => {
     const head = ["時間帯", "売上(税抜)", "粗利", "粗利率%", "原価率%", "売上構成比%", "粗利構成比%", "稼ぐ指数(pt)"];
@@ -83,11 +96,33 @@ export default function ProfitBand() {
         )}
       </div>
 
+      {alertBest.length > 0 && (
+        <div className="card fc-alert-card">
+          <h3 style={{ marginTop: 0, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span><span className="emoji">⚠️</span>着地アラート店の集客（最効率帯）<span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>前年割れ見込み {alertBest.length}店</span></span>
+            <button className="na-btn fc-al-bulk" style={{ marginLeft: "auto" }} disabled={!alertPending.length} onClick={makeAllAlertBest}>
+              {alertPending.length ? `＋ 全アラート店の最効率帯を一括タスク化（${alertPending.length}店）` : "✓ 全アラート店 タスク化済"}
+            </button>
+          </h3>
+          <div className="pb-al-list">
+            {alertBest.map((x) => {
+              const done = taskIds.has(btid(x.cd, x.band.key));
+              return (
+                <span key={x.cd} className={`pb-al-chip${done ? " done" : ""}`}>
+                  <b>{x.name}</b><i className={`tb-dot ${x.band.cls}`} />{x.band.label}帯<em>稼ぐ指数{x.band.index >= 0 ? "+" : ""}{x.band.index.toFixed(1)}</em>{done && <span className="pb-al-done">✓</span>}
+                </span>
+              );
+            })}
+          </div>
+          <div className="abc-note">※ 着地が前年割れ見込みのアラート店について、各店の最も効率的な時間帯（構成比10%以上で稼ぐ指数が最大）の集客施策を一括でタスク登録します。歌舞伎町は深夜、多くの店はディナーが対象（優先度は稼ぐ指数で自動設定）。</div>
+        </div>
+      )}
+
       <div className="card">
         <h3 style={{ marginTop: 0 }}><span className="emoji">💰</span>時間帯別の粗利貢献｜{scopeName}・{year}年</h3>
         <div className="pb-rows">
           {r.bands.map((b) => {
-            const done = taskIds.has(btid(b.key));
+            const done = taskIds.has(btid(cd, b.key));
             return (
             <div key={b.key} className="pb-row">
               <span className="pb-lab"><i className={`tb-dot ${b.cls}`} />{b.label}<em>{b.range}</em></span>
@@ -95,7 +130,7 @@ export default function ProfitBand() {
               <span className="pb-gp">{man(b.gp)}<em>粗利構成{b.gpShare.toFixed(0)}%</em></span>
               <span className="pb-cr">粗利率{(100 - b.costRate).toFixed(0)}%</span>
               <span className={`pb-idx ${b.index >= 0 ? "pos" : "neg"}`}>稼ぐ指数 {b.index >= 0 ? "+" : ""}{b.index.toFixed(1)}</span>
-              <button className={`na-btn pb-task${done ? " done" : ""}`} disabled={done} onClick={() => makeBandTask(b)}>{done ? "✓ 済" : "＋集客タスク"}</button>
+              <button className={`na-btn pb-task${done ? " done" : ""}`} disabled={done} onClick={() => makeBandTask(cd, scopeShort, b)}>{done ? "✓ 済" : "＋集客タスク"}</button>
             </div>
           );})}
         </div>

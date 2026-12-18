@@ -1991,3 +1991,20 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .cb-mat td.cb-h0 { background: var(--ok-bg); }
 .cb-mat td.cb-h2 { background: var(--warn-bg); }
 .cb-mat td.cb-h3 { background: var(--crit-bg); }
+
+/* ===== 月次トレンド異常検知（trendalert） ===== */
+.hd-tile.ta-t-surge { border-left-color: var(--ok); }
+.ta-item.ta-r-drop { border-left: 4px solid var(--crit); }
+.ta-item.ta-r-surge { border-left: 4px solid var(--ok); }
+.ta-item.ta-r-stable { border-left: 4px solid var(--card-bd); }
+.ta-badge { font-size: 10px; font-weight: 700; color: #fff; border-radius: 5px; padding: 2px 7px; white-space: nowrap; flex: 0 0 auto; }
+.ta-badge.ta-r-drop { background: #b91c1c; }
+.ta-badge.ta-r-surge { background: #15803d; }
+.ta-badge.ta-r-stable { background: #64748b; }
+.ta-spark { width: 150px; height: 30px; flex: 0 0 auto; }
+.ta-spark-ln { stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.ta-spark.ta-drop .ta-spark-ln { stroke: var(--crit); } .ta-spark.ta-drop .ta-spark-dot { fill: var(--crit); }
+.ta-spark.ta-surge .ta-spark-ln { stroke: var(--ok); } .ta-spark.ta-surge .ta-spark-dot { fill: var(--ok); }
+.ta-spark.ta-stable .ta-spark-ln { stroke: var(--ink2); } .ta-spark.ta-stable .ta-spark-dot { fill: var(--ink2); }
+.ta-delta { font-size: 13px; white-space: nowrap; min-width: 58px; }
+.ta-good { font-size: 12px; font-weight: 700; color: var(--ok); white-space: nowrap; }

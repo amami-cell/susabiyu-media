@@ -30,6 +30,7 @@ import MenuWeekly from "@/components/pages/MenuWeekly";
 import ProfitBand from "@/components/pages/ProfitBand";
 import Forecast from "@/components/pages/Forecast";
 import YoyMatrix from "@/components/pages/YoyMatrix";
+import SpendDriver from "@/components/pages/SpendDriver";
 import CatMix from "@/components/pages/CatMix";
 import ScoreCard from "@/components/pages/ScoreCard";
 import PromoEffect from "@/components/pages/PromoEffect";
@@ -186,6 +187,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "profitband": return <ProfitBand />;
       case "forecast": return <Forecast />;
       case "yoymatrix": return <YoyMatrix />;
+      case "spenddriver": return <SpendDriver />;
       case "catmix": return <CatMix />;
       case "scorecard": return <ScoreCard />;
       case "promoeffect": return <PromoEffect />;

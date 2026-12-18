@@ -40,6 +40,7 @@ export const NAV: NavEntry[] = [
   { k: "profitband", icon: "Scale", t: "稼ぐ時間帯" },
   { k: "forecast", icon: "TrendingUp", t: "着地予測" },
   { k: "yoymatrix", icon: "Grid3x3", t: "前年比マトリックス" },
+  { k: "spenddriver", icon: "Coins", t: "客単価ドライバー" },
   { k: "catmix", icon: "PieChart", t: "カテゴリミックス" },
   { k: "scorecard", icon: "Gauge", t: "全店スコアカード" },
   { k: "portfolio", icon: "Target", t: "店舗ポートフォリオ" },

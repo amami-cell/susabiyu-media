@@ -25,6 +25,7 @@ import Heatmap from "@/components/pages/Heatmap";
 import Timeband from "@/components/pages/Timeband";
 import DowTime from "@/components/pages/DowTime";
 import MenuMatrix from "@/components/pages/MenuMatrix";
+import StrategicItems from "@/components/pages/StrategicItems";
 import Forecast from "@/components/pages/Forecast";
 import YoyMatrix from "@/components/pages/YoyMatrix";
 import CatMix from "@/components/pages/CatMix";
@@ -178,6 +179,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "timeband": return <Timeband />;
       case "dowtime": return <DowTime />;
       case "menumatrix": return <MenuMatrix />;
+      case "strategicitems": return <StrategicItems />;
       case "forecast": return <Forecast />;
       case "yoymatrix": return <YoyMatrix />;
       case "catmix": return <CatMix />;

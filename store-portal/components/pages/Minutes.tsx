@@ -10,11 +10,16 @@ export default function Minutes() {
         {minutes.map((m) => (
           <div className="rev" key={m.id}>
             <div className="top">
-              <span className="st">{m.title}</span>
+              <span className="st">{m.tag && <span className="mn-tag">{m.tag}</span>}{m.title}</span>
               <span className="dt">{m.date}</span>
             </div>
             <div className="au">出席: {m.attendees}</div>
             <div className="txt">{m.summary}</div>
+            {m.body && m.body.length > 0 && (
+              <ul className="mn-body">
+                {m.body.map((b, i) => <li key={i}>{b}</li>)}
+              </ul>
+            )}
           </div>
         ))}
       </div>

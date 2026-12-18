@@ -128,6 +128,8 @@ export interface Minute {
   title: string;
   attendees: string;
   summary: string;
+  body?: string[]; // 任意：構造化した本文（箇条書き）
+  tag?: string;    // 任意：種別タグ（例「販促」）
 }
 
 export interface Drawing {

@@ -1745,6 +1745,19 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .fc-promo-types { margin-top: 8px; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .fc-mt { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--purple-bg); color: var(--purple); font-weight: 600; font-size: 11.5px; }
 
+/* ===== 週別メニュー推移（menuweekly） ===== */
+.mw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.mw-card { padding: 11px 13px; }
+.mw-head { display: flex; align-items: baseline; gap: 8px; }
+.mw-name { font-size: 13.5px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mw-tr { font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mw-tr.up { color: var(--ok); } .mw-tr.down { color: var(--crit); }
+.mw-sub { font-size: 11px; color: var(--fg); font-variant-numeric: tabular-nums; margin: 1px 0 4px; }
+.mw-spark { width: 100%; height: auto; display: block; }
+.mw-line { stroke: var(--blue); stroke-width: 2; }
+.mw-dot { fill: var(--blue); opacity: .5; } .mw-dot-last { fill: var(--blue); }
+.mw-wk { fill: var(--faint); font-size: 9px; }
+
 /* ===== 戦略商品の店舗比較（strategicitems） ===== */
 .si-card { padding: 14px 16px; }
 .si-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }

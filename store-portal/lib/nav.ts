@@ -36,6 +36,7 @@ export const NAV: NavEntry[] = [
   { k: "dowtime", icon: "Grid3x3", t: "曜日×時間帯" },
   { k: "menumatrix", icon: "ScatterChart", t: "メニュー分析" },
   { k: "strategicitems", icon: "Star", t: "戦略商品の店舗比較" },
+  { k: "menuweekly", icon: "Activity", t: "週別メニュー推移" },
   { k: "forecast", icon: "TrendingUp", t: "着地予測" },
   { k: "yoymatrix", icon: "Grid3x3", t: "前年比マトリックス" },
   { k: "catmix", icon: "PieChart", t: "カテゴリミックス" },

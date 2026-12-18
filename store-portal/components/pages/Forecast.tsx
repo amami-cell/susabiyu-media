@@ -87,13 +87,17 @@ export default function Forecast() {
   const taskIds = useMemo(() => new Set(tasks.map((t) => t.id)), [tasks]);
 
   // アラート店の優先タスク化（要対策＝最弱の「時間帯」と「曜日」の2軸を併記）。
-  // 時間帯は構成比8%以上で最も前年比が低い帯（ディナー偏重を避け、アイドル/昼も拾う）。
+  // 時間帯：ディナー不振は全店共通＝既知（全体の着地前年比に反映済み）のため、
+  // ディナーが致命的（85%未満）な店だけディナーを残し、それ以外は各店特有の
+  // 弱い別帯（アイドル/昼/深夜・構成比8%以上）を要対策として表示する。
   const atid = (cd: string) => `task-fcalert-${cd}`;
   const weakestLever = (cd: string): string => {
     const parts: string[] = [];
     if (hasBandData(cd)) {
-      const bs = bandForecast(cd).filter((b) => b.yoyPct != null && (b.yoyPct as number) < 100 && b.share >= 0.08).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
-      if (bs[0]) parts.push(`${bs[0].label}帯${(bs[0].yoyPct as number).toFixed(0)}%`);
+      const cand = bandForecast(cd).filter((b) => b.yoyPct != null && (b.yoyPct as number) < 100 && b.share >= 0.08).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
+      let pick = cand[0];
+      if (pick && pick.key === "dinner" && (pick.yoyPct as number) >= 85) { const nd = cand.find((b) => b.key !== "dinner"); if (nd) pick = nd; }
+      if (pick) parts.push(`${pick.label}帯${(pick.yoyPct as number).toFixed(0)}%`);
     }
     const wd = weekdayBreakdown(cd).filter((d) => d.days >= 2 && d.yoyPct != null && (d.yoyPct as number) < 100).sort((a, b) => (a.yoyPct as number) - (b.yoyPct as number));
     if (wd[0]) parts.push(`${wd[0].label}曜${(wd[0].yoyPct as number).toFixed(0)}%`);

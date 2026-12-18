@@ -1,0 +1,117 @@
+{
+ "store": "taidai",
+ "cats": {
+  "料理": [
+   {
+    "name": "たたききゅうり",
+    "thumb": "f_ed2a2cb20d.thumb.webp",
+    "full": "f_ed2a2cb20d.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "だし巻き卵",
+    "thumb": "f_a64c20e04a.thumb.webp",
+    "full": "f_a64c20e04a.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "つくね",
+    "thumb": "f_d80ca91947.thumb.webp",
+    "full": "f_d80ca91947.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "チーズ焼き",
+    "thumb": "f_337e87bf6d.thumb.webp",
+    "full": "f_337e87bf6d.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "天ぷら盛り合わせ",
+    "thumb": "f_aa42243890.thumb.webp",
+    "full": "f_aa42243890.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "山芋鉄板焼き",
+    "thumb": "f_09080d7208.thumb.webp",
+    "full": "f_09080d7208.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "梅水晶",
+    "thumb": "f_dc58839a03.thumb.webp",
+    "full": "f_dc58839a03.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏のゆず焼き",
+    "thumb": "f_e11204f87a.thumb.webp",
+    "full": "f_e11204f87a.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏のゆず香味焼き",
+    "thumb": "f_8b9f2448dc.thumb.webp",
+    "full": "f_8b9f2448dc.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏の照り焼き",
+    "thumb": "f_8494663c66.thumb.webp",
+    "full": "f_8494663c66.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏むね刺し",
+    "thumb": "f_5217ee77e4.thumb.webp",
+    "full": "f_5217ee77e4.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏刺し",
+    "thumb": "f_2c1f82bc23.thumb.webp",
+    "full": "f_2c1f82bc23.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "int_06.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_05.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_04.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_03.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_02.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_01.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}

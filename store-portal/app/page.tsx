@@ -32,6 +32,7 @@ import Forecast from "@/components/pages/Forecast";
 import YoyMatrix from "@/components/pages/YoyMatrix";
 import SpendDriver from "@/components/pages/SpendDriver";
 import HodaiContrib from "@/components/pages/HodaiContrib";
+import CostBench from "@/components/pages/CostBench";
 import CatMix from "@/components/pages/CatMix";
 import ScoreCard from "@/components/pages/ScoreCard";
 import PromoEffect from "@/components/pages/PromoEffect";
@@ -190,6 +191,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "yoymatrix": return <YoyMatrix />;
       case "spenddriver": return <SpendDriver />;
       case "hodaicontrib": return <HodaiContrib />;
+      case "costbench": return <CostBench />;
       case "catmix": return <CatMix />;
       case "scorecard": return <ScoreCard />;
       case "promoeffect": return <PromoEffect />;

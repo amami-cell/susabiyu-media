@@ -1934,3 +1934,34 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .sd-it-act { margin-left: 0; width: 100%; justify-content: space-between; }
   .sd-it-nm { flex-basis: 100%; }
 }
+
+/* ===== 飲み放題・お通し寄与（hodaicontrib） ===== */
+.hd-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hd-tile { border: 1px solid var(--card-bd); border-left-width: 4px; border-radius: 12px; background: var(--surface2); padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.hd-tile.oto { border-left-color: var(--warn); }
+.hd-tile.nomi { border-left-color: var(--blue); }
+.hd-t-lab { font-size: 12px; color: var(--muted); }
+.hd-t-big { font-size: 24px; font-weight: 800; letter-spacing: -.5px; color: var(--fg); }
+.hd-t-sub { font-size: 11.5px; color: var(--muted); }
+
+.hd-list { display: flex; flex-direction: column; gap: 7px; }
+.hd-item { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--card-bd); border-radius: 10px; background: var(--card); padding: 9px 13px; }
+.hd-item.hd-flag { border-color: var(--warn); }
+.hd-it-nm { display: flex; align-items: center; gap: 7px; flex: 1 1 170px; min-width: 150px; font-size: 13.5px; font-weight: 700; color: var(--fg); background: none; border: none; text-align: left; cursor: pointer; padding: 0; }
+.hd-it-nm:hover { color: var(--accent); }
+.hd-it-badge { font-size: 10px; font-weight: 700; color: #fff; background: #92400e; border-radius: 5px; padding: 2px 7px; white-space: nowrap; flex: 0 0 auto; }
+.hd-it-badge.none { background: #64748b; }
+.hd-bar { position: relative; flex: 1 1 160px; min-width: 120px; height: 14px; background: var(--surface2); border: 1px solid var(--card-bd); border-radius: 5px; overflow: hidden; }
+.hd-bar-fill { position: absolute; left: 0; top: 2px; bottom: 2px; background: var(--blue); border-radius: 3px; }
+.hd-bar-tgt { position: absolute; top: -1px; bottom: -1px; width: 2px; background: var(--warn); }
+.hd-it-pen { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.hd-it-pen b { margin-left: 3px; color: var(--fg); }
+.hd-chip { font-size: 11.5px; color: var(--fg); background: var(--surface2); border: 1px solid var(--card-bd); border-left: 3px solid var(--blue); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+.hd-chip.oto { border-left-color: var(--warn); }
+.hd-it-gp { font-size: 12px; font-weight: 700; color: var(--fg); white-space: nowrap; }
+.hd-task { font-size: 11.5px; }
+@media (max-width: 860px) { .hd-sum { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 720px) {
+  .hd-it-nm { flex-basis: 100%; }
+  .hd-bar { flex-basis: 100%; order: 5; }
+}

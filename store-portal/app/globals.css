@@ -1747,7 +1747,8 @@ body:has(.app[data-apptheme="ai-dark"]) {
 
 /* ===== 稼ぐ時間帯（profitband） ===== */
 .pb-rows { display: flex; flex-direction: column; gap: 8px; }
-.pb-row { display: grid; grid-template-columns: 128px 1fr 150px 96px 120px; gap: 12px; align-items: center; }
+.pb-row { display: grid; grid-template-columns: 128px 1fr 150px 92px 110px auto; gap: 12px; align-items: center; }
+.pb-task { font-size: 11px; padding: 4px 10px; white-space: nowrap; }
 .pb-lab { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; }
 .pb-lab em { font-style: normal; font-weight: 400; color: var(--muted); font-size: 11px; }
 .pb-bar { height: 16px; background: var(--surface2); border-radius: 4px; overflow: hidden; }

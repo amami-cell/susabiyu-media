@@ -2,6 +2,9 @@
 import { useMemo, useState } from "react";
 import { profitByBand, PB_STORES, PB_YEARS } from "@/lib/profitBand";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useStore } from "@/lib/store";
+import { useCreate } from "@/lib/useMutate";
+import type { Task } from "@/lib/types";
 import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
@@ -13,7 +16,20 @@ export default function ProfitBand() {
   const r = useMemo(() => profitByBand(cd, year), [cd, year]);
   const gpMax = Math.max(1, ...r.bands.map((b) => b.gp));
   const scopeName = cd === "all" ? "全社（イニシエート）" : nm(PB_STORES.find((s) => s.cd === cd)?.name ?? "");
+  const scopeShort = cd === "all" ? "全社" : nm(PB_STORES.find((s) => s.cd === cd)?.name ?? "");
   const top = r.bands.find((b) => b.key === r.topKey);
+
+  const create = useCreate();
+  const tasks = (useStore((s) => s.collections.tasks) ?? []) as Task[];
+  const taskIds = useMemo(() => new Set(tasks.map((t) => t.id)), [tasks]);
+  const btid = (key: string) => `task-profitband-${cd}-${key}`;
+  const makeBandTask = (b: typeof r.bands[number]) => {
+    const id = btid(b.key);
+    if (taskIds.has(id)) return;
+    const eff = b.index >= 0 ? `高効率帯(稼ぐ指数+${b.index.toFixed(1)}・粗利率${(100 - b.costRate).toFixed(0)}%)` : `粗利率${(100 - b.costRate).toFixed(0)}%`;
+    const title = `【${scopeShort}】${b.label}帯（${b.range}）の集客施策 ｜ ${eff}・粗利${man(b.gp)}`;
+    create("tasks", { id, title, assignee: "本部販促", due: "", status: "未着手", priority: b.index >= 0.2 ? "高" : "中" } as Task);
+  };
 
   const exportCsv = () => {
     const head = ["時間帯", "売上(税抜)", "粗利", "粗利率%", "原価率%", "売上構成比%", "粗利構成比%", "稼ぐ指数(pt)"];
@@ -70,17 +86,20 @@ export default function ProfitBand() {
       <div className="card">
         <h3 style={{ marginTop: 0 }}><span className="emoji">💰</span>時間帯別の粗利貢献｜{scopeName}・{year}年</h3>
         <div className="pb-rows">
-          {r.bands.map((b) => (
+          {r.bands.map((b) => {
+            const done = taskIds.has(btid(b.key));
+            return (
             <div key={b.key} className="pb-row">
               <span className="pb-lab"><i className={`tb-dot ${b.cls}`} />{b.label}<em>{b.range}</em></span>
               <span className="pb-bar"><i className={b.cls} style={{ width: `${(b.gp / gpMax) * 100}%` }} /></span>
               <span className="pb-gp">{man(b.gp)}<em>粗利構成{b.gpShare.toFixed(0)}%</em></span>
               <span className="pb-cr">粗利率{(100 - b.costRate).toFixed(0)}%</span>
               <span className={`pb-idx ${b.index >= 0 ? "pos" : "neg"}`}>稼ぐ指数 {b.index >= 0 ? "+" : ""}{b.index.toFixed(1)}</span>
+              <button className={`na-btn pb-task${done ? " done" : ""}`} disabled={done} onClick={() => makeBandTask(b)}>{done ? "✓ 済" : "＋集客タスク"}</button>
             </div>
-          ))}
+          );})}
         </div>
-        <div className="abc-note">※ 粗利＝売上(税抜)−原価。粗利構成比＝各帯の粗利が全体に占める割合。<b>稼ぐ指数＝粗利構成比−売上構成比</b>（プラス＝売上比率より粗利比率が高い＝原価率が低く効率的な帯）。<b>人件費は含みません</b>（FWの人件費データは別モジュールのため）。真の時間帯別利益には人件費の加味が必要です。</div>
+        <div className="abc-note">※ 粗利＝売上(税抜)−原価。粗利構成比＝各帯の粗利が全体に占める割合。<b>稼ぐ指数＝粗利構成比−売上構成比</b>（プラス＝売上比率より粗利比率が高い＝原価率が低く効率的な帯）。<b>人件費は含みません</b>（FWの人件費データは別モジュールのため）。真の時間帯別利益には人件費の加味が必要です。「＋集客タスク」で、その帯の集客施策を優先度つきでタスク一覧に登録できます（高効率帯は優先度「高」）。</div>
       </div>
     </div>
   );

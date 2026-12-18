@@ -1745,6 +1745,37 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .fc-promo-types { margin-top: 8px; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .fc-mt { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--purple-bg); color: var(--purple); font-weight: 600; font-size: 11.5px; }
 
+/* ===== 前年比マトリックス（yoymatrix） ===== */
+.ym-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.ym-cnt { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--card-bd); border-radius: 9px; background: var(--surface); }
+.ym-cnt-dot { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
+.ym-both .ym-cnt-dot { background: var(--ok); } .ym-traffic .ym-cnt-dot { background: var(--warn); }
+.ym-spend .ym-cnt-dot { background: var(--blue); } .ym-dual .ym-cnt-dot { background: var(--crit); }
+.ym-cnt-lab { font-size: 12.5px; font-weight: 700; }
+.ym-cnt-n { margin-left: auto; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ym-cnt-n em { font-style: normal; font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 2px; }
+.ym-chartwrap { overflow-x: auto; }
+.ym-chart { width: 100%; min-width: 600px; height: auto; display: block; }
+.ym-q { opacity: 0.07; }
+.ym-q-both { fill: var(--ok); } .ym-q-traffic { fill: var(--warn); } .ym-q-spend { fill: var(--blue); } .ym-q-dual { fill: var(--crit); }
+.ym-base { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.ym-qlab { fill: var(--faint); font-size: 9.5px; font-weight: 600; }
+.ym-tick { fill: var(--faint); font-size: 10px; font-variant-numeric: tabular-nums; }
+.ym-axlab { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.ym-pt { cursor: pointer; }
+.ym-pt:hover circle { fill-opacity: 0.85; }
+.ym-ptlab { fill: var(--fg); font-size: 9.5px; font-weight: 600; }
+.ym-sec.ym-both { border-left: 3px solid var(--ok); } .ym-sec.ym-traffic { border-left: 3px solid var(--warn); }
+.ym-sec.ym-spend { border-left: 3px solid var(--blue); } .ym-sec.ym-dual { border-left: 3px solid var(--crit); }
+.ym-action { font-size: 12.5px; margin-bottom: 10px; }
+.ym-action-k { display: inline-block; font-size: 10.5px; font-weight: 700; color: #fff; background: #1f6fd0; border-radius: 5px; padding: 2px 7px; margin-right: 7px; }
+.ym-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.ym-item { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; text-align: left; padding: 7px 11px; border: 1px solid var(--card-bd); border-radius: 8px; background: var(--surface); cursor: pointer; font: inherit; }
+.ym-item:hover { background: var(--surface2); }
+.ym-it-nm { font-size: 12.5px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ym-it-v { font-size: 11px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ym-it-v b { margin-left: 3px; }
+
 /* ===== 曜日×時間帯（dowtime） ===== */
 .dt-head { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
 .dt-grid { display: grid; gap: 3px; min-width: 620px; }

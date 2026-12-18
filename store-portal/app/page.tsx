@@ -27,6 +27,7 @@ import DowTime from "@/components/pages/DowTime";
 import MenuMatrix from "@/components/pages/MenuMatrix";
 import StrategicItems from "@/components/pages/StrategicItems";
 import MenuWeekly from "@/components/pages/MenuWeekly";
+import ProfitBand from "@/components/pages/ProfitBand";
 import Forecast from "@/components/pages/Forecast";
 import YoyMatrix from "@/components/pages/YoyMatrix";
 import CatMix from "@/components/pages/CatMix";
@@ -182,6 +183,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "menumatrix": return <MenuMatrix />;
       case "strategicitems": return <StrategicItems />;
       case "menuweekly": return <MenuWeekly />;
+      case "profitband": return <ProfitBand />;
       case "forecast": return <Forecast />;
       case "yoymatrix": return <YoyMatrix />;
       case "catmix": return <CatMix />;

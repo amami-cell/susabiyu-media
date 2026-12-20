@@ -2068,3 +2068,17 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .hdo-basis { font-size: 10px; font-weight: 700; color: var(--muted); border: 1px solid var(--card-bd); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
 .hdo-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 .hdo-more { font-size: 11px; color: var(--muted); padding: 3px 9px; }
+
+/* ===== 粗利貢献額ランキング（grossrank） ===== */
+.gr-list { display: flex; flex-direction: column; gap: 5px; }
+.gr-item { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; padding: 7px 11px; border: 1px solid var(--card-bd); border-radius: 8px; background: var(--card); }
+.gr-rank { font-size: 12px; font-weight: 800; color: var(--muted); min-width: 24px; text-align: right; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+.gr-nm { font-size: 13px; font-weight: 700; color: var(--fg); background: none; border: none; text-align: left; cursor: pointer; padding: 0; flex: 1 1 150px; min-width: 130px; }
+.gr-nm:hover { color: var(--accent); }
+.gr-bar { flex: 1 1 160px; min-width: 110px; height: 12px; background: var(--surface2); border: 1px solid var(--card-bd); border-radius: 5px; overflow: hidden; }
+.gr-bar-fill { display: block; height: 100%; background: var(--ok); border-radius: 4px; }
+.gr-gp { font-size: 13px; font-weight: 800; color: var(--fg); white-space: nowrap; min-width: 76px; text-align: right; font-variant-numeric: tabular-nums; }
+.gr-share { font-size: 12px; color: var(--fg); white-space: nowrap; min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+.gr-cum { font-size: 11.5px; color: var(--muted); white-space: nowrap; min-width: 70px; text-align: right; }
+.gr-cr { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 720px) { .gr-bar { flex-basis: 100%; order: 5; } }

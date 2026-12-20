@@ -45,6 +45,7 @@ export const NAV: NavEntry[] = [
   { k: "costbench", icon: "Scale", t: "原価率ベンチマーク" },
   { k: "trendalert", icon: "Activity", t: "月次トレンド異常" },
   { k: "profitmap", icon: "ScatterChart", t: "利益ポジショニング" },
+  { k: "skubench", icon: "BookOpen", t: "メニュー品目数" },
   { k: "catmix", icon: "PieChart", t: "カテゴリミックス" },
   { k: "scorecard", icon: "Gauge", t: "全店スコアカード" },
   { k: "portfolio", icon: "Target", t: "店舗ポートフォリオ" },

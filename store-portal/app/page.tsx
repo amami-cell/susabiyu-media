@@ -34,6 +34,7 @@ import SpendDriver from "@/components/pages/SpendDriver";
 import HodaiContrib from "@/components/pages/HodaiContrib";
 import CostBench from "@/components/pages/CostBench";
 import TrendAlert from "@/components/pages/TrendAlert";
+import ProfitMap from "@/components/pages/ProfitMap";
 import CatMix from "@/components/pages/CatMix";
 import ScoreCard from "@/components/pages/ScoreCard";
 import PromoEffect from "@/components/pages/PromoEffect";
@@ -194,6 +195,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "hodaicontrib": return <HodaiContrib />;
       case "costbench": return <CostBench />;
       case "trendalert": return <TrendAlert />;
+      case "profitmap": return <ProfitMap />;
       case "catmix": return <CatMix />;
       case "scorecard": return <ScoreCard />;
       case "promoeffect": return <PromoEffect />;

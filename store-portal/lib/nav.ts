@@ -44,6 +44,7 @@ export const NAV: NavEntry[] = [
   { k: "hodaicontrib", icon: "Beer", t: "飲み放題・お通し" },
   { k: "costbench", icon: "Scale", t: "原価率ベンチマーク" },
   { k: "trendalert", icon: "Activity", t: "月次トレンド異常" },
+  { k: "profitmap", icon: "ScatterChart", t: "利益ポジショニング" },
   { k: "catmix", icon: "PieChart", t: "カテゴリミックス" },
   { k: "scorecard", icon: "Gauge", t: "全店スコアカード" },
   { k: "portfolio", icon: "Target", t: "店舗ポートフォリオ" },

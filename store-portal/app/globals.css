@@ -2008,3 +2008,10 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .ta-spark.ta-stable .ta-spark-ln { stroke: var(--ink2); } .ta-spark.ta-stable .ta-spark-dot { fill: var(--ink2); }
 .ta-delta { font-size: 13px; white-space: nowrap; min-width: 58px; }
 .ta-good { font-size: 12px; font-weight: 700; color: var(--ok); white-space: nowrap; }
+
+/* ===== 利益ポジショニングマップ（profitmap） ===== */
+.pm-q-good { fill: var(--ok); } .pm-q-cost { fill: var(--warn); } .pm-q-spend { fill: var(--blue); } .pm-q-loss { fill: var(--crit); }
+.pm-good .ym-cnt-dot { background: var(--ok); } .pm-cost .ym-cnt-dot { background: var(--warn); }
+.pm-spend .ym-cnt-dot { background: var(--blue); } .pm-loss .ym-cnt-dot { background: var(--crit); }
+.ym-sec.pm-good { border-left: 3px solid var(--ok); } .ym-sec.pm-cost { border-left: 3px solid var(--warn); }
+.ym-sec.pm-spend { border-left: 3px solid var(--blue); } .ym-sec.pm-loss { border-left: 3px solid var(--crit); }

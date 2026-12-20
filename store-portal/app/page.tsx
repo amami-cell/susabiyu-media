@@ -39,6 +39,7 @@ import SkuBench from "@/components/pages/SkuBench";
 import UnifiedAlert from "@/components/pages/UnifiedAlert";
 import HodaiDash from "@/components/pages/HodaiDash";
 import GrossRank from "@/components/pages/GrossRank";
+import HqSummary from "@/components/pages/HqSummary";
 import CatMix from "@/components/pages/CatMix";
 import ScoreCard from "@/components/pages/ScoreCard";
 import PromoEffect from "@/components/pages/PromoEffect";
@@ -204,6 +205,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "unifiedalert": return <UnifiedAlert />;
       case "hodaidash": return <HodaiDash />;
       case "grossrank": return <GrossRank />;
+      case "hqsummary": return <HqSummary />;
       case "catmix": return <CatMix />;
       case "scorecard": return <ScoreCard />;
       case "promoeffect": return <PromoEffect />;

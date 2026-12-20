@@ -2082,3 +2082,20 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .gr-cum { font-size: 11.5px; color: var(--muted); white-space: nowrap; min-width: 70px; text-align: right; }
 .gr-cr { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 720px) { .gr-bar { flex-basis: 100%; order: 5; } }
+
+/* ===== 本部販促サマリー（hqsummary） ===== */
+.hq-hero { grid-template-columns: repeat(4, 1fr); }
+.hq-kpi { text-align: left; cursor: pointer; border-left-width: 4px; border-left-color: var(--card-bd); transition: background .12s; }
+.hq-kpi:hover { background: var(--surface2); }
+.hq-kpi.crit { border-left-color: var(--crit); }
+.hq-row { gap: 6px; }
+.hq-sig { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.hq-sig-card { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 1px solid var(--card-bd); border-left-width: 4px; border-radius: 10px; background: var(--card); padding: 10px 12px; cursor: pointer; transition: background .12s; }
+.hq-sig-card:hover { background: var(--surface2); }
+.hq-sig-card.ua-crit { border-left-color: var(--crit); } .hq-sig-card.ua-warn { border-left-color: var(--warn); }
+.hq-sig-card.ua-blue { border-left-color: var(--blue); } .hq-sig-card.ua-purple { border-left-color: var(--purple); }
+.hq-sig-n { font-size: 22px; font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; }
+.hq-sig-l { font-size: 12px; font-weight: 700; color: var(--fg); }
+.hq-sig-g { font-size: 10px; color: var(--muted); }
+@media (max-width: 1100px) { .hq-hero { grid-template-columns: repeat(2, 1fr); } .hq-sig { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 640px) { .hq-hero { grid-template-columns: 1fr; } .hq-sig { grid-template-columns: repeat(2, 1fr); } }

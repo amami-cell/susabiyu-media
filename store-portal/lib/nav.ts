@@ -47,6 +47,7 @@ export const NAV: NavEntry[] = [
   { k: "profitmap", icon: "ScatterChart", t: "利益ポジショニング" },
   { k: "skubench", icon: "BookOpen", t: "メニュー品目数" },
   { k: "unifiedalert", icon: "Zap", t: "統合アラート" },
+  { k: "hodaidash", icon: "Beer", t: "放題採算" },
   { k: "catmix", icon: "PieChart", t: "カテゴリミックス" },
   { k: "scorecard", icon: "Gauge", t: "全店スコアカード" },
   { k: "portfolio", icon: "Target", t: "店舗ポートフォリオ" },

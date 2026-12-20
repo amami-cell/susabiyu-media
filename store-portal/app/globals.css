@@ -2038,3 +2038,33 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .ua-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ua-action { font-size: 12px; color: var(--fg); }
 .ua-action-k { display: inline-block; font-size: 10.5px; font-weight: 700; color: #fff; background: #1f6fd0; border-radius: 5px; padding: 2px 7px; margin-right: 7px; }
+
+/* ===== 放題採算ダッシュボード（hodaidash） ===== */
+.hdo-mid { color: var(--warn); font-weight: 700; }
+.hdo-list { display: flex; flex-direction: column; gap: 10px; }
+.hdo-card { border: 1px solid var(--card-bd); border-left-width: 4px; border-left-color: var(--card-bd); border-radius: 12px; background: var(--card); padding: 12px 14px; }
+.hdo-card.hdo-high { border-left-color: var(--crit); }
+.hdo-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hdo-model { font-size: 10.5px; font-weight: 700; color: var(--fg); background: var(--surface2); border: 1px solid var(--card-bd); border-radius: 5px; padding: 2px 8px; white-space: nowrap; }
+.hdo-nm { font-size: 14px; font-weight: 700; color: var(--fg); background: none; border: none; text-align: left; cursor: pointer; padding: 0; }
+.hdo-nm:hover { color: var(--accent); }
+.hdo-uses { font-size: 12px; color: var(--muted); }
+.hdo-cr { font-size: 13px; color: var(--muted); margin-left: auto; }
+.hdo-cr b { font-size: 15px; margin-left: 4px; }
+.hdo-flag { font-size: 10px; font-weight: 700; color: #fff; background: #b91c1c; border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
+.hdo-task { font-size: 11.5px; }
+.hdo-sp { width: 1px; }
+.hdo-metrics { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; padding: 8px 0; border-top: 1px solid var(--card-bd); }
+.hdo-m { display: flex; flex-direction: column; gap: 1px; }
+.hdo-m em { font-style: normal; font-size: 11px; color: var(--muted); }
+.hdo-m b { font-size: 15px; font-weight: 800; color: var(--fg); }
+.hdo-m i { font-style: normal; font-size: 10.5px; color: var(--muted); }
+.hdo-plans { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.hdo-plan { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 11.5px; padding: 5px 9px; background: var(--surface2); border-radius: 7px; }
+.hdo-pl-nm { flex: 1 1 200px; min-width: 150px; font-weight: 700; color: var(--fg); }
+.hdo-pl-kind { font-size: 10px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+.hdo-pl-v { color: var(--muted); white-space: nowrap; }
+.hdo-pl-v b { margin-left: 2px; }
+.hdo-basis { font-size: 10px; font-weight: 700; color: var(--muted); border: 1px solid var(--card-bd); border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+.hdo-note { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+.hdo-more { font-size: 11px; color: var(--muted); padding: 3px 9px; }

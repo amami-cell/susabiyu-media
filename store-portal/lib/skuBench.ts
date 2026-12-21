@@ -4,6 +4,10 @@
 import { FW_SNAPSHOTS } from "@/lib/fwSnapshots";
 import { FW_STORE_BY_CD } from "@/lib/fwStores";
 import { ACTIVE_MIN } from "@/lib/scorecard";
+import SKU_PREV from "@/lib/skuPrev2025.json";
+
+const PREV = (SKU_PREV as { byCd: Record<string, { items: number; salesPretax: number }> }).byCd;
+export const SKU_PREV_PERIOD = (SKU_PREV as { period: string }).period;
 
 const median = (a: number[]) => {
   if (!a.length) return 0;
@@ -15,6 +19,7 @@ export type SkuRow = {
   cd: string; name: string; ini: boolean;
   items: number; sales: number; salesPerItem: number;
   costRate: number; tanka: number; bloated: boolean;
+  prevItems: number | null; itemsYoY: number | null; spiYoY: number | null; // 前年同期(2025 1〜11月)比
 };
 
 export type SkuResult = { rows: SkuRow[]; medItems: number; medSPI: number; maxItems: number };
@@ -33,11 +38,17 @@ export function buildSkuBench(iniOnly: boolean): SkuResult {
     const s = FW_SNAPSHOTS[cd];
     const fw = FW_STORE_BY_CD[cd];
     const salesPerItem = s.salesPretax / s.itemCount;
+    const p = PREV[cd];
+    const prevItems = p && p.items > 0 ? p.items : null;
+    const prevSPI = p && p.items > 0 && p.salesPretax > 0 ? p.salesPretax / p.items : null;
     return {
       cd, name: fw?.name ?? cd, ini: fw?.ini ?? false,
       items: s.itemCount, sales: s.salesPretax, salesPerItem,
       costRate: s.costRate, tanka: s.kyakutanka,
       bloated: s.itemCount > medItems && salesPerItem < medSPI,
+      prevItems,
+      itemsYoY: prevItems ? (s.itemCount / prevItems) * 100 : null,
+      spiYoY: prevSPI ? (salesPerItem / prevSPI) * 100 : null,
     };
   }).sort((a, b) => b.items - a.items);
 

@@ -1,10 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import { buildGrossRank } from "@/lib/grossRank";
+import { storeYoy } from "@/lib/yoyAbc";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
+const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
 const yen = (v: number) => {
   const a = Math.abs(v);
   if (a >= 1e8) return `¥${(v / 1e8).toFixed(2)}億`;
@@ -16,11 +19,16 @@ const pct = (v: number, d = 1) => (v * 100).toFixed(d) + "%";
 export default function GrossRank() {
   const [iniOnly, setIniOnly] = useState(true);
   const { rows, total, maxGp, top5, top10, pareto80 } = useMemo(() => buildGrossRank(iniOnly), [iniOnly]);
+  const yoy = useMemo(() => Object.fromEntries(rows.map((r) => [r.cd, storeYoy(r.name)])), [rows]);
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["順位", "店舗", "粗利額", "全社シェア%", "累計シェア%", "粗利率%", "税抜売上"];
-    const body = rows.map((r) => [r.rank, nm(r.name), Math.round(r.gp), (r.share * 100).toFixed(2), (r.cumShare * 100).toFixed(1), (100 - r.costRate).toFixed(1), Math.round(r.sales)]);
+    const head = ["順位", "店舗", "粗利額", "全社シェア%", "累計シェア%", "粗利率%", "税抜売上", `前年同期粗利(${ABC_PREV_YEAR})`, "粗利前年比%"];
+    const body = rows.map((r) => {
+      const y = yoy[r.cd];
+      return [r.rank, nm(r.name), Math.round(r.gp), (r.share * 100).toFixed(2), (r.cumShare * 100).toFixed(1), (100 - r.costRate).toFixed(1), Math.round(r.sales),
+        y?.prevGp != null ? Math.round(y.prevGp) : "", y?.gpYoY != null ? y.gpYoY.toFixed(0) : ""];
+    });
     downloadCsv(`粗利貢献額ランキング_${todayTag()}`, [head, ...body]);
   };
 
@@ -61,10 +69,13 @@ export default function GrossRank() {
               <span className="gr-share">{pct(r.share)}</span>
               <span className="gr-cum" title="累計シェア">累計{pct(r.cumShare, 0)}</span>
               <span className="gr-cr">粗利率{(100 - r.costRate).toFixed(0)}%</span>
+              {yoy[r.cd]?.gpYoY != null
+                ? <span className={`gr-yoy ${yoyCls(yoy[r.cd]!.gpYoY!)}`} title={`粗利 前年同期比（${ABC_PREV_YEAR}年比）${yoy[r.cd]!.partial ? `／前年は${yoy[r.cd]!.months}ヶ月のみ・共通月で比較` : "・1〜11月"}`}>前年{yoy[r.cd]!.gpYoY!.toFixed(0)}%{yoy[r.cd]!.partial ? "*" : ""}</span>
+                : <span className="gr-yoy muted" title="前年データなし">前年—</span>}
             </div>
           ))}
         </div>
-        <div className="abc-note">※ 粗利額＝税抜売上×粗利率(1−原価率)。全社シェア＝対象計に占める割合。累計シェア＝上位からの累積。少数の主力店に粗利が集中する構造（パレート）を確認できます。店名クリックで店舗360°。</div>
+        <div className="abc-note">※ 粗利額＝税抜売上×粗利率(1−原価率)。全社シェア＝対象計に占める割合。累計シェア＝上位からの累積。<b>前年○%</b>＝粗利の前年同期比（{ABC_PREV_YEAR}年比・部門別ABC／丼込み、イニシエート店のみ）。<b>*</b>＝前年が期中開業等で月数が揃わないため共通月のみで比較。少数の主力店に粗利が集中する構造（パレート）を確認できます。店名クリックで店舗360°。</div>
       </div>
     </div>
   );

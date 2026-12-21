@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import { buildCostBench, CAT_LABELS, CAT_ORDER, type CbRow } from "@/lib/costBench";
+import { storeYoy } from "@/lib/yoyAbc";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
@@ -41,6 +43,7 @@ export default function CostBench() {
   const [iniOnly, setIniOnly] = useState(true);
   const { rows, median, wavg, improveTotal } = useMemo(() => buildCostBench(iniOnly), [iniOnly]);
   const abcRows = useMemo(() => rows.filter((r) => r.cats), [rows]);
+  const yoy = useMemo(() => Object.fromEntries(rows.map((r) => [r.cd, storeYoy(r.name)])), [rows]);
 
   const create = useCreate();
   const tasks = (useStore((s) => s.collections.tasks) ?? []) as Task[];
@@ -59,8 +62,12 @@ export default function CostBench() {
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["店舗", "原価率%", "中央値差pt", "税抜売上", "改善余地", "推移"];
-    const body = rows.map((r) => [nm(r.name), r.costRate.toFixed(1), r.overMed.toFixed(1), Math.round(r.sales), Math.round(r.improve), r.trend ? (r.trend.dir === "up" ? "悪化" : r.trend.dir === "down" ? "改善" : "横ばい") : "-"]);
+    const head = ["店舗", "原価率%", "中央値差pt", "税抜売上", "改善余地", "推移", `前年原価率%(${ABC_PREV_YEAR})`, "前年差pt"];
+    const body = rows.map((r) => {
+      const y = yoy[r.cd];
+      return [nm(r.name), r.costRate.toFixed(1), r.overMed.toFixed(1), Math.round(r.sales), Math.round(r.improve), r.trend ? (r.trend.dir === "up" ? "悪化" : r.trend.dir === "down" ? "改善" : "横ばい") : "-",
+        y?.prevRate != null ? y.prevRate.toFixed(1) : "", y?.rateDeltaPt != null ? y.rateDeltaPt.toFixed(1) : ""];
+    });
     downloadCsv(`原価率ベンチマーク_${todayTag()}`, [head, ...body]);
   };
 
@@ -113,6 +120,9 @@ export default function CostBench() {
                 {r.trend
                   ? <span className="cb-trend"><Spark spark={r.trend.spark} /><span className={`cb-tbadge cb-t-${r.trend.dir}`}>{r.trend.dir === "up" ? `↑${r.trend.delta.toFixed(1)}` : r.trend.dir === "down" ? `↓${Math.abs(r.trend.delta).toFixed(1)}` : "横ばい"}</span></span>
                   : <span className="cb-trend cb-sp-na">推移—</span>}
+                {yoy[r.cd]?.rateDeltaPt != null
+                  ? <span className={`cb-yoy ${yoy[r.cd]!.rateDeltaPt! > 0.3 ? "fc-down" : yoy[r.cd]!.rateDeltaPt! < -0.3 ? "fc-up" : ""}`} title={`原価率 前年差（${ABC_PREV_YEAR}年の原価率 ${yoy[r.cd]!.prevRate?.toFixed(1)}% との差・ABC実績）${yoy[r.cd]!.partial ? `／前年は${yoy[r.cd]!.months}ヶ月のみ・共通月で比較` : ""}`}>前年{yoy[r.cd]!.rateDeltaPt! >= 0 ? "+" : ""}{yoy[r.cd]!.rateDeltaPt!.toFixed(1)}pt{yoy[r.cd]!.partial ? "*" : ""}</span>
+                  : <span className="cb-yoy cb-sp-na">前年—</span>}
                 <span className="hd-it-gp">{needsFix ? `余地 ${yen(r.improve)}` : "—"}</span>
                 {needsFix
                   ? <button className={`na-btn hd-task${done ? " done" : ""}`} disabled={done} onClick={() => makeTask(r)}>{done ? "✓ 済" : "＋改善タスク"}</button>
@@ -121,7 +131,7 @@ export default function CostBench() {
             );
           })}
         </div>
-        <div className="abc-note">※ 改善余地＝（原価率−中央値{median.toFixed(1)}%）×税抜売上。推移＝ABC実績の月次原価率（イニシエート店）、↑=直近3ヶ月で悪化。業態で自然な原価率は異なるため順位は参考値。店名クリックで店舗360°。</div>
+        <div className="abc-note">※ 改善余地＝（原価率−中央値{median.toFixed(1)}%）×税抜売上。推移＝ABC実績の月次原価率（イニシエート店）、↑=直近3ヶ月で悪化。<b>前年±pt</b>＝ABC実績原価率の前年同期差（{ABC_PREV_YEAR}年1〜11月比・部門別／丼込み、イニシエート店のみ。＋=悪化・赤、−=改善・緑）。業態で自然な原価率は異なるため順位は参考値。店名クリックで店舗360°。</div>
       </div>
 
       {/* カテゴリ別 原価率（ABC実績のあるイニシエート店） */}

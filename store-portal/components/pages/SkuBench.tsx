@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { buildSkuBench, skuBloatedCount, type SkuRow } from "@/lib/skuBench";
+import { buildSkuBench, skuBloatedCount, SKU_PREV_PERIOD, type SkuRow } from "@/lib/skuBench";
 import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
@@ -38,8 +38,9 @@ export default function SkuBench() {
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["店舗", "品目数", "1品目あたり売上", "原価率%", "客単価", "判定"];
-    const body = rows.map((r) => [nm(r.name), r.items, Math.round(r.salesPerItem), r.costRate.toFixed(1), Math.round(r.tanka), r.bloated ? "過剰SKU候補" : ""]);
+    const head = ["店舗", "品目数", "1品目あたり売上", "原価率%", "客単価", "判定", "前年品目数", "品目数前年比%", "1品目あたり売上前年比%"];
+    const body = rows.map((r) => [nm(r.name), r.items, Math.round(r.salesPerItem), r.costRate.toFixed(1), Math.round(r.tanka), r.bloated ? "過剰SKU候補" : "",
+      r.prevItems ?? "", r.itemsYoY != null ? r.itemsYoY.toFixed(0) : "", r.spiYoY != null ? r.spiYoY.toFixed(0) : ""]);
     downloadCsv(`メニュー品目数ベンチマーク_${todayTag()}`, [head, ...body]);
   };
 
@@ -87,8 +88,8 @@ export default function SkuBench() {
                   <span className={`hd-bar-fill ${r.bloated ? "cb-bar-hi" : "cb-bar-ok"}`} style={{ width: `${barPct}%` }} />
                   <span className="hd-bar-tgt" style={{ left: `${medPct}%` }} />
                 </div>
-                <span className="hd-it-pen">品目<b className={r.bloated ? "fc-down" : ""}>{r.items}</b></span>
-                <span className="hd-chip">1品目 {yen(r.salesPerItem)}</span>
+                <span className="hd-it-pen">品目<b className={r.bloated ? "fc-down" : ""}>{r.items}</b>{r.itemsYoY != null && <i className="sku-yoy" title={`品目数 前年同期比（前年 ${r.prevItems}品）`}> 前年{r.itemsYoY.toFixed(0)}%</i>}</span>
+                <span className="hd-chip">1品目 {yen(r.salesPerItem)}{r.spiYoY != null && <b className={r.spiYoY >= 103 ? "fc-up" : r.spiYoY <= 97 ? "fc-down" : ""} style={{ marginLeft: 5 }} title="1品目あたり売上 前年同期比（高い＝効率改善）">前年{r.spiYoY.toFixed(0)}%</b>}</span>
                 <span className="hd-it-pen">原価<b>{r.costRate.toFixed(1)}%</b></span>
                 {r.bloated
                   ? <button className={`na-btn hd-task${done ? " done" : ""}`} disabled={done} onClick={() => makeTask(r)}>{done ? "✓ 済" : "＋見直しタスク"}</button>
@@ -97,7 +98,7 @@ export default function SkuBench() {
             );
           })}
         </div>
-        <div className="abc-note">※ 品目数＝期間内に売上のあったメニュー種類数。1品目あたり売上＝税抜売上÷品目数（低いほど死に筋が多い）。過剰SKU候補＝品目数が中央値超 かつ 1品目あたり売上が中央値未満。バーの縦線＝中央値。店名クリックで店舗360°。</div>
+        <div className="abc-note">※ 品目数＝期間内に売上のあったメニュー種類数。1品目あたり売上＝税抜売上÷品目数（低いほど死に筋が多い）。過剰SKU候補＝品目数が中央値超 かつ 1品目あたり売上が中央値未満。<b>前年○%</b>＝{SKU_PREV_PERIOD}との同期比（イニシエート店のみ）。品目数は増加＝必ずしも良ではないため色付けなし、1品目あたり売上は高い＝効率改善で緑。バーの縦線＝中央値。店名クリックで店舗360°。</div>
       </div>
     </div>
   );

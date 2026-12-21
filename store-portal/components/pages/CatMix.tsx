@@ -5,10 +5,13 @@ import {
   type CmCat, type CmType, type CmStore,
 } from "@/lib/catmix";
 import { ABC_PERIOD } from "@/lib/abcReal";
+import { storeYoy, catSalesYoy, type YoyCat } from "@/lib/yoyAbc";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
+const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + Math.round(n).toLocaleString();
 
@@ -24,6 +27,7 @@ export default function CatMix() {
   const all = useMemo(() => computeCatMix(), []);
   const stats = useMemo(() => groupCatStats(all), [all]);
   const tc = useMemo(() => typeCounts(all), [all]);
+  const yoyByName = useMemo(() => Object.fromEntries(all.map((s) => [s.name, storeYoy(s.name)])), [all]);
 
   const rows = useMemo(() => {
     let r = typeFilter === "all" ? all : all.filter((x) => x.type === typeFilter);
@@ -47,13 +51,18 @@ export default function CatMix() {
   const genMax = Math.max(...stats.map((s) => s.genritsu));
 
   const exportCsv = () => {
-    const head = ["店名", "イニシエート", "型", "総売上(税抜)", ...CM_CATS.map((c) => CM_CAT_JP[c] + "構成%"), ...CM_CATS.map((c) => CM_CAT_JP[c] + "原価率%"), "非アラカルト%"];
-    const body = rows.map((s) => [
-      nm(s.name), s.ini ? "○" : "", s.type, Math.round(s.total),
-      ...CM_CATS.map((c) => s.share[c].toFixed(1)),
-      ...CM_CATS.map((c) => (s.uriage[c] ? (s.cost[c] / s.uriage[c] * 100).toFixed(1) : "")),
-      s.nonAlaShare.toFixed(1),
-    ]);
+    const head = ["店名", "イニシエート", "型", "総売上(税抜)", ...CM_CATS.map((c) => CM_CAT_JP[c] + "構成%"), ...CM_CATS.map((c) => CM_CAT_JP[c] + "原価率%"), "非アラカルト%", `総売上前年比%(${ABC_PREV_YEAR})`, ...CM_CATS.map((c) => CM_CAT_JP[c] + "売上前年比%")];
+    const body = rows.map((s) => {
+      const y = yoyByName[s.name];
+      return [
+        nm(s.name), s.ini ? "○" : "", s.type, Math.round(s.total),
+        ...CM_CATS.map((c) => s.share[c].toFixed(1)),
+        ...CM_CATS.map((c) => (s.uriage[c] ? (s.cost[c] / s.uriage[c] * 100).toFixed(1) : "")),
+        s.nonAlaShare.toFixed(1),
+        y?.salesYoY != null ? y.salesYoY.toFixed(0) : "",
+        ...CM_CATS.map((c) => { const cy = catSalesYoy(s.name, c as YoyCat); return cy != null ? cy.toFixed(0) : ""; }),
+      ];
+    });
     downloadCsv(`カテゴリミックス_${todayTag()}`, [head, ...body]);
   };
 
@@ -132,11 +141,11 @@ export default function CatMix() {
             const segs = segOf(s);
             return (
               <button key={s.name} className="cm-row" onClick={() => open(s.cd)} title={s.cd ? "360°ドロワーを開く" : undefined}>
-                <span className="cm-nm">{s.ini ? "◆ " : ""}{nm(s.name)}<small>{s.type}・非アラカルト {s.nonAlaShare.toFixed(0)}%</small></span>
+                <span className="cm-nm">{s.ini ? "◆ " : ""}{nm(s.name)}<small>{s.type}・非アラカルト {s.nonAlaShare.toFixed(0)}%{yoyByName[s.name]?.salesYoY != null ? <> ・<b className={yoyCls(yoyByName[s.name]!.salesYoY!)} style={{ fontWeight: 700 }} title={yoyByName[s.name]!.partial ? `前年は${yoyByName[s.name]!.months}ヶ月のみ・共通月で比較` : "前年同期比・1〜11月"}>前年{yoyByName[s.name]!.salesYoY!.toFixed(0)}%{yoyByName[s.name]!.partial ? "*" : ""}</b></> : ""}</small></span>
                 <span className="cm-stack">
                   {segs.map((g) => g.pct >= 0.4 && (
                     <i key={g.cat} className={`cm-seg ${CM_CAT_CLS[g.cat]}`} style={{ width: `${g.pct}%` }}
-                      onMouseEnter={(e) => { e.stopPropagation(); setTip({ x: e.clientX, y: e.clientY, lines: [`${nm(s.name)}｜${CM_CAT_JP[g.cat]}`, `構成 ${g.pct.toFixed(1)}%`, `売上 ${man(s.uriage[g.cat])}`, `原価率 ${s.uriage[g.cat] ? (s.cost[g.cat] / s.uriage[g.cat] * 100).toFixed(1) : "—"}%`] }); }}
+                      onMouseEnter={(e) => { e.stopPropagation(); const cy = catSalesYoy(s.name, g.cat as YoyCat); setTip({ x: e.clientX, y: e.clientY, lines: [`${nm(s.name)}｜${CM_CAT_JP[g.cat]}`, `構成 ${g.pct.toFixed(1)}%`, `売上 ${man(s.uriage[g.cat])}`, `原価率 ${s.uriage[g.cat] ? (s.cost[g.cat] / s.uriage[g.cat] * 100).toFixed(1) : "—"}%`, `前年比 ${cy != null ? cy.toFixed(0) + "%" : "—"}（${ABC_PREV_YEAR}年比）`] }); }}
                       onMouseMove={(e) => setTip((t) => (t ? { ...t, x: e.clientX, y: e.clientY } : t))} onMouseLeave={() => setTip(null)}>
                       {g.pct >= 9 ? `${g.pct.toFixed(0)}%` : ""}
                     </i>
@@ -147,7 +156,7 @@ export default function CatMix() {
             );
           })}
         </div>
-        <div className="tr-note">※ {ABC_PERIOD}の累計。<b>全体構成</b>＝5カテゴリの売上シェア（アラカルト含む）。<b>非アラカルト内訳</b>＝アラカルトを除き残り4カテゴリで100%再正規化（型の違いを強調）。クリックで店舗360°ドロワー。カテゴリはFW部門（ABC）ベースで、部門未設定分はアラカルトに寄る点に留意。</div>
+        <div className="tr-note">※ {ABC_PERIOD}の累計。<b>全体構成</b>＝5カテゴリの売上シェア（アラカルト含む）。<b>非アラカルト内訳</b>＝アラカルトを除き残り4カテゴリで100%再正規化（型の違いを強調）。<b>前年○%</b>＝総売上の前年同期比（{ABC_PREV_YEAR}年1〜11月比・部門別／丼込み）、カテゴリ別の前年比はセグメントにマウスオーバーで表示。クリックで店舗360°ドロワー。カテゴリはFW部門（ABC・丼込み）ベース。</div>
       </div>
 
       {tip && <div className="hm-tip" style={{ left: tip.x + 14, top: tip.y + 14 }}>{tip.lines.map((l, i) => <div key={i} className={i === 0 ? "hm-tip-h" : ""}>{l}</div>)}</div>}

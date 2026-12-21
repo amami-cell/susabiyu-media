@@ -2,6 +2,8 @@
 import { useMemo } from "react";
 import { buildHodaiDash, MODEL_LABEL, HODAI_HIGH_CR, crReliable, type HodaiDashRow } from "@/lib/hodaiDash";
 import { kindLabel } from "@/lib/hodaiCalc";
+import { catsSalesYoy } from "@/lib/yoyAbc";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
@@ -34,8 +36,8 @@ export default function HodaiDash() {
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["店舗", "モデル", "代表原価率%", "一人売価", "一人原価", "料理原価", "ドリンク原価", "放題利用件数"];
-    const body = rows.map((r) => [nm(r.name), MODEL_LABEL[r.model], r.costRatio?.toFixed(1) ?? "", r.price ?? "", r.perHead ?? "", r.food ?? "", r.drink ?? "", r.uses]);
+    const head = ["店舗", "モデル", "代表原価率%", "一人売価", "一人原価", "料理原価", "ドリンク原価", "放題利用件数", `放題売上前年比%(${ABC_PREV_YEAR})`];
+    const body = rows.map((r) => { const hy = catsSalesYoy(r.name, ["tabehodai", "nomihodai"]); return [nm(r.name), MODEL_LABEL[r.model], r.costRatio?.toFixed(1) ?? "", r.price ?? "", r.perHead ?? "", r.food ?? "", r.drink ?? "", r.uses, hy != null ? hy.toFixed(0) : ""]; });
     downloadCsv(`放題採算_${todayTag()}`, [head, ...body]);
   };
 
@@ -81,6 +83,9 @@ export default function HodaiDash() {
                   <button className="hdo-nm" onClick={() => open(r.cd)} aria-label={`${nm(r.name)} の店舗360°を開く`}>{nm(r.name)}</button>
                   <span className="hdo-uses">放題 {r.uses.toLocaleString()}件</span>
                   <span className="hdo-cr">原価率 <b className={crCls(r.costRatio)}>{crText(r.costRatio)}</b></span>
+                  {(() => { const hy = catsSalesYoy(r.name, ["tabehodai", "nomihodai"]); return hy != null
+                    ? <span className={`hdo-yoy ${hy >= 103 ? "fc-up" : hy <= 97 ? "fc-down" : ""}`} title={`放題（食べ放題＋飲み放題）売上の前年同期比（${ABC_PREV_YEAR}年1〜11月比・ABC実績）`}>放題売上 前年{hy.toFixed(0)}%</span>
+                    : null; })()}
                   {r.high && <span className="hdo-flag">要見直し</span>}
                   {r.high
                     ? <button className={`na-btn hdo-task${done ? " done" : ""}`} disabled={done} onClick={() => makeTask(r)}>{done ? "✓ 済" : "＋見直し"}</button>
@@ -111,7 +116,7 @@ export default function HodaiDash() {
             );
           })}
         </div>
-        <div className="abc-note">※ 一人原価・原価率はFWの放題プラン計上方式（原価内包／放)飲)タグ／推計）に応じて算出。basis＝算出根拠（内包/プール/推計/店別）。推計はFWで放題ドリンクの部門・タグ整備により精緻化可能。店名クリックで店舗360°。</div>
+        <div className="abc-note">※ 一人原価・原価率はFWの放題プラン計上方式（原価内包／放)飲)タグ／推計）に応じて算出。basis＝算出根拠（内包/プール/推計/店別）。<b>放題売上 前年○%</b>＝食べ放題＋飲み放題カテゴリ売上の前年同期比（{ABC_PREV_YEAR}年1〜11月比・ABC実績）。推計はFWで放題ドリンクの部門・タグ整備により精緻化可能。店名クリックで店舗360°。</div>
       </div>
     </div>
   );

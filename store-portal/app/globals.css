@@ -1975,6 +1975,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .cb-spark-ln { stroke: var(--ink2); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .cb-spark-dot { fill: var(--fg); }
 .cb-sp-na { color: var(--muted); font-size: 11.5px; }
+.cb-yoy { font-size: 11.5px; font-weight: 700; white-space: nowrap; flex: 0 0 auto; min-width: 70px; text-align: right; font-variant-numeric: tabular-nums; }
 .cb-tbadge { font-size: 11px; font-weight: 700; white-space: nowrap; }
 .cb-t-up { color: var(--crit); }
 .cb-t-down { color: var(--ok); }
@@ -2051,6 +2052,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .hdo-uses { font-size: 12px; color: var(--muted); }
 .hdo-cr { font-size: 13px; color: var(--muted); margin-left: auto; }
 .hdo-cr b { font-size: 15px; margin-left: 4px; }
+.hdo-yoy { font-size: 11.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hdo-flag { font-size: 10px; font-weight: 700; color: #fff; background: #b91c1c; border-radius: 5px; padding: 2px 7px; white-space: nowrap; }
 .hdo-task { font-size: 11.5px; }
 .hdo-sp { width: 1px; }
@@ -2081,6 +2083,9 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .gr-share { font-size: 12px; color: var(--fg); white-space: nowrap; min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
 .gr-cum { font-size: 11.5px; color: var(--muted); white-space: nowrap; min-width: 70px; text-align: right; }
 .gr-cr { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.gr-yoy { font-size: 11.5px; font-weight: 700; white-space: nowrap; min-width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+.gr-yoy.muted { color: var(--faint); font-weight: 400; }
+.sku-yoy { font-size: 10.5px; font-weight: 400; font-style: normal; color: var(--muted); }
 @media (max-width: 720px) { .gr-bar { flex-basis: 100%; order: 5; } }
 
 /* ===== 本部販促サマリー（hqsummary） ===== */

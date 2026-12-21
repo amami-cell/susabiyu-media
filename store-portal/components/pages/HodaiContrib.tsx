@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import { buildHodai, hdSummary, nomiUpside, NOMI_GP_PER_HEAD, type HdRow, type HdUpside } from "@/lib/hodaiContrib";
+import { catSalesYoy } from "@/lib/yoyAbc";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
@@ -16,6 +18,7 @@ const yen = (v: number) => {
   return `¥${Math.round(v).toLocaleString()}`;
 };
 const heads = (v: number) => `${Math.round(v).toLocaleString()}人`;
+const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
 
 const hdtid = (cd: string) => `hd-nomi-${cd}`;
 
@@ -43,10 +46,11 @@ export default function HodaiContrib() {
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["店舗", "客数", "お通し浸透率", "お通し単価", "お通し売上", "お通し寄与率", "飲放浸透率", "飲放余地(人)", "飲放余地(粗利)"];
+    const head = ["店舗", "客数", "お通し浸透率", "お通し単価", "お通し売上", "お通し寄与率", "飲放浸透率", "飲放余地(人)", "飲放余地(粗利)", `飲放売上前年比%(${ABC_PREV_YEAR})`];
     const body = rows.map((r) => {
       const u = ups.find((x) => x.cd === r.cd);
-      return [nm(r.name), r.kyaku, pct(r.otoPen), Math.round(r.otoUnit), Math.round(r.otoSales), pct(r.otoContrib), pct(r.nomiPen), u ? Math.round(u.addHeads) : 0, u ? Math.round(u.upsideGp) : 0];
+      const ny = catSalesYoy(r.name, "nomihodai");
+      return [nm(r.name), r.kyaku, pct(r.otoPen), Math.round(r.otoUnit), Math.round(r.otoSales), pct(r.otoContrib), pct(r.nomiPen), u ? Math.round(u.addHeads) : 0, u ? Math.round(u.upsideGp) : 0, ny != null ? ny.toFixed(0) : ""];
     });
     downloadCsv(`飲み放題お通し寄与_${todayTag()}`, [head, ...body]);
   };
@@ -117,13 +121,16 @@ export default function HodaiContrib() {
                 <span className="hd-it-pen">浸透<b className="fc-down">{pct(u.nomiPen)}</b></span>
                 <span className="hd-chip">+{heads(u.addHeads)}</span>
                 <span className="hd-it-gp">余地 {yen(u.upsideGp)}</span>
+                {(() => { const ny = catSalesYoy(u.name, "nomihodai"); return ny != null
+                  ? <span className={`gr-yoy ${yoyCls(ny)}`} title={`飲み放題の売上 前年同期比（${ABC_PREV_YEAR}年1〜11月比・ABC実績）`}>飲放前年{ny.toFixed(0)}%</span>
+                  : <span className="gr-yoy muted" title="前年の飲み放題売上データなし">飲放前年—</span>; })()}
                 <button className={`na-btn hd-task${done ? " done" : ""}`} disabled={done} onClick={() => makeTask(u)}>{done ? "✓ 済" : "＋施策タスク"}</button>
               </div>
             );
           })}
           {!ups.length && <div className="muted" style={{ fontSize: 13, padding: "6px 2px" }}>目標水準に満たない店はありません。</div>}
         </div>
-        <div className="abc-note">※ 余地＝（目標浸透率−現浸透率）×客数×飲み放題1名あたり粗利{yen(NOMI_GP_PER_HEAD)}（平均¥1,000×粗利率50%想定）。バーの縦線＝到達目標。店名クリックで店舗360°。</div>
+        <div className="abc-note">※ 余地＝（目標浸透率−現浸透率）×客数×飲み放題1名あたり粗利{yen(NOMI_GP_PER_HEAD)}（平均¥1,000×粗利率50%想定）。バーの縦線＝到達目標。<b>飲放前年○%</b>＝飲み放題カテゴリ売上の前年同期比（{ABC_PREV_YEAR}年1〜11月比・ABC実績、イニシエート店）。店名クリックで店舗360°。</div>
       </div>
 
       {/* お通し寄与一覧 */}
@@ -146,7 +153,7 @@ export default function HodaiContrib() {
             );
           })}
         </div>
-        <div className="abc-note">※ お通し浸透率＝お通し数量÷客数。寄与率＝お通し売上÷総売上（お通しは原価僅少のためほぼ粗利）。浸透50%未満は取りこぼし候補。</div>
+        <div className="abc-note">※ お通し浸透率＝お通し数量÷客数。寄与率＝お通し売上÷総売上（お通しは原価僅少のためほぼ粗利）。浸透50%未満は取りこぼし候補。<b>お通しの前年比は非対応</b>（お通しはABCの独立カテゴリでなくアラカルト内の付だし品のため、前年の単独値が取れません）。</div>
       </div>
     </div>
   );

@@ -47,7 +47,7 @@ export default function AbcScatter({
   const xTicks = 5, yTicks = (yMax - yMin) / 5;
 
   return (
-    <div style={{ position: "relative", width: "100%", overflowX: "auto" }}>
+    <div style={{ position: "relative", width: "100%", overflowX: "auto" }} tabIndex={0} role="group" aria-label="散布図（横スクロール可）">
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="売上規模と原価率の散布図" style={{ display: "block", minWidth: 600 }}>
         {/* 象限背景（低売上×高原価＝要注意, 高売上×低原価＝優良） */}
         <rect x={mL} y={mT} width={xFor(avgS) - mL} height={yFor(avgR) - mT} fill="#fbeaea" opacity={0.5} />

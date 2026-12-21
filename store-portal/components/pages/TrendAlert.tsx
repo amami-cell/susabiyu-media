@@ -62,8 +62,8 @@ export default function TrendAlert() {
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["店舗", "判定", "直近月売上/日", "前3ヶ月平均/日", "増減率", "月次影響"];
-    const body = rows.map((r) => [nm(r.name), ST[r.status].label, Math.round(r.latest), Math.round(r.trail), (r.deltaPct * 100).toFixed(1) + "%", Math.round(r.monthlyImpact)]);
+    const head = ["店舗", "判定", "直近月売上/日", "前3ヶ月平均/日", "増減率", "前年同月比%", "月次影響"];
+    const body = rows.map((r) => [nm(r.name), ST[r.status].label, Math.round(r.latest), Math.round(r.trail), (r.deltaPct * 100).toFixed(1) + "%", r.yoyLatest != null ? r.yoyLatest.toFixed(1) : "", Math.round(r.monthlyImpact)]);
     downloadCsv(`月次トレンド異常検知_${todayTag()}`, [head, ...body]);
   };
 
@@ -76,6 +76,7 @@ export default function TrendAlert() {
         </button>
         <Spark series={r.series} status={r.status} />
         <span className="ta-delta"><b className={r.deltaPct < 0 ? "fc-down" : "fc-up"}>{pct(r.deltaPct)}</b></span>
+        <span className="hd-it-pen">前年<b className={r.yoyLatest == null ? "" : r.yoyLatest >= 100 ? "fc-up" : "fc-down"}>{r.yoyLatest != null ? r.yoyLatest.toFixed(0) + "%" : "—"}</b></span>
         <span className="hd-it-pen">日商<b>{yen(r.latest).replace(/^[+−]/, "")}</b></span>
         <span className="hd-it-gp">月影響 {yen(r.monthlyImpact)}</span>
         {withTask

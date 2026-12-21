@@ -10,6 +10,7 @@ import {
   type MetricKey,
 } from "@/lib/abcData";
 import { ABC_STORES, ABC_PERIOD, ABC_MONTHS_WITH_DATA, ABC_PERIOD_LABELS } from "@/lib/abcReal";
+import { hasPrev, prevMonth, yoyPct, ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "@/components/Icon";
 import AbcTrendChart, { type TrendCat } from "@/components/AbcTrendChart";
@@ -148,7 +149,7 @@ export default function AbcAnalysis() {
           <span className="emoji">📊</span>{cat.label}｜2026年 {tblMonths[0]}〜{tblMonths[tblMonths.length - 1]}（税抜）
           <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>{store}{lo === 1 && hi === ABC_MONTHS_WITH_DATA ? "" : "・期間指定中"}</span>
         </h3>
-        <div className="tbl-wrap">
+        <div className="tbl-wrap" tabIndex={0} role="group" aria-label="月別詳細テーブル（横スクロール可）">
           <table className="abc-table">
             <thead>
               <tr>
@@ -176,6 +177,27 @@ export default function AbcAnalysis() {
                 ))}
                 {multiPeriod && <td className="tot">¥{Math.round(tblRows.reduce((s, r) => s + r.uriage, 0) / 1000).toLocaleString()}k</td>}
               </tr>
+              {hasPrev(store) && (
+                <tr className="sub">
+                  <td className="rowh">前年税抜売上<span className="unit">（{ABC_PREV_YEAR}）</span></td>
+                  {tblRows.map((_, i) => {
+                    const pm = prevMonth(store, cat.key, lo + i);
+                    return <td key={i} className={i === tblMi ? "cur" : ""}>{pm && pm.uriage > 0 ? `¥${Math.round(pm.uriage / 1000).toLocaleString()}k` : "—"}</td>;
+                  })}
+                  {multiPeriod && <td className="tot">{(() => { let s = 0; for (let i = 0; i < tblRows.length; i++) { const pm = prevMonth(store, cat.key, lo + i); if (pm) s += pm.uriage; } return s > 0 ? `¥${Math.round(s / 1000).toLocaleString()}k` : "—"; })()}</td>}
+                </tr>
+              )}
+              {hasPrev(store) && (
+                <tr className="sub">
+                  <td className="rowh">前年比<span className="unit">（%）</span></td>
+                  {tblRows.map((r, i) => {
+                    const pm = prevMonth(store, cat.key, lo + i);
+                    const y = yoyPct(r.uriage, pm?.uriage);
+                    return <td key={i} className={i === tblMi ? "cur" : ""}>{y != null ? <b className={y >= 100 ? "fc-up" : "fc-down"}>{y.toFixed(0)}%</b> : "—"}</td>;
+                  })}
+                  {multiPeriod && <td className="tot">{(() => { let c = 0, p = 0; for (let i = 0; i < tblRows.length; i++) { const pm = prevMonth(store, cat.key, lo + i); c += tblRows[i].uriage; if (pm) p += pm.uriage; } const y = yoyPct(c, p); return y != null ? <b className={y >= 100 ? "fc-up" : "fc-down"}>{y.toFixed(0)}%</b> : "—"; })()}</td>}
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
@@ -185,7 +207,7 @@ export default function AbcAnalysis() {
           「1日平均点数」＝販売点数÷当月暦日数、「売上構成比」＝当月の全カテゴリ売上に占める割合。カテゴリはFW部門名から自動分類。
           対象月を切り替えると各カテゴリの選択月実績が上部に反映されます。11〜12月は未到来のため0表示。
           <b>⚠原価超過</b>＝原価率が100%超（原価が売上を上回る）。FW上で放題商品を¥0計上／大幅値引きで提供し原価だけ残る等が要因で、<b>FWの計上ルール見直しが必要なシグナル</b>です。
-          <b>集計期間</b>は上部で開始月〜終了月を指定でき、合計／平均はその範囲で再計算されます（グラフは全期間）。前年同期比（YoY）は<b>近隣比較タブ</b>（FW期間集計・客数/売上YoY）で確認できます。
+          <b>集計期間</b>は上部で開始月〜終了月を指定でき、合計／平均はその範囲で再計算されます（グラフは全期間）。<b>前年比</b>は各カテゴリの税抜売上について{ABC_PREV_YEAR}年同月のABC実データと比較（テーブル下部の「前年税抜売上／前年比」行、イニシエート店のみ）。新店など前年実績が無い月は「—」。
         </div>
       </div>
 

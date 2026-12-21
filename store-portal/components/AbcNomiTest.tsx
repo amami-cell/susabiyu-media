@@ -33,7 +33,7 @@ export default function AbcNomiTest() {
         <span style={{ fontSize: 11.5, color: "var(--muted)" }}>※ 推定パック売上＝お通し客数 × 利用率 × 単価。スライダーで条件を調整できます。</span>
       </div>
 
-      <div style={{ overflowX: "auto" }}>
+      <div style={{ overflowX: "auto" }} tabIndex={0} role="group" aria-label="飲み放題割戻し試算（横スクロール可）">
         <table style={{ borderCollapse: "collapse", width: "100%", minWidth: 640 }}>
           <thead>
             <tr>

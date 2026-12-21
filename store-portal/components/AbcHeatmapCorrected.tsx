@@ -43,7 +43,7 @@ export default function AbcHeatmapCorrected({
   const nameTd: React.CSSProperties = { padding: "4px 10px 4px 2px", fontSize: 11.5, whiteSpace: "nowrap", textAlign: "right", position: "sticky", left: 0 };
 
   return (
-    <div style={{ position: "relative", width: "100%", overflowX: "auto" }}>
+    <div style={{ position: "relative", width: "100%", overflowX: "auto" }} tabIndex={0} role="group" aria-label="ヒートマップ（横スクロール可）">
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 11.5, color: "var(--muted)", flexWrap: "wrap" }}>
         <span>低</span>
         <span style={{ width: 150, height: 12, borderRadius: 3, background: `linear-gradient(90deg, ${heat(DOMAIN[0]).bg}, ${heat(25).bg}, ${heat(DOMAIN[1]).bg})`, border: "1px solid var(--card-bd)" }} />

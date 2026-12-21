@@ -3,6 +3,7 @@
 //   売上/日 を使い月の日数差を除去。deltaPct = 直近月(11月) ÷ 直近3ヶ月平均 − 1
 import { ABC_REAL } from "@/lib/abcReal";
 import { FW_STORES, FW_STORE_BY_CD } from "@/lib/fwStores";
+import { prevStoreMonthUriage, yoyPct } from "@/lib/abcPrev";
 
 export const DROP = -0.08; // 急落しきい値
 export const SURGE = 0.08; // 急伸しきい値
@@ -19,6 +20,8 @@ export type TaRow = {
   latest: number; trail: number; deltaPct: number;
   monthlyImpact: number;       // 直近月の売上影響（＝(latest−trail)×当月日数）
   status: TaStatus;
+  latestMonth: number;         // 直近データ月（1-11）
+  yoyLatest: number | null;    // 直近月の前年同月比(%)（2025 ABC・税抜売上）
 };
 
 function dailySeries(y: StoreYear): { series: (number | null)[]; daysByMonth: (number | null)[] } {
@@ -53,7 +56,10 @@ export function buildTrendAlerts(): TaRow[] {
     const days = daysByMonth[li] ?? 30;
     const monthlyImpact = (latest - trail) * days;
     const status: TaStatus = deltaPct <= DROP ? "drop" : deltaPct >= SURGE ? "surge" : "stable";
-    out.push({ cd, name: FW_STORE_BY_CD[cd]?.name ?? name, ini: FW_STORE_BY_CD[cd]?.ini ?? false, series, latest, trail, deltaPct, monthlyImpact, status });
+    const latestMonth = li + 1;
+    const curMonthTotal = latest * days; // 直近月の2026総売上(税抜)
+    const yoyLatest = yoyPct(curMonthTotal, prevStoreMonthUriage(name, latestMonth));
+    out.push({ cd, name: FW_STORE_BY_CD[cd]?.name ?? name, ini: FW_STORE_BY_CD[cd]?.ini ?? false, series, latest, trail, deltaPct, monthlyImpact, status, latestMonth, yoyLatest });
   }
   // 急落（悪い順）→ 急伸（良い順）→ 安定
   const rank = (s: TaStatus) => (s === "drop" ? 0 : s === "surge" ? 2 : 1);

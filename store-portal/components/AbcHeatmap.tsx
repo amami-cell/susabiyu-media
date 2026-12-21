@@ -65,7 +65,7 @@ export default function AbcHeatmap({
   const nameTd: React.CSSProperties = { padding: "4px 10px 4px 2px", fontSize: 11.5, whiteSpace: "nowrap", textAlign: "right", position: "sticky", left: 0, background: "var(--card)" };
 
   return (
-    <div style={{ position: "relative", width: "100%", overflowX: "auto" }}>
+    <div style={{ position: "relative", width: "100%", overflowX: "auto" }} tabIndex={0} role="group" aria-label="ヒートマップ（横スクロール可）">
       {/* 凡例 */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 11.5, color: "var(--muted)" }}>
         <span>低</span>

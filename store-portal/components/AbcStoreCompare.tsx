@@ -43,7 +43,7 @@ export default function AbcStoreCompare({
   const xFor = (v: number) => mL + (v / niceMax) * plotW;
 
   return (
-    <div style={{ position: "relative", width: "100%", overflowX: "auto" }}>
+    <div style={{ position: "relative", width: "100%", overflowX: "auto" }} tabIndex={0} role="group" aria-label="全店原価率比較（横スクロール可）">
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="全店横断 原価率比較" style={{ display: "block", minWidth: 600 }}>
         {/* 上部スケール */}
         {[0, 0.25, 0.5, 0.75, 1].map((f, i) => {

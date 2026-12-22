@@ -1,15 +1,18 @@
 "use client";
 import { useMemo, useState } from "react";
 import { buildProfitMap, pmCounts, PM_INFO, PM_ORDER, type PmQuad, type PmPoint } from "@/lib/profitMap";
+import { storeYoy } from "@/lib/yoyAbc";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
+const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const yen = (v: number) => "¥" + Math.round(v).toLocaleString();
 const PM_FILL: Record<PmQuad, string> = { good: "var(--ok)", cost: "var(--warn)", spend: "var(--blue)", loss: "var(--crit)" };
 
-function Scatter({ pts, medCost, medTanka, onPick }: { pts: PmPoint[]; medCost: number; medTanka: number; onPick: (cd: string) => void }) {
+function Scatter({ pts, medCost, medTanka, onPick, yoy }: { pts: PmPoint[]; medCost: number; medTanka: number; onPick: (cd: string) => void; yoy: Record<string, { salesYoY: number | null; partial: boolean }> }) {
   const W = 760, H = 460, PL = 60, PR = 18, PT = 30, PB = 42;
   const iw = W - PL - PR, ih = H - PT - PB;
   const cs = pts.map((p) => p.costRate), ts = pts.map((p) => p.tanka);
@@ -53,7 +56,7 @@ function Scatter({ pts, medCost, medTanka, onPick }: { pts: PmPoint[]; medCost: 
         {pts.map((p) => (
           <g key={p.cd} className="ym-pt" onClick={() => onPick(p.cd)}>
             <circle cx={x(p.costRate)} cy={y(p.tanka)} r={r(p.sales)} fill={PM_FILL[p.quad]} fillOpacity={0.55} stroke={PM_FILL[p.quad]} strokeWidth={1.5}>
-              <title>{`${nm(p.name)}｜原価率${p.costRate.toFixed(1)}% / 客単価${yen(p.tanka)} / 粗利${yen(p.gpPerCust)}/客`}</title>
+              <title>{`${nm(p.name)}｜原価率${p.costRate.toFixed(1)}% / 客単価${yen(p.tanka)} / 粗利${yen(p.gpPerCust)}/客${yoy[p.cd]?.salesYoY != null ? ` / 売上前年比${yoy[p.cd].salesYoY!.toFixed(0)}%${yoy[p.cd].partial ? "*" : ""}` : ""}`}</title>
             </circle>
             {labelIdx.has(p.cd) && (() => {
               const rad = r(p.sales), below = (labelIdx.get(p.cd)! % 2) === 1;
@@ -70,11 +73,12 @@ export default function ProfitMap() {
   const [iniOnly, setIniOnly] = useState(true);
   const { points, medCost, medTanka } = useMemo(() => buildProfitMap(iniOnly), [iniOnly]);
   const counts = useMemo(() => pmCounts(points), [points]);
+  const yoy = useMemo(() => Object.fromEntries(points.map((p) => [p.cd, storeYoy(p.name)])), [points]);
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["店舗", "象限", "原価率%", "客単価", "粗利/客", "売上規模"];
-    const body = PM_ORDER.flatMap((q) => points.filter((p) => p.quad === q).map((p) => [nm(p.name), PM_INFO[q].label, p.costRate.toFixed(1), Math.round(p.tanka), Math.round(p.gpPerCust), Math.round(p.sales)]));
+    const head = ["店舗", "象限", "原価率%", "客単価", "粗利/客", "売上規模", `売上前年比%(${ABC_PREV_YEAR})`];
+    const body = PM_ORDER.flatMap((q) => points.filter((p) => p.quad === q).map((p) => [nm(p.name), PM_INFO[q].label, p.costRate.toFixed(1), Math.round(p.tanka), Math.round(p.gpPerCust), Math.round(p.sales), yoy[p.cd]?.salesYoY != null ? yoy[p.cd]!.salesYoY!.toFixed(0) : ""]));
     downloadCsv(`利益ポジショニング_${todayTag()}`, [head, ...body]);
   };
 
@@ -101,8 +105,8 @@ export default function ProfitMap() {
             </div>
           ))}
         </div>
-        <Scatter pts={points} medCost={medCost} medTanka={medTanka} onPick={open} />
-        <div className="abc-note">※ ドットの大きさ＝売上規模。ラベルは売上上位12店。区切り線は全店中央値。粗利/客＝客単価(税抜)×(1−原価率)。業態で自然な原価率・客単価は異なるため参考値。ドットクリックで店舗360°。</div>
+        <Scatter pts={points} medCost={medCost} medTanka={medTanka} onPick={open} yoy={yoy} />
+        <div className="abc-note">※ ドットの大きさ＝売上規模。ラベルは売上上位12店。区切り線は全店中央値。粗利/客＝客単価(税抜)×(1−原価率)。各店の<b>売上前年比</b>（{ABC_PREV_YEAR}年比・部門別ABC／丼込み、イニシエート店）はドットのホバーと下部の象限リストに表示（*＝期中開業等で共通月比較）。業態で自然な原価率・客単価は異なるため参考値。ドットクリックで店舗360°。</div>
       </div>
 
       {PM_ORDER.map((q) => {
@@ -120,6 +124,9 @@ export default function ProfitMap() {
                   <span className="ym-it-nm">{nm(p.name)}</span>
                   <span className="ym-it-v">原価<b>{p.costRate.toFixed(1)}%</b></span>
                   <span className="ym-it-v">粗利/客<b>{yen(p.gpPerCust)}</b></span>
+                  {yoy[p.cd]?.salesYoY != null
+                    ? <span className="ym-it-v" title={`売上 前年同期比（${ABC_PREV_YEAR}年比）${yoy[p.cd]!.partial ? "・共通月で比較" : ""}`}>前年<b className={yoyCls(yoy[p.cd]!.salesYoY!)}>{yoy[p.cd]!.salesYoY!.toFixed(0)}%{yoy[p.cd]!.partial ? "*" : ""}</b></span>
+                    : <span className="ym-it-v muted">前年—</span>}
                 </button>
               ))}
             </div>

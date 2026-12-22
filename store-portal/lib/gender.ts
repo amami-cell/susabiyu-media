@@ -40,3 +40,15 @@ export const COVERAGE_MIN = 0.7;
 export function usable(a: GAgg): boolean {
   return total(a) > 0 && coverage(a) >= COVERAGE_MIN;
 }
+
+// 客層分析ページ用：当年(2026 1〜11月・全時刻)で男女データが使える店を客数順で
+const MONTHS_1_11 = Array.from({ length: 11 }, (_, i) => i + 1);
+const ALL_HOURS = new Set(Array.from({ length: 24 }, (_, i) => i));
+export type GenderStore = { cd: string; name: string };
+export const GENDER_STORES: GenderStore[] = Object.keys(DATA)
+  .map((cd) => ({ cd, name: DATA[cd].name, _a: genderAgg(cd, "2026", MONTHS_1_11, ALL_HOURS) }))
+  .filter((x) => usable(x._a))
+  .sort((a, b) => b._a.kyaku - a._a.kyaku)
+  .map(({ cd, name }) => ({ cd, name }));
+export function hasGenderPrev(cd: string): boolean { return genderAgg(cd, "2025", MONTHS_1_11, ALL_HOURS).man + genderAgg(cd, "2025", MONTHS_1_11, ALL_HOURS).woman > 0; }
+export { MONTHS_1_11, ALL_HOURS };

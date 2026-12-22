@@ -3,7 +3,10 @@ import { useMemo } from "react";
 import { groupForecast, FC_MONTH } from "@/lib/forecast";
 import { buildUnifiedAlerts, SIG_META, type SigKind } from "@/lib/unifiedAlert";
 import { buildGrossRank } from "@/lib/grossRank";
+import { buildAutoInsights } from "@/lib/autoInsights";
 import { Icon } from "../Icon";
+
+const AI_TIER: Record<string, { lab: string; cls: string }> = { crit: { lab: "要対応", cls: "ai-crit" }, warn: { lab: "注意", cls: "ai-warn" }, opp: { lab: "機会", cls: "ai-opp" }, good: { lab: "好調", cls: "ai-good" } };
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const yen = (v: number) => {
@@ -25,6 +28,8 @@ export default function HqSummary() {
   const gf = useMemo(() => groupForecast(), []);
   const ua = useMemo(() => buildUnifiedAlerts(true), []);
   const gr = useMemo(() => buildGrossRank(true), []);
+  const ins = useMemo(() => buildAutoInsights(), []);
+  const openStore = (c: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: c }));
   const top = ua.rows.slice(0, 6);
   const grTop = gr.rows.slice(0, 5);
   const [fy, fm] = FC_MONTH.split("-");
@@ -61,6 +66,34 @@ export default function HqSummary() {
           </button>
         </div>
       </div>
+
+      {/* 今週の最重要トップ5（自動インサイト） */}
+      {ins.top.length > 0 && (
+        <div className="card ai-top">
+          <div className="ai-top-h"><Icon name="Flag" size={15} />今週の最重要トップ5
+            <button className="exp-btn" style={{ marginLeft: "auto" }} onClick={() => go("autoinsights")}>自動インサイトを開く<Icon name="ChevronRight" size={13} /></button>
+          </div>
+          <ol className="ai-top-list">
+            {ins.top.map((i, idx) => (
+              <li key={i.id} className={`ai-top-item ${AI_TIER[i.tier].cls}`}>
+                <span className="ai-top-rank">{idx + 1}</span>
+                <div className="ai-top-body">
+                  <div className="ai-top-line">
+                    <span className="ai-top-badge">{AI_TIER[i.tier].lab}</span>
+                    <span className="ai-top-kind">{i.kind}</span>
+                    <span className="ai-top-title">{i.title}</span>
+                  </div>
+                  <div className="ai-top-detail">{i.detail}</div>
+                </div>
+                <div className="ai-top-acts">
+                  {i.cd && <button className="ai-link" onClick={() => openStore(i.cd!)} aria-label={`${i.store ?? ""} の店舗360°を開く`}><Icon name="Maximize2" size={12} />360°</button>}
+                  {i.page && <button className="ai-link" onClick={() => go(i.page!)}><Icon name="ArrowLeft" size={12} style={{ transform: "rotate(135deg)" }} />詳細</button>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       {/* 要対策トップ店 */}
       <div className="card">

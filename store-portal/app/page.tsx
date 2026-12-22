@@ -36,6 +36,7 @@ import ShiftHint from "@/components/pages/ShiftHint";
 import PricePoint from "@/components/pages/PricePoint";
 import KpiTree from "@/components/pages/KpiTree";
 import BudgetAlloc from "@/components/pages/BudgetAlloc";
+import ActionSheet from "@/components/pages/ActionSheet";
 import AutoInsights from "@/components/pages/AutoInsights";
 import StrategicItems from "@/components/pages/StrategicItems";
 import MenuWeekly from "@/components/pages/MenuWeekly";
@@ -238,6 +239,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "coupon": return <CouponPromo />;
       case "discountloss": return <DiscountLoss />;
       case "budgetalloc": return <BudgetAlloc />;
+      case "actionsheet": return <ActionSheet />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;
       case "properties": return <Properties />;

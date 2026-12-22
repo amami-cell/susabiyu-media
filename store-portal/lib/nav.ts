@@ -29,6 +29,7 @@ export const NAV: NavEntry[] = [
   { k: "monthlyreport", icon: "FileBarChart", t: "月次経営レポート" },
   { k: "budget", icon: "Flag", t: "予実管理" },
   { k: "dossier", icon: "ClipboardList", t: "店舗カルテ" },
+  { k: "actionsheet", icon: "ClipboardCheck", t: "店舗別アクションシート" },
   { k: "promo", icon: "Target", t: "販促ハブ" },
   { k: "minutes", icon: "FileText", t: "議事録" },
   { sec: "売上・前年比" },

@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
-  WD, WJ, DOW_STORES, DOW_METRICS, type DowMetric, groupDowSummary, DOW_NOTE, DOW_GENERATED,
-  BAND_STORES, BAND_KEYS, BAND_LAB, BAND_PERIOD, BAND_NOTE, buildSuggestions,
-} from "@/lib/heatmap";
+  WD, WJ, DOW_STORES, DOW_METRICS, type DowMetric, groupDowSummary, DOW_PERIOD, DOW_PREV_PERIOD, hasDowPrev, dowYoy,
+  BAND_STORES, BAND_KEYS, BAND_LAB, BAND_PERIOD, buildSuggestions,
+} from "@/lib/dowHeat";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
+const yoyTxt = (p: number | null) => (p == null ? "—" : `${p.toFixed(0)}%`);
 
 // テーマ検知（.app[data-apptheme]）
 function useAppTheme() {
@@ -83,13 +84,15 @@ export default function Heatmap() {
   };
 
   const exportDow = () => {
-    const head = ["店名", "イニシエート", "指標", ...WD.map((w) => WJ[w]), "最弱", "最強", "営業日ベース期間"];
-    const body = stores.map((st) => [nm(st.nm), st.ini ? "○" : "", mdef.label, ...WD.map((w) => Math.round(getVal(st, w))), WJ[st.worst], WJ[st.best], st.period]);
+    const head = ["店名", "イニシエート", "指標", ...WD.map((w) => WJ[w]), ...WD.map((w) => WJ[w] + "前年比%"), "最弱", "最強", "期間"];
+    const body = stores.map((st) => [nm(st.nm), st.ini ? "○" : "", mdef.label, ...WD.map((w) => Math.round(getVal(st, w))),
+      ...WD.map((w) => { const yv = st.byDowPrev ? dowYoy(getVal(st, w), st.byDowPrev[w][metric]) : null; return yv != null ? yv.toFixed(0) : ""; }), WJ[st.worst], WJ[st.best], DOW_PERIOD]);
     downloadCsv(`稼働ヒートマップ_曜日_${mdef.label}_${todayTag()}`, [head, ...body]);
   };
   const exportBand = () => {
-    const head = ["店名", "イニシエート", ...BAND_KEYS.map((b) => BAND_LAB[b] + "出数"), ...BAND_KEYS.map((b) => BAND_LAB[b] + "シェア%")];
-    const body = bandStores.map((s) => [nm(s.nm), s.ini ? "○" : "", ...BAND_KEYS.map((b) => s.count[b]), ...BAND_KEYS.map((b) => s.share[b].toFixed(1))]);
+    const head = ["店名", "イニシエート", ...BAND_KEYS.map((b) => BAND_LAB[b] + "客数"), ...BAND_KEYS.map((b) => BAND_LAB[b] + "シェア%"), ...BAND_KEYS.map((b) => BAND_LAB[b] + "前年差pt")];
+    const body = bandStores.map((s) => [nm(s.nm), s.ini ? "○" : "", ...BAND_KEYS.map((b) => s.count[b]), ...BAND_KEYS.map((b) => s.share[b].toFixed(1)),
+      ...BAND_KEYS.map((b) => s.sharePrev ? (s.share[b] - s.sharePrev[b]).toFixed(1) : "")]);
     downloadCsv(`稼働ヒートマップ_時間帯_${todayTag()}`, [head, ...body]);
   };
 
@@ -108,9 +111,10 @@ export default function Heatmap() {
         <div className="hm-sum-grid">
           <div className="hm-sum-bars">
             {grp.bars.map((b) => (
-              <div key={b.w} className={`hm-gbar${b.w === grp.weakest.w ? " weak" : ""}${b.w === grp.strongest.w ? " strong" : ""}`}>
+              <div key={b.w} className={`hm-gbar${b.w === grp.weakest.w ? " weak" : ""}${b.w === grp.strongest.w ? " strong" : ""}`} title={b.yoy != null ? `${b.jp}曜 1日平均売上 前年比 ${yoyTxt(b.yoy)}（${DOW_PREV_PERIOD}）` : undefined}>
                 <div className="hm-gbar-track"><i style={{ height: `${(b.sales / gmax) * 100}%` }} /></div>
                 <span className="hm-gbar-x">{b.jp}</span>
+                {b.yoy != null && <span className={`hm-gbar-yoy ${b.yoy >= 103 ? "fc-up" : b.yoy <= 97 ? "fc-down" : ""}`}>{b.yoy.toFixed(0)}%</span>}
               </div>
             ))}
           </div>
@@ -150,7 +154,7 @@ export default function Heatmap() {
                     const v = getVal(st, w);
                     return (
                       <div key={w} className={`hm-cell${i === minI ? " weak" : ""}`} style={cellStyle(theme, pForDow(st, w))}
-                        onMouseEnter={(e) => setTip({ x: e.clientX, y: e.clientY, html: `${nm(st.nm)}｜${WJ[w]}曜\n${mdef.label}: ${mdef.fmt(v)}\n売上 ${yen(st.byDow[w].sales)}・客数 ${Math.round(st.byDow[w].kyaku)}人・客単価 ${yen(st.byDow[w].tanka)}` })}
+                        onMouseEnter={(e) => { const pv = st.byDowPrev ? st.byDowPrev[w][metric] : null; const yv = dowYoy(v, pv); setTip({ x: e.clientX, y: e.clientY, html: `${nm(st.nm)}｜${WJ[w]}曜\n${mdef.label}: ${mdef.fmt(v)}\n売上 ${yen(st.byDow[w].sales)}・客数 ${Math.round(st.byDow[w].kyaku)}人・客単価 ${yen(st.byDow[w].tanka)}${yv != null ? `\n前年比: ${yoyTxt(yv)}（${DOW_PREV_PERIOD}）` : ""}` }); }}
                         onMouseMove={(e) => setTip((t) => (t ? { ...t, x: e.clientX, y: e.clientY } : t))}
                         onMouseLeave={() => setTip(null)}
                         onClick={() => open(st.cd)}>
@@ -163,7 +167,7 @@ export default function Heatmap() {
             })}
           </div>
         </div>
-        <div className="tr-note">※ 曜日別「1日当たり平均」。{DOW_NOTE}（{DOW_STORES[0]?.period} 等・{DOW_GENERATED}収集）。<b>店内指数</b>＝各店の最弱曜日=低・最強曜日=高で正規化（規模差を除いて強弱を比較）。白枠セル＝その店の最弱曜日。</div>
+        <div className="tr-note">※ 曜日別「1日当たり平均」（{DOW_PERIOD}・fn27実測を暦日数で割った1日平均）。<b>店内指数</b>＝各店の最弱曜日=低・最強曜日=高で正規化（規模差を除いて強弱を比較）。白枠セル＝その店の最弱曜日。セルのホバーに<b>前年比</b>（{DOW_PREV_PERIOD}比）を表示。</div>
       </div>
 
       {/* 店舗×時間帯 ヒートマップ */}
@@ -183,7 +187,7 @@ export default function Heatmap() {
                 <HmRow key={s.cd} name={nm(s.nm)} ini={s.ini} onName={() => open(s.cd)}>
                   {BAND_KEYS.map((b) => (
                     <div key={b} className="hm-cell" style={cellStyle(theme, s.share[b] / rmax)}
-                      onMouseEnter={(e) => setTip({ x: e.clientX, y: e.clientY, html: `${nm(s.nm)}｜${BAND_LAB[b]}\n出数シェア ${s.share[b].toFixed(1)}%\n出数 ${s.count[b].toLocaleString()}点` })}
+                      onMouseEnter={(e) => { const pd = s.sharePrev ? s.share[b] - s.sharePrev[b] : null; setTip({ x: e.clientX, y: e.clientY, html: `${nm(s.nm)}｜${BAND_LAB[b]}\n客数シェア ${s.share[b].toFixed(1)}%\n客数 ${s.count[b].toLocaleString()}人${pd != null ? `\n前年差 ${pd >= 0 ? "+" : ""}${pd.toFixed(1)}pt（${DOW_PREV_PERIOD}）` : ""}` }); }}
                       onMouseMove={(e) => setTip((t) => (t ? { ...t, x: e.clientX, y: e.clientY } : t))}
                       onMouseLeave={() => setTip(null)}
                       onClick={() => open(s.cd)}>
@@ -195,7 +199,7 @@ export default function Heatmap() {
             })}
           </div>
         </div>
-        <div className="tr-note">※ {BAND_NOTE}（{BAND_PERIOD}）。各店の最多帯=濃、薄い帯=淡で正規化。売上ではなく<b>メニュー出数</b>ベース。深夜0%＝その帯は非営業の可能性。</div>
+        <div className="tr-note">※ 時間帯別の<b>客数</b>構成（{BAND_PERIOD}）。各店の最多帯=濃、薄い帯=淡で正規化。ランチ11-16時／ディナー17-22時／深夜23-10時。深夜0%＝その帯は非営業の可能性。セルのホバーに<b>前年差（pt）</b>（{DOW_PREV_PERIOD}比）を表示。</div>
       </div>
 
       {/* 打ち所サジェスト */}

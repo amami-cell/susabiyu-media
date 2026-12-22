@@ -2,10 +2,15 @@
 // データ構造: { cd: { name, years: { "2026"|"2025": { "1".."7"(曜日Cd): HourRow[] } } } }
 // 曜日Cd: 1=日,2=月,3=火,4=水,5=木,6=金,7=土。 HourRow: {h,kyaku,kumi,net,gross}
 import RAW from "./dowtimeData.json";
+import PREV from "./dowtimePrev2025.json";
 
 export type HourRow = { h: number; kyaku: number; kumi: number; net: number; gross: number };
 type StoreData = { name: string; years: Record<string, Record<string, HourRow[]>> };
 const DATA = RAW as unknown as Record<string, StoreData>;
+// 前年同期（2025/1〜11月・窓を2026に合わせて再収集）。曜日×時刻の前年比に使う。
+const PREV_DATA = (PREV as unknown as { period: string; stores: Record<string, { name: string; byWk: Record<string, HourRow[]> }> }).stores;
+export const DT_PREV_PERIOD = (PREV as unknown as { period: string }).period;
+export const hasPrevDt = (cd: string): boolean => !!PREV_DATA[cd];
 
 // 曜日定義（表示順＝月→日）
 export const WEEKS: { cd: string; label: string }[] = [
@@ -53,6 +58,21 @@ export function hourTotal(cd: string, year: string, hour: number): Cell {
   for (const w of WEEKS) { const c = cell(cd, year, w.cd, hour); acc.net += c.net; acc.gross += c.gross; acc.kyaku += c.kyaku; acc.kumi += c.kumi; }
   return acc;
 }
+
+// ===== 前年（2025/1〜11月）アクセサ =====
+function prevRows(cd: string, weekCd: string): HourRow[] { return PREV_DATA[cd]?.byWk?.[weekCd] ?? []; }
+export function prevWeekTotal(cd: string, weekCd: string): Cell {
+  const acc = { ...EMPTY }; for (const r of prevRows(cd, weekCd)) { acc.net += r.net; acc.gross += r.gross; acc.kyaku += r.kyaku; acc.kumi += r.kumi; } return acc;
+}
+export function prevHourTotal(cd: string, hour: number): Cell {
+  const acc = { ...EMPTY };
+  for (const w of WEEKS) for (const r of prevRows(cd, w.cd)) if (((r.h % 24) + 24) % 24 === hour) { acc.net += r.net; acc.gross += r.gross; acc.kyaku += r.kyaku; acc.kumi += r.kumi; }
+  return acc;
+}
+export function prevGrand(cd: string): Cell {
+  const acc = { ...EMPTY }; for (const w of WEEKS) { const c = prevWeekTotal(cd, w.cd); acc.net += c.net; acc.gross += c.gross; acc.kyaku += c.kyaku; acc.kumi += c.kumi; } return acc;
+}
+export function dtYoy(cur: number, prev: number): number | null { return prev > 0 && cur != null ? (cur / prev) * 100 : null; }
 
 // データのある時刻（いずれかの曜日で売上>0）を営業日順で
 export function activeHours(cd: string, year: string): number[] {

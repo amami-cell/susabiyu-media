@@ -1,10 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import { matrix, menuStores, menuPeriod, QUAD, QUAD_ORDER, type Quadrant, type MenuItem } from "@/lib/menuMatrix";
+import { prevItem, hasPrevMenu, yoy, MENU_PREV_PERIOD } from "@/lib/menuPrev";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
+const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
 const QCOLOR: Record<Quadrant, string> = { star: "var(--ok)", cash: "var(--blue)", puzzle: "var(--warn)", dog: "var(--muted)" };
 type SortKey = "q" | "gpRate" | "gp" | "net";
 
@@ -18,6 +21,8 @@ export default function MenuMatrix() {
   const m = useMemo(() => matrix(cd, { excludeOtoshi: exOtoshi }), [cd, exOtoshi]);
   const storeName = STORES.find((s) => s.cd === cd)?.name ?? cd;
   const noData = !m.items.length;
+  const hasPrev = hasPrevMenu(cd);
+  const qYoY = (nm: string, q: number) => yoy(q, prevItem(cd, nm)?.q);
 
   // 散布図レイアウト
   const W = 720, H = 360, mL = 48, mR = 16, mT = 14, mB = 34;
@@ -35,8 +40,8 @@ export default function MenuMatrix() {
   }, [m.items, quadFilter, sort]);
 
   const exportCsv = () => {
-    const head = ["メニュー", "区分", "出数", "売上(税抜)", "粗利", "粗利率%", "部門"];
-    const body = [...m.items].sort((a, b) => b.gp - a.gp).map((x) => [x.nm, QUAD[x.quad].label, x.q, Math.round(x.net), Math.round(x.gp), x.gpRate.toFixed(1), x.dept]);
+    const head = ["メニュー", "区分", "出数", "売上(税抜)", "粗利", "粗利率%", "部門", `前年出数(${ABC_PREV_YEAR})`, "出数前年比%"];
+    const body = [...m.items].sort((a, b) => b.gp - a.gp).map((x) => { const p = prevItem(cd, x.nm); const y = qYoY(x.nm, x.q); return [x.nm, QUAD[x.quad].label, x.q, Math.round(x.net), Math.round(x.gp), x.gpRate.toFixed(1), x.dept, p ? p.q : "", y != null ? y.toFixed(0) : ""]; });
     downloadCsv(`メニューマトリックス_${storeName}_${todayTag()}`, [head, ...body]);
   };
 
@@ -77,7 +82,7 @@ export default function MenuMatrix() {
               ))}
             </div>
             {/* 散布図 */}
-            <div className="tbl-wrap">
+            <div className="tbl-wrap" tabIndex={0} role="group" aria-label="メニュー散布図（横スクロール可）">
               <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="メニューの出数×粗利率 散布図" style={{ display: "block", minWidth: 560 }}>
                 {/* 象限の境界線（中央値） */}
                 <line x1={xPos(m.medQ)} y1={mT} x2={xPos(m.medQ)} y2={mT + plotH} style={{ stroke: "var(--card-bd)" }} strokeWidth={1} strokeDasharray="4 3" />
@@ -95,7 +100,7 @@ export default function MenuMatrix() {
                   const dim = quadFilter !== "all" && x.quad !== quadFilter;
                   return <circle key={i} cx={xPos(x.q)} cy={yPos(x.gpRate)} r={rFor(x.gp)}
                     fill={QCOLOR[x.quad]} opacity={dim ? 0.12 : 0.62} stroke="var(--card)" strokeWidth={0.8}>
-                    <title>{x.nm}｜出数{x.q.toLocaleString()}・粗利率{x.gpRate.toFixed(1)}%・粗利{yen(x.gp)}</title>
+                    <title>{x.nm}｜出数{x.q.toLocaleString()}・粗利率{x.gpRate.toFixed(1)}%・粗利{yen(x.gp)}{(() => { const y = qYoY(x.nm, x.q); return y != null ? `・出数前年比${y.toFixed(0)}%` : ""; })()}</title>
                   </circle>;
                 })}
               </svg>
@@ -117,24 +122,28 @@ export default function MenuMatrix() {
             </label>
           </h3>
           {quadFilter !== "all" && <div className="mm-action"><b>{QUAD[quadFilter].label}の打ち手：</b>{QUAD[quadFilter].action}</div>}
-          <div className="tbl-wrap">
+          <div className="tbl-wrap" tabIndex={0} role="group" aria-label="メニュー一覧表（横スクロール可）">
             <table className="abc-table cmp-table">
-              <thead><tr><th className="rowh">メニュー</th><th>区分</th><th>出数</th><th>売上(税抜)</th><th>粗利</th><th>粗利率</th></tr></thead>
+              <thead><tr><th className="rowh">メニュー</th><th>区分</th><th>出数</th>{hasPrev && <th>出数前年比</th>}<th>売上(税抜)</th><th>粗利</th><th>粗利率</th></tr></thead>
               <tbody>
-                {shown.slice(0, 60).map((x, i) => (
+                {shown.slice(0, 60).map((x, i) => {
+                  const y = qYoY(x.nm, x.q);
+                  return (
                   <tr key={i}>
                     <td className="rowh"><b>{x.nm}</b>{x.dept ? <span className="unit"> {x.dept}</span> : null}</td>
                     <td><span className="mm-badge" style={{ color: QCOLOR[x.quad] }}><i style={{ background: QCOLOR[x.quad] }} />{QUAD[x.quad].label}</span></td>
                     <td>{x.q.toLocaleString()}</td>
+                    {hasPrev && <td className={y != null ? yoyCls(y) : "muted"} style={{ fontWeight: 700 }}>{y != null ? y.toFixed(0) + "%" : "新"}</td>}
                     <td>{yen(x.net)}</td>
                     <td style={{ fontWeight: 700 }}>{yen(x.gp)}</td>
                     <td style={{ fontWeight: 700, color: x.gpRate >= m.medGP ? "var(--ok)" : "var(--muted)" }}>{x.gpRate.toFixed(1)}%</td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
-          <div className="abc-note">※ 区分は店内の中央値（出数 {Math.round(m.medQ).toLocaleString()}／粗利率 {m.medGP.toFixed(1)}%）で判定。<b style={{ color: "var(--warn)" }}>問題児</b>＝儲かるのに売れていない→販促で押す最有力。<b style={{ color: "var(--blue)" }}>定番</b>＝値上げ/セット化で粗利改善。最大60品表示。</div>
+          <div className="abc-note">※ 区分は店内の中央値（出数 {Math.round(m.medQ).toLocaleString()}／粗利率 {m.medGP.toFixed(1)}%）で判定。<b style={{ color: "var(--warn)" }}>問題児</b>＝儲かるのに売れていない→販促で押す最有力。<b style={{ color: "var(--blue)" }}>定番</b>＝値上げ/セット化で粗利改善。{hasPrev ? <><b>出数前年比</b>＝前年同期（{MENU_PREV_PERIOD}）の同名品との出数比（「新」＝前年実績なし）。</> : null}最大60品表示。</div>
         </div>
       )}
     </div>

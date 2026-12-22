@@ -1,24 +1,34 @@
 "use client";
 import { useMemo } from "react";
 import { buildStrategicItems, SI_PERIOD, type StrategicItem } from "@/lib/strategicItems";
+import { prevItem, hasPrevMenu, yoy, MENU_PREV_PERIOD } from "@/lib/menuPrev";
+import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const man = (n: number) => "¥" + (n / 10000).toLocaleString(undefined, { maximumFractionDigits: 0 }) + "万";
 const num = (n: number) => Math.round(n).toLocaleString();
+const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
+// 戦略商品の前年同期比：前年実績のある導入店だけで当年/前年の出数を合算して比較
+function itemYoy(it: StrategicItem): { prevTot: number; yoyPct: number | null } {
+  let curM = 0, prevM = 0, prevTot = 0;
+  for (const c of it.carriers) { const p = prevItem(c.cd, it.name); prevTot += p?.q || 0; if (hasPrevMenu(c.cd)) { curM += c.q; prevM += p?.q || 0; } }
+  return { prevTot, yoyPct: yoy(curM, prevM) };
+}
 
 export default function StrategicItems() {
   const items = useMemo(() => buildStrategicItems(14), []);
   const open = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
 
   const exportCsv = () => {
-    const head = ["戦略商品", "導入店数", "計出数", "粗利", "浸透トップ店", "横展開先（未導入・浸透弱）"];
-    const body = items.map((it) => [
+    const head = ["戦略商品", "導入店数", "計出数", "粗利", `前年計出数(${ABC_PREV_YEAR})`, "出数前年比%", "浸透トップ店", "横展開先（未導入・浸透弱）"];
+    const body = items.map((it) => { const yy = itemYoy(it); return [
       it.name, `${it.stores}/${it.totalStores}`, it.totalQ, Math.round(it.gari),
+      yy.prevTot || "", yy.yoyPct != null ? yy.yoyPct.toFixed(0) : "",
       it.carriers.slice(0, 3).map((c) => nm(c.name)).join("・"),
       it.targets.map((t) => nm(t.name) + (t.state === "absent" ? "(未)" : "(弱)")).join("・"),
-    ]);
+    ]; });
     downloadCsv(`戦略商品比較_${todayTag()}`, [head, ...body]);
   };
 
@@ -35,6 +45,7 @@ export default function StrategicItems() {
 
       {items.map((it: StrategicItem) => {
         const strong = it.carriers.filter((c) => c.state === "strong");
+        const yy = itemYoy(it);
         return (
           <div key={it.name} className="card si-card">
             <div className="si-head">
@@ -42,6 +53,9 @@ export default function StrategicItems() {
               <span className="si-meta"><b>{it.stores}</b>/{it.totalStores}店導入</span>
               <span className="si-meta">計{num(it.totalQ)}食</span>
               <span className="si-meta">粗利{man(it.gari)}</span>
+              {yy.yoyPct != null
+                ? <span className="si-meta" title={`導入店（前年実績あり）での出数 前年同期比（前年計${num(yy.prevTot)}食・${MENU_PREV_PERIOD}）`}>前年比<b className={yoyCls(yy.yoyPct)}>{yy.yoyPct.toFixed(0)}%</b></span>
+                : <span className="si-meta muted">前年比—</span>}
             </div>
             <div className="si-row">
               <span className="si-lab si-lab-ok">浸透◎</span>

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   DT_STORES, DT_YEARS, WEEKS, activeHours, cell, weekTotal, hourTotal,
   metricVal, weakSlots, prevYearOf, HLABEL, type Metric, type Cell,
+  hasPrevDt, prevWeekTotal, prevGrand, dtYoy, DT_PREV_PERIOD,
 } from "@/lib/dowtime";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
@@ -55,6 +56,8 @@ export default function DowTime() {
 
   const hours = useMemo(() => activeHours(cd, year), [cd, year]);
   const py = prevYearOf(year);
+  const showYoy = year === "2026" && hasPrevDt(cd); // 2026表示時に前年同期(2025 1〜11月)比
+  const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
 
   // 全セルの値（最大値算出・色付け用）
   const grid = useMemo(() => {
@@ -117,7 +120,7 @@ export default function DowTime() {
         ) : (
           <>
             <div className="dt-head">{storeName.replace(/[\s　]/g, " ")}｜{year}年・{METRICS.find((m) => m.key === metric)!.label}（曜日×時間帯）</div>
-            <div className="tbl-wrap">
+            <div className="tbl-wrap" tabIndex={0} role="group" aria-label="曜日×時間帯ヒートマップ（横スクロール可）">
               <div className="dt-grid" style={{ gridTemplateColumns: `42px repeat(${hours.length}, minmax(34px, 1fr)) 64px` }}>
                 {/* ヘッダ行 */}
                 <div className="dt-cell dt-corner" />
@@ -139,17 +142,19 @@ export default function DowTime() {
                           </div>
                         );
                       })}
-                      <div className="dt-cell dt-wtot">{fmtCompact(metricVal(wt, metric), metric)}</div>
+                      {(() => { const cur = metricVal(wt, metric); const yoyv = showYoy ? dtYoy(cur, metricVal(prevWeekTotal(cd, w.cd), metric)) : null;
+                        return <div className="dt-cell dt-wtot">{fmtCompact(cur, metric)}{yoyv != null && <span className={`dt-yoy ${yoyCls(yoyv)}`} title={`前年同期比（${DT_PREV_PERIOD}）`}>{yoyv.toFixed(0)}%</span>}</div>; })()}
                     </div>
                   );
                 })}
                 {/* 時刻計 行 */}
                 <div className="dt-cell dt-whead">計</div>
                 {hours.map((h) => <div key={h} className="dt-cell dt-htot">{fmtCompact(metricVal(hourTotal(cd, year, h), metric), metric)}</div>)}
-                <div className="dt-cell dt-htot dt-grand">{fmtCompact(WEEKS.reduce((s, w) => s + metricVal(weekTotal(cd, year, w.cd), metric), 0), metric)}</div>
+                {(() => { const grand = WEEKS.reduce((s, w) => s + metricVal(weekTotal(cd, year, w.cd), metric), 0); const yoyv = showYoy ? dtYoy(grand, metricVal(prevGrand(cd), metric)) : null;
+                  return <div className="dt-cell dt-htot dt-grand">{fmtCompact(grand, metric)}{yoyv != null && <span className={`dt-yoy ${yoyCls(yoyv)}`} title={`前年同期比（${DT_PREV_PERIOD}）`}>{yoyv.toFixed(0)}%</span>}</div>; })()}
               </div>
             </div>
-            <div className="abc-note">※ 色の濃さ＝{METRICS.find((m) => m.key === metric)!.label}の大小（店内の相対）。横軸＝時刻（営業日順 11時〜）、縦軸＝曜日。空欄＝営業なし。ホバーで詳細。</div>
+            <div className="abc-note">※ 色の濃さ＝{METRICS.find((m) => m.key === metric)!.label}の大小（店内の相対）。横軸＝時刻（営業日順 11時〜）、縦軸＝曜日。空欄＝営業なし。ホバーで詳細。{showYoy ? <><b>曜日計・総計の下の％＝前年同期比</b>（{DT_PREV_PERIOD}比・緑=増/赤=減）。</> : year === "2026" ? "（この店は前年データなし）" : "（前年比は2026年表示時のみ）"}</div>
           </>
         )}
       </div>

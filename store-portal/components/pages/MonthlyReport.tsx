@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
 import { buildMonthlyReport, type MrRow } from "@/lib/monthlyReport";
+import { buildAutoInsights, type Tier } from "@/lib/autoInsights";
+import { buildKpiTree } from "@/lib/kpiTree";
 import { ABC_PERIOD } from "@/lib/abcReal";
 import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
@@ -13,12 +15,21 @@ const yen = (v: number) => {
   if (a >= 1e4) return `¥${Math.round(v / 1e4).toLocaleString()}万`;
   return `¥${Math.round(v).toLocaleString()}`;
 };
+const sgn = (v: number) => (v > 0 ? "+" : v < 0 ? "−" : "±") + yen(Math.abs(v));
 const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
+const INS_COLS: { tier: Tier; lab: string; cls: string; n: number }[] = [
+  { tier: "crit", lab: "要対応", cls: "crit", n: 4 },
+  { tier: "warn", lab: "注意", cls: "warn", n: 5 },
+  { tier: "opp", lab: "機会", cls: "opp", n: 5 },
+];
 
 export default function MonthlyReport() {
   const [iniOnly, setIniOnly] = useState(true);
   const r = useMemo(() => buildMonthlyReport(iniOnly), [iniOnly]);
+  const ins = useMemo(() => buildAutoInsights(), []);
+  const kt = useMemo(() => buildKpiTree({ activeOnly: true, iniOnly: true }), []);
   const today = new Date().toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" });
+  const bigName = Math.abs(kt.totals.kFactor) >= Math.abs(kt.totals.tFactor) ? "客数" : "客単価";
 
   const exportCsv = () => {
     const head = ["順位", "店舗", "税抜売上", "粗利", "原価率%", `売上前年比%(${ABC_PREV_YEAR})`, "弱点曜日", "薄い時間帯", "推奨打ち手"];
@@ -62,6 +73,27 @@ export default function MonthlyReport() {
           <div className="mrep-kpi"><span>稼働店数</span><b>{r.nStores}店</b></div>
         </div>
 
+        <div className="mrep-ins">
+          <div className="mrep-ins-kpi">
+            <span className="mrep-ins-kpi-h">売上前年差の分解（イニシ稼働店）</span>
+            売上前年差 <b className={kt.totals.dS >= 0 ? "fc-up" : "fc-down"}>{sgn(kt.totals.dS)}</b>
+            ＝ 客数要因 <b className={kt.totals.kFactor >= 0 ? "fc-up" : "fc-down"}>{sgn(kt.totals.kFactor)}</b>
+            ＋ 客単価要因 <b className={kt.totals.tFactor >= 0 ? "fc-up" : "fc-down"}>{sgn(kt.totals.tFactor)}</b>
+            （最大の変動＝{bigName}要因）
+          </div>
+          <div className="mrep-ins-cols">
+            {INS_COLS.map((c) => {
+              const list = ins.items.filter((i) => i.tier === c.tier).slice(0, c.n);
+              return (
+                <div key={c.tier} className={`mrep-ins-col ${c.cls}`}>
+                  <h4>{c.lab}<span>{ins.counts[c.tier]}件</span></h4>
+                  <ul>{list.length ? list.map((i) => <li key={i.id}>{i.title}</li>) : <li className="muted">該当なし</li>}</ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="tbl-wrap" tabIndex={0} role="group" aria-label="店別サマリー表（横スクロール可）">
           <table className="abc-table mrep-table">
             <thead>
@@ -82,7 +114,7 @@ export default function MonthlyReport() {
             </tbody>
           </table>
         </div>
-        <div className="abc-note">※ {ABC_PERIOD}のFW実測（税抜）。前年比は部門別ABC（丼込み）ベース（イニシエート店のみ・*＝期中開業で共通月比較）。弱点＝曜日別1日平均が店平均比90%以下／客数の薄い時間帯。推奨打ち手は原価率・前年比・弱点から自動生成した目安です。</div>
+        <div className="abc-note">※ {ABC_PERIOD}のFW実測（税抜）。前年比は部門別ABC（丼込み）ベース（イニシエート店のみ・*＝期中開業で共通月比較）。弱点＝曜日別1日平均が店平均比90%以下／客数の薄い時間帯。推奨打ち手は原価率・前年比・弱点から自動生成した目安です。経営要点＝モメンタム・原価・値引き・曜日・KPI分解・予算配分・シフト・プライスポイントを横断スキャンした自動抽出（イニシエート基準）。</div>
       </div>
     </div>
   );

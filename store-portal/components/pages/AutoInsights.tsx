@@ -11,7 +11,7 @@ const TIER: Record<Tier, { lab: string; cls: string }> = {
 const TIER_ORDER: Tier[] = ["crit", "warn", "opp", "good"];
 
 export default function AutoInsights() {
-  const { items, counts } = useMemo(() => buildAutoInsights(), []);
+  const { items, counts, top } = useMemo(() => buildAutoInsights(), []);
   const [filter, setFilter] = useState<Tier | "all">("all");
   const shown = filter === "all" ? items : items.filter((i) => i.tier === filter);
   const open = (i: Insight) => { if (i.cd) window.dispatchEvent(new CustomEvent("spotlight:store", { detail: i.cd })); };
@@ -30,6 +30,31 @@ export default function AutoInsights() {
         <span className="sp">各分析を横断スキャンし、<b>失速・前年割れ・原価悪化・値引き過多・弱い曜日・好調</b>に加え、<b>KPI分解・予算配分・シフト・価格帯の機会</b>を自動で抽出。本部の初動に。</span>
         <span className="exp-bar" style={{ marginLeft: "auto" }}><button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button></span>
       </div>
+
+      {top.length > 0 && (
+        <div className="card ai-top">
+          <div className="ai-top-h"><Icon name="Flag" size={15} />今週の最重要トップ5</div>
+          <ol className="ai-top-list">
+            {top.map((i, idx) => (
+              <li key={i.id} className={`ai-top-item ${TIER[i.tier].cls}`}>
+                <span className="ai-top-rank">{idx + 1}</span>
+                <div className="ai-top-body">
+                  <div className="ai-top-line">
+                    <span className="ai-top-badge">{TIER[i.tier].lab}</span>
+                    <span className="ai-top-kind">{i.kind}</span>
+                    <span className="ai-top-title">{i.title}</span>
+                  </div>
+                  <div className="ai-top-detail">{i.detail}</div>
+                </div>
+                <div className="ai-top-acts">
+                  {i.cd && <button className="ai-link" onClick={() => open(i)} aria-label={`${i.store ?? ""} の店舗360°を開く`}><Icon name="Maximize2" size={12} />360°</button>}
+                  {i.page && <button className="ai-link" onClick={() => goPage(i)}><Icon name="ArrowLeft" size={12} style={{ transform: "rotate(135deg)" }} />詳細</button>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
 
       <div className="card">
         <div className="ai-filters">

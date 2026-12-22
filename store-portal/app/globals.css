@@ -1893,13 +1893,13 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .ai-fil.on { color: var(--fg); border-color: var(--accent); }
 .ai-fil b { color: var(--fg); }
 .ai-fil .ai-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
-.ai-fil.ai-crit .ai-dot { background: var(--crit); } .ai-fil.ai-warn .ai-dot { background: var(--warn); } .ai-fil.ai-good .ai-dot { background: var(--ok); }
+.ai-fil.ai-crit .ai-dot { background: var(--crit); } .ai-fil.ai-warn .ai-dot { background: var(--warn); } .ai-fil.ai-opp .ai-dot { background: var(--blue); } .ai-fil.ai-good .ai-dot { background: var(--ok); }
 .ai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 12px; }
 .ai-card { border-left: 4px solid var(--card-bd); display: flex; flex-direction: column; gap: 8px; }
-.ai-card.ai-crit { border-left-color: var(--crit); } .ai-card.ai-warn { border-left-color: var(--warn); } .ai-card.ai-good { border-left-color: var(--ok); }
+.ai-card.ai-crit { border-left-color: var(--crit); } .ai-card.ai-warn { border-left-color: var(--warn); } .ai-card.ai-opp { border-left-color: var(--blue); } .ai-card.ai-good { border-left-color: var(--ok); }
 .ai-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ai-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface2); color: var(--muted); }
-.ai-card.ai-crit .ai-badge { background: var(--crit-bg); color: var(--crit); } .ai-card.ai-warn .ai-badge { background: var(--warn-bg); color: var(--warn); } .ai-card.ai-good .ai-badge { background: var(--ok-bg); color: var(--ok); }
+.ai-card.ai-crit .ai-badge { background: var(--crit-bg); color: var(--crit); } .ai-card.ai-warn .ai-badge { background: var(--warn-bg); color: var(--warn); } .ai-card.ai-opp .ai-badge { background: var(--blue-bg); color: var(--blue); } .ai-card.ai-good .ai-badge { background: var(--ok-bg); color: var(--ok); }
 .ai-title { font-size: 13.5px; font-weight: 700; }
 .ai-detail { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
 .ai-actions { display: flex; gap: 8px; margin-top: 2px; }

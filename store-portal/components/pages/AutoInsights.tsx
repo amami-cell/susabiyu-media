@@ -5,9 +5,10 @@ import { downloadCsv, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
 const TIER: Record<Tier, { lab: string; cls: string }> = {
-  crit: { lab: "要対応", cls: "ai-crit" }, warn: { lab: "注意", cls: "ai-warn" }, good: { lab: "好調", cls: "ai-good" },
+  crit: { lab: "要対応", cls: "ai-crit" }, warn: { lab: "注意", cls: "ai-warn" },
+  opp: { lab: "機会", cls: "ai-opp" }, good: { lab: "好調", cls: "ai-good" },
 };
-const TIER_ORDER: Tier[] = ["crit", "warn", "good"];
+const TIER_ORDER: Tier[] = ["crit", "warn", "opp", "good"];
 
 export default function AutoInsights() {
   const { items, counts } = useMemo(() => buildAutoInsights(), []);
@@ -26,7 +27,7 @@ export default function AutoInsights() {
     <div className="pg">
       <div className="page-head">
         <h2>自動インサイト（今週の要点）</h2>
-        <span className="sp">各分析を横断スキャンし、<b>失速・前年割れ・原価悪化・値引き過多・弱い曜日・好調</b>を自動で抽出。本部の初動に。</span>
+        <span className="sp">各分析を横断スキャンし、<b>失速・前年割れ・原価悪化・値引き過多・弱い曜日・好調</b>に加え、<b>KPI分解・予算配分・シフト・価格帯の機会</b>を自動で抽出。本部の初動に。</span>
         <span className="exp-bar" style={{ marginLeft: "auto" }}><button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button></span>
       </div>
 
@@ -59,7 +60,7 @@ export default function AutoInsights() {
       </div>
 
       <div className="card" style={{ background: "transparent", border: "1px dashed var(--card-bd)" }}>
-        <div className="tr-note" style={{ marginTop: 0 }}>※ モメンタム（前年比×直近トレンド）・原価率ベンチマーク・値引き分析・稼働ヒートマップ（弱い曜日）を横断して自動生成。<b>要対応</b>＝失速など最優先、<b>注意</b>＝前年割れ・原価/値引き・弱い曜日、<b>好調</b>＝加速店。各カードから店舗360°・詳細ページへ。あくまで機械的な抽出のため、最終判断は現場状況を踏まえて行ってください。</div>
+        <div className="tr-note" style={{ marginTop: 0 }}>※ モメンタム（前年比×直近トレンド）・原価率ベンチマーク・値引き分析・稼働ヒートマップ・KPI分解ツリー・販促予算配分・シフト最適化・プライスポイントを横断して自動生成。<b>要対応</b>＝失速など最優先、<b>注意</b>＝前年割れ・原価/値引き・弱い曜日・KPI主因、<b>機会</b>＝予算再配分・人員最適化・空白価格帯など攻めの打ち手、<b>好調</b>＝加速店。各カードから店舗360°・詳細ページへ。あくまで機械的な抽出のため、最終判断は現場状況を踏まえて行ってください。</div>
       </div>
     </div>
   );

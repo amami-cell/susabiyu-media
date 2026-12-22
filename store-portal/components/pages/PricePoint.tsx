@@ -1,0 +1,130 @@
+"use client";
+import { useMemo, useState } from "react";
+import { PP_STORES, ppPeriod, hasPp, buildPricePoint } from "@/lib/pricePoint";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { Icon } from "../Icon";
+
+const nm = (s: string) => s.replace(/[\s　]/g, " ");
+const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
+
+export default function PricePoint() {
+  const STORES = useMemo(() => PP_STORES(), []);
+  const [cd, setCd] = useState(STORES[0]?.cd ?? "");
+  const r = useMemo(() => buildPricePoint(cd), [cd]);
+  const storeName = STORES.find((s) => s.cd === cd)?.name ?? cd;
+  const noData = !hasPp(cd) || r.items.length === 0;
+  const open = (c: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: c }));
+
+  const exportCsv = () => {
+    const head = ["価格帯(税抜円)", "品目数", "出数", "出数構成%", "売上(税抜)", "平均単価"];
+    const body = r.bands.map((b) => [b.label, String(b.items), String(b.q), b.qShare.toFixed(1), String(Math.round(b.net)), String(Math.round(b.avgPrice))]);
+    downloadCsv(`プライスポイント_${nm(storeName)}_${todayTag()}`, [head, ...body]);
+  };
+
+  return (
+    <div className="pg">
+      <div className="page-head">
+        <h2>プライスポイント分析</h2>
+        <span className="sp">FW実測ABC明細の<b>税抜単価（売上÷出数）</b>を価格帯に束ね、出数の集まる値ごろゾーン・品目の厚い帯・空白価格帯を可視化。お通し等は除外。</span>
+      </div>
+
+      <div className="card">
+        <div className="abc-toolbar" style={{ flexWrap: "wrap", gap: 12, marginBottom: noData ? 0 : 12 }}>
+          <label className="abc-field"><span>店舗</span>
+            <select value={cd} onChange={(e) => setCd(e.target.value)}>
+              {STORES.map((s) => <option key={s.cd} value={s.cd}>{nm(s.name)}</option>)}
+            </select>
+          </label>
+          <button className="exp-btn" onClick={() => open(cd)} style={{ alignSelf: "center" }}><Icon name="Store" size={12} />店舗360°</button>
+          {!noData && <span className="exp-bar" style={{ marginLeft: "auto" }}>
+            <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
+            <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+          </span>}
+        </div>
+
+        {noData ? (
+          <div className="placeholder">この店舗のメニュー明細データがまだありません。</div>
+        ) : (
+          <>
+            <div className="sh-summary">
+              <div className="sh-sum-card">
+                <span className="sh-sum-lab">平均単価</span>
+                <span className="sh-sum-v">{yen(r.avgPrice)}</span>
+                <span className="sh-sum-sub">出数{r.totalQ.toLocaleString()}点の加重平均</span>
+              </div>
+              <div className="sh-sum-card">
+                <span className="sh-sum-lab">最多出数の価格帯</span>
+                <span className="sh-sum-v" style={{ fontSize: 17 }}>{r.modeByQ ? r.modeByQ.label + "円" : "—"}</span>
+                <span className="sh-sum-sub">{r.modeByQ ? `出数の${r.modeByQ.qShare.toFixed(0)}%` : ""}<em>値ごろゾーン</em></span>
+              </div>
+              <div className="sh-sum-card">
+                <span className="sh-sum-lab">品目が最も多い帯</span>
+                <span className="sh-sum-v" style={{ fontSize: 17 }}>{r.modeByItems ? r.modeByItems.label + "円" : "—"}</span>
+                <span className="sh-sum-sub">{r.modeByItems ? `${r.modeByItems.items}品目` : ""}</span>
+              </div>
+            </div>
+
+            <div className="pp-chart" role="group" aria-label="価格帯別の出数分布">
+              {r.bands.map((b) => {
+                const h = (b.q / r.maxQ) * 100;
+                const gap = r.gaps.some((g) => g.idx === b.idx);
+                const isMode = r.modeByQ?.idx === b.idx;
+                return (
+                  <div key={b.idx} className="pp-col" title={`${b.label}円 ／ 出数${b.q.toLocaleString()}点・${b.items}品目・${yen(b.net)}`}>
+                    <span className="pp-bar-n">{b.q > 0 ? b.q.toLocaleString() : gap ? "空白" : ""}</span>
+                    <span className="pp-bar-wrap">
+                      {b.q > 0
+                        ? <span className={`pp-bar${isMode ? " mode" : ""}`} style={{ height: `${Math.max(2, h)}%` }} />
+                        : <span className={`pp-bar-empty${gap ? " gap" : ""}`} />}
+                    </span>
+                    <span className="pp-bar-lab">{b.label}</span>
+                    <span className="pp-bar-items">{b.items}品</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="pp-legend">
+              <span><i className="pp-lg mode" />最多出数（値ごろ）</span>
+              <span><i className="pp-lg bar" />出数</span>
+              <span><i className="pp-lg gap" />空白価格帯（品目なし）</span>
+            </div>
+          </>
+        )}
+      </div>
+
+      {!noData && (
+        <div className="card">
+          <h3 style={{ marginTop: 0, fontSize: 14 }}>価格帯別 内訳</h3>
+          <div className="tbl-wrap" tabIndex={0} role="group" aria-label="価格帯別内訳テーブル">
+            <table className="pp-tbl">
+              <thead><tr><th>価格帯(税抜)</th><th>品目数</th><th>出数</th><th>出数構成</th><th>売上(税抜)</th><th>平均単価</th></tr></thead>
+              <tbody>
+                {r.bands.map((b) => {
+                  const gap = r.gaps.some((g) => g.idx === b.idx);
+                  const isMode = r.modeByQ?.idx === b.idx;
+                  return (
+                    <tr key={b.idx} className={isMode ? "pp-row-mode" : gap ? "pp-row-gap" : ""}>
+                      <td className="pp-band">{b.label}{isMode && <span className="pp-tag mode">値ごろ</span>}{gap && <span className="pp-tag gap">空白</span>}</td>
+                      <td className="pp-num">{b.items}</td>
+                      <td className="pp-num">{b.q.toLocaleString()}</td>
+                      <td className="pp-num">
+                        <span className="pp-share-wrap" aria-hidden="true"><span className="pp-share" style={{ width: `${b.qShare}%` }} /></span>
+                        <b>{b.qShare.toFixed(1)}%</b>
+                      </td>
+                      <td className="pp-num">{yen(b.net)}</td>
+                      <td className="pp-num">{b.q > 0 ? yen(b.avgPrice) : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      <div className="card" style={{ background: "transparent", border: "1px dashed var(--card-bd)" }}>
+        <div className="tr-note" style={{ marginTop: 0 }}>※ 単価＝各商品の売上(税抜)÷出数。期間：{ppPeriod(cd) || "—"}。<b>値ごろゾーン</b>＝出数が最も集まる価格帯で、客が受け入れやすい価格。<b>空白価格帯</b>＝出数レンジの内側で品目が無い帯＝客単価を押し上げる上位商品や、客が探している価格の商品を置く余地。品目の厚い帯は選択肢過多で共食いの可能性。</div>
+      </div>
+    </div>
+  );
+}

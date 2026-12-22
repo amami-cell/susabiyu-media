@@ -7,6 +7,7 @@ import {
   X, Menu, Plus, Search, TriangleAlert, Square, Zap, Activity, PencilRuler, LogOut,
   BarChart3, Scale, Ticket, Target, Download, Printer, ClipboardList,
   ChevronDown, ChevronRight, ArrowLeft, SplitSquareHorizontal, Maximize2, CalendarClock, PieChart, Gauge, TrendingUp, Clock, Grid3x3, ScatterChart, Star, Coins, Beer,
+  Wand2, RotateCcw, Calculator, SlidersHorizontal, FileBarChart, Flag,
   type LucideProps,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -19,6 +20,7 @@ const MAP: Record<string, ComponentType<LucideProps>> = {
   X, Menu, Plus, Search, TriangleAlert, Square, Zap, Activity, PencilRuler, LogOut,
   BarChart3, Scale, Ticket, Target, Download, Printer, ClipboardList,
   ChevronDown, ChevronRight, ArrowLeft, SplitSquareHorizontal, Maximize2, CalendarClock, PieChart, Gauge, TrendingUp, Clock, Grid3x3, ScatterChart, Star, Coins, Beer,
+  Wand2, RotateCcw, Calculator, SlidersHorizontal, FileBarChart, Flag,
 };
 
 export function Icon({ name, size = 17, strokeWidth = 1.7, ...rest }: { name: string } & LucideProps) {

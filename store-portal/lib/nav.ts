@@ -72,6 +72,7 @@ export const NAV: NavEntry[] = [
   { sec: "施策・販促" },
   { k: "coupon", icon: "Ticket", t: "媒体クーポン" },
   { k: "discountloss", icon: "Scissors", t: "値引き・ロス分析" },
+  { k: "budgetalloc", icon: "Wallet", t: "販促予算配分" },
   { k: "promoeffect", icon: "TrendingUp", t: "施策効果測定" },
   { k: "promocal", icon: "CalendarDays", t: "販促カレンダー" },
   { k: "nextaction", icon: "Lightbulb", t: "打ち手レコメンド" },

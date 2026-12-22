@@ -35,6 +35,7 @@ import Gender from "@/components/pages/Gender";
 import ShiftHint from "@/components/pages/ShiftHint";
 import PricePoint from "@/components/pages/PricePoint";
 import KpiTree from "@/components/pages/KpiTree";
+import BudgetAlloc from "@/components/pages/BudgetAlloc";
 import AutoInsights from "@/components/pages/AutoInsights";
 import StrategicItems from "@/components/pages/StrategicItems";
 import MenuWeekly from "@/components/pages/MenuWeekly";
@@ -236,6 +237,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "storealert": return <StoreAlerts />;
       case "coupon": return <CouponPromo />;
       case "discountloss": return <DiscountLoss />;
+      case "budgetalloc": return <BudgetAlloc />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;
       case "properties": return <Properties />;

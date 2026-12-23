@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SH_STORES, buildShift, type ShSlot } from "@/lib/shiftHint";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
@@ -8,6 +8,9 @@ const nm = (s: string) => s.replace(/[\s　]/g, " ");
 
 export default function ShiftHint() {
   const [cd, setCd] = useState(SH_STORES[0]?.cd ?? "");
+  const [staff, setStaff] = useState(10);
+  useEffect(() => { try { const v = localStorage.getItem("sh_staff"); if (v && !Number.isNaN(+v)) setStaff(Math.max(1, Math.min(60, +v))); } catch { /* ignore */ } }, []);
+  useEffect(() => { try { localStorage.setItem("sh_staff", String(staff)); } catch { /* ignore */ } }, [staff]);
   const r = useMemo(() => buildShift(cd), [cd]);
   const storeName = SH_STORES.find((s) => s.cd === cd)?.name ?? "";
   const noData = r.slots.length === 0;
@@ -94,6 +97,31 @@ export default function ShiftHint() {
           </>
         )}
       </div>
+
+      {!noData && (
+        <div className="card">
+          <div className="sh-staff-head">
+            <h3 style={{ margin: 0, fontSize: 14 }}>必要人数の目安</h3>
+            <label className="sh-staff-field"><span>総人員（ピーク体制）</span>
+              <input type="range" min={2} max={40} value={staff} onChange={(e) => setStaff(+e.target.value)} className="ba-slider" style={{ width: 160 }} aria-label="総人員" />
+              <b>{staff}<em style={{ fontStyle: "normal", fontWeight: 600, color: "var(--muted)", fontSize: 12 }}>人</em></b>
+            </label>
+          </div>
+          <div className="sh-staff-grid" role="group" aria-label="時間帯バンド別の推奨人員">
+            {r.bands.map((b) => {
+              const n = b.share > 0 ? Math.max(1, Math.round((staff * b.share) / 100)) : 0;
+              return (
+                <div key={b.key} className="sh-staff-card">
+                  <span className="sh-staff-lab">{b.label.split(" ")[0]}</span>
+                  <span className="sh-staff-n">{n}<em>人</em></span>
+                  <span className="sh-staff-sub">客数シェア {b.share.toFixed(0)}%</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="as-box-note" style={{ marginTop: 10 }}>※ 入力した総人員を、時間帯バンドの<b>客数シェア</b>で按分した配分の目安（1バンド最低1人）。客数ベースの機械的な按分のため、仕込み・清掃・ピーク同時性・最低オペ人数などは別途考慮してください。重点枠（下）に厚め、閑散枠は薄めが基本です。</div>
+        </div>
+      )}
 
       {!noData && (
         <div className="sh-cols">

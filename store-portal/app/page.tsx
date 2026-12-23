@@ -37,6 +37,7 @@ import PricePoint from "@/components/pages/PricePoint";
 import KpiTree from "@/components/pages/KpiTree";
 import BudgetAlloc from "@/components/pages/BudgetAlloc";
 import ActionSheet from "@/components/pages/ActionSheet";
+import OppSummary from "@/components/pages/OppSummary";
 import AutoInsights from "@/components/pages/AutoInsights";
 import StrategicItems from "@/components/pages/StrategicItems";
 import MenuWeekly from "@/components/pages/MenuWeekly";
@@ -231,6 +232,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "scorecard": return <ScoreCard />;
       case "momentum": return <Momentum />;
       case "autoinsights": return <AutoInsights />;
+      case "oppsummary": return <OppSummary />;
       case "promoeffect": return <PromoEffect />;
       case "nextaction": return <NextAction />;
       case "promocal": return <PromoCalendar />;

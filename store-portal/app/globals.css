@@ -2438,3 +2438,38 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .as-all-item:last-child { break-after: auto; }
   .as-all { gap: 0; }
 }
+
+/* プライスポイント：値上げ余地シミュ */
+.pp-sim-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--fg); margin-bottom: 10px; }
+.pp-sim-head b { color: var(--fg); }
+.pp-sim-chip { background: var(--surface2); border: 1px solid var(--card-bd); border-radius: 999px; padding: 3px 11px; font-size: 12.5px; }
+.pp-sim-chip b { font-variant-numeric: tabular-nums; }
+.pp-sim-total td { border-top: 2px solid var(--card-bd); font-weight: 800; background: var(--surface2); }
+
+/* シフト：必要人数の目安 */
+.sh-staff-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.sh-staff-field { display: inline-flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); font-weight: 700; }
+.sh-staff-field b { font-size: 18px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.sh-staff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 640px) { .sh-staff-grid { grid-template-columns: 1fr; } }
+.sh-staff-card { border: 1px solid var(--card-bd); border-radius: 10px; background: var(--surface2); padding: 11px 13px; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+.sh-staff-lab { font-size: 12.5px; font-weight: 700; color: var(--fg); }
+.sh-staff-n { font-size: 24px; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; }
+.sh-staff-n em { font-style: normal; font-size: 13px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+.sh-staff-sub { font-size: 11.5px; color: var(--muted); }
+
+/* アクションシート：2店比較 */
+.as-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .as-compare { grid-template-columns: 1fr; } }
+
+/* 機会サマリー（全社） */
+.op-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.op-tbl th { padding: 6px 8px; border-bottom: 1px solid var(--card-bd); font-size: 11px; color: var(--muted); font-weight: 700; text-align: right; white-space: nowrap; }
+.op-tbl th.op-nm { text-align: left; }
+.op-th { cursor: pointer; } .op-th.on { color: var(--fg); }
+.op-th-btn { background: none; border: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
+.op-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--trs0); vertical-align: middle; }
+.op-nm { max-width: 190px; }
+.op-num { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
+.op-num b { font-weight: 800; }
+.op-sub { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }

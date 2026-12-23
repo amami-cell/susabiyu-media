@@ -79,9 +79,11 @@ function SheetBody({ r, today, compact }: { r: Sheet; today: string; compact?: b
 }
 
 export default function ActionSheet() {
-  const [mode, setMode] = useState<"single" | "all">("single");
+  const [mode, setMode] = useState<"single" | "all" | "compare">("single");
   const [cd, setCd] = useState(AS_STORES[0]?.cd ?? "");
+  const [cdB, setCdB] = useState(AS_STORES[1]?.cd ?? AS_STORES[0]?.cd ?? "");
   const r = useMemo(() => buildActionSheet(cd), [cd]);
+  const rB = useMemo(() => buildActionSheet(cdB), [cdB]);
   const all = useMemo(() => (mode === "all" ? AS_STORES.map((s) => buildActionSheet(s.cd)).filter((x): x is Sheet => !!x) : []), [mode]);
   const today = new Date().toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" });
   const open = (c: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: c }));
@@ -116,6 +118,7 @@ export default function ActionSheet() {
         <div className="abc-toolbar" style={{ flexWrap: "wrap", gap: 12, margin: 0, alignItems: "center" }}>
           <span className="hm-seg" role="group" aria-label="表示モード">
             <button className={mode === "single" ? "on" : ""} onClick={() => setMode("single")}>単店</button>
+            <button className={mode === "compare" ? "on" : ""} onClick={() => setMode("compare")}>2店比較</button>
             <button className={mode === "all" ? "on" : ""} onClick={() => setMode("all")}>全店（印刷用）</button>
           </span>
           {mode === "single" && <>
@@ -126,6 +129,18 @@ export default function ActionSheet() {
             </label>
             <button className="exp-btn" onClick={() => open(cd)}><Icon name="Store" size={12} />店舗360°</button>
           </>}
+          {mode === "compare" && <>
+            <label className="abc-field"><span>店舗A</span>
+              <select value={cd} onChange={(e) => setCd(e.target.value)}>
+                {AS_STORES.map((s) => <option key={s.cd} value={s.cd}>{nm(s.name)}</option>)}
+              </select>
+            </label>
+            <label className="abc-field"><span>店舗B</span>
+              <select value={cdB} onChange={(e) => setCdB(e.target.value)}>
+                {AS_STORES.map((s) => <option key={s.cd} value={s.cd}>{nm(s.name)}</option>)}
+              </select>
+            </label>
+          </>}
           {mode === "all" && <span className="muted" style={{ fontSize: 12 }}>対象 {all.length}店（1店1ページ）</span>}
           <span className="exp-bar" style={{ marginLeft: "auto" }}>
             <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
@@ -134,10 +149,20 @@ export default function ActionSheet() {
         </div>
       </div>
 
-      {mode === "single" ? (
+      {mode === "single" && (
         r ? <div className="card mrep as-sheet"><SheetBody r={r} today={today} /></div>
           : <div className="card"><div className="placeholder">データがありません。</div></div>
-      ) : (
+      )}
+      {mode === "compare" && (
+        <div className="as-compare">
+          {[r, rB].map((x, i) => (
+            <div key={i} className="card mrep as-sheet">
+              {x ? <SheetBody r={x} today={today} compact /> : <div className="placeholder">データがありません。</div>}
+            </div>
+          ))}
+        </div>
+      )}
+      {mode === "all" && (
         <div className="as-all">
           {all.map((x) => <div key={x.cd} className="card mrep as-sheet as-all-item"><SheetBody r={x} today={today} compact /></div>)}
         </div>

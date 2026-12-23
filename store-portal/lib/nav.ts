@@ -65,6 +65,7 @@ export const NAV: NavEntry[] = [
   { k: "gender", icon: "Users", t: "客層分析（男女）" },
   { sec: "全店・比較" },
   { k: "autoinsights", icon: "Sparkles", t: "自動インサイト" },
+  { k: "oppsummary", icon: "Gem", t: "機会サマリー（全社）" },
   { k: "unifiedalert", icon: "Zap", t: "統合アラート" },
   { k: "scorecard", icon: "Gauge", t: "全店スコアカード" },
   { k: "momentum", icon: "Rocket", t: "モメンタム・ボード" },

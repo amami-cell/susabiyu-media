@@ -122,6 +122,52 @@ export default function PricePoint() {
         </div>
       )}
 
+      {!noData && (() => {
+        const qBands = r.bands.filter((b) => b.q > 0);
+        const tot50 = qBands.reduce((s, b) => s + b.q * 50, 0);
+        const tot100 = qBands.reduce((s, b) => s + b.q * 100, 0);
+        const mode = r.modeByQ;
+        return (
+          <div className="card">
+            <h3 style={{ marginTop: 0, fontSize: 14, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>値上げ余地シミュレーション<span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>需要一定の短期試算</span></h3>
+            {mode && (
+              <div className="pp-sim-head">
+                値ごろ帯（<b>{mode.label}円</b>・出数{mode.q.toLocaleString()}点）を
+                <span className="pp-sim-chip">+¥50 → 粗利 <b className="fc-up">+{yen(mode.q * 50)}</b></span>
+                <span className="pp-sim-chip">+¥100 → 粗利 <b className="fc-up">+{yen(mode.q * 100)}</b></span>
+              </div>
+            )}
+            <div className="tbl-wrap" tabIndex={0} role="group" aria-label="値上げ余地シミュレーション テーブル">
+              <table className="pp-tbl">
+                <thead><tr><th>価格帯(税抜)</th><th>出数</th><th>平均単価</th><th>+¥50 粗利増</th><th>+¥100 粗利増</th></tr></thead>
+                <tbody>
+                  {qBands.map((b) => {
+                    const isMode = r.modeByQ?.idx === b.idx;
+                    return (
+                      <tr key={b.idx} className={isMode ? "pp-row-mode" : ""}>
+                        <td className="pp-band">{b.label}{isMode && <span className="pp-tag mode">値ごろ</span>}</td>
+                        <td className="pp-num">{b.q.toLocaleString()}</td>
+                        <td className="pp-num">{yen(b.avgPrice)}</td>
+                        <td className="pp-num fc-up">+{yen(b.q * 50)}</td>
+                        <td className="pp-num fc-up">+{yen(b.q * 100)}</td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="pp-sim-total">
+                    <td className="pp-band">全帯 合計</td>
+                    <td className="pp-num">{r.totalQ.toLocaleString()}</td>
+                    <td className="pp-num">—</td>
+                    <td className="pp-num fc-up">+{yen(tot50)}</td>
+                    <td className="pp-num fc-up">+{yen(tot100)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="as-box-note" style={{ marginTop: 8 }}>※ 期間（{ppPeriod(cd)}）の出数ベース。粗利増＝値上げ幅×出数（原価は変わらないため値上げ分は全額が粗利に乗る短期試算）。<b>需要一定の仮定</b>で、実際は価格弾力性により出数が減る可能性があります。値ごろ帯は受容性が高く小幅値上げの影響が出にくい一方、出数が大きいため絶対インパクトが最大です。</div>
+          </div>
+        );
+      })()}
+
       <div className="card" style={{ background: "transparent", border: "1px dashed var(--card-bd)" }}>
         <div className="tr-note" style={{ marginTop: 0 }}>※ 単価＝各商品の売上(税抜)÷出数。期間：{ppPeriod(cd) || "—"}。<b>値ごろゾーン</b>＝出数が最も集まる価格帯で、客が受け入れやすい価格。<b>空白価格帯</b>＝出数レンジの内側で品目が無い帯＝客単価を押し上げる上位商品や、客が探している価格の商品を置く余地。品目の厚い帯は選択肢過多で共食いの可能性。</div>
       </div>

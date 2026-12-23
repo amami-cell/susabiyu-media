@@ -2473,3 +2473,10 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .op-num { text-align: right; font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; }
 .op-num b { font-weight: 800; }
 .op-sub { display: block; font-size: 10px; color: var(--muted); font-weight: 400; }
+.op-tbl th.op-rec-h { text-align: left; }
+.op-rec { text-align: left; max-width: 240px; color: var(--fg); font-size: 11.5px; line-height: 1.45; }
+
+/* 経営会議パック */
+.bp-sec { display: flex; align-items: center; gap: 7px; margin: 18px 0 10px; font-weight: 800; font-size: 14px; color: var(--fg); padding-bottom: 7px; border-bottom: 2px solid var(--card-bd); }
+.bp-sec:first-of-type { margin-top: 4px; }
+@media print { .bp-break { break-after: page; page-break-after: always; } }

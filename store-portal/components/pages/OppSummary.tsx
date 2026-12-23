@@ -23,8 +23,8 @@ export default function OppSummary() {
   const totUnder = rows.filter((r) => (r.budgetDelta ?? 0) > 0).reduce((s, r) => s + (r.budgetDelta ?? 0), 0);
 
   const exportCsv = () => {
-    const head = ["店舗", "税抜売上", "空白価格帯数", "空白帯", "閑散枠数", "最薄バンド", "最薄シェア%", "現状媒体費", "推奨媒体費", "媒体増減", "値上げ余地(値ごろ+¥50)"];
-    const body = sorted.map((r) => [nm(r.name), Math.round(r.sales), r.gapCount, r.gapLabels.join("／"), r.slackCount, r.thinBand ?? "", r.thinShare.toFixed(0), r.budgetCur != null ? Math.round(r.budgetCur) : "", r.budgetAlloc != null ? Math.round(r.budgetAlloc) : "", r.budgetDelta != null ? Math.round(r.budgetDelta) : "", Math.round(r.priceUp50)]);
+    const head = ["店舗", "税抜売上", "空白価格帯数", "空白帯", "閑散枠数", "最薄バンド", "最薄シェア%", "現状媒体費", "推奨媒体費", "媒体増減", "値上げ余地(値ごろ+¥50)", "推奨アクション"];
+    const body = sorted.map((r) => [nm(r.name), Math.round(r.sales), r.gapCount, r.gapLabels.join("／"), r.slackCount, r.thinBand ?? "", r.thinShare.toFixed(0), r.budgetCur != null ? Math.round(r.budgetCur) : "", r.budgetAlloc != null ? Math.round(r.budgetAlloc) : "", r.budgetDelta != null ? Math.round(r.budgetDelta) : "", Math.round(r.priceUp50), r.recommend]);
     downloadCsv(`機会サマリー_全社_${todayTag()}`, [head, ...body]);
   };
 
@@ -61,6 +61,7 @@ export default function OppSummary() {
                 <Th k="slack">閑散枠</Th>
                 <Th k="budget">媒体 再配分</Th>
                 <Th k="priceup">値上げ余地(+¥50)</Th>
+                <th className="op-rec-h">推奨アクション</th>
               </tr>
             </thead>
             <tbody>
@@ -76,6 +77,7 @@ export default function OppSummary() {
                       : <span className="muted">—</span>}
                   </td>
                   <td className="op-num fc-up">+{yen(r.priceUp50)}</td>
+                  <td className="op-rec">{r.recommend}</td>
                 </tr>
               ))}
             </tbody>

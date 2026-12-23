@@ -23,7 +23,7 @@ const INS_COLS: { tier: Tier; lab: string; cls: string; n: number }[] = [
   { tier: "opp", lab: "機会", cls: "opp", n: 5 },
 ];
 
-export default function MonthlyReport() {
+export default function MonthlyReport({ embedded }: { embedded?: boolean } = {}) {
   const [iniOnly, setIniOnly] = useState(true);
   const r = useMemo(() => buildMonthlyReport(iniOnly), [iniOnly]);
   const ins = useMemo(() => buildAutoInsights(), []);
@@ -39,12 +39,12 @@ export default function MonthlyReport() {
 
   return (
     <div className="pg">
-      <div className="page-head no-print">
+      {!embedded && <div className="page-head no-print">
         <h2>月次経営レポート</h2>
         <span className="sp">全社・店別の当月サマリーを1枚に。店長会議・本部報告用に<b>印刷／PDF</b>できます。</span>
-      </div>
+      </div>}
 
-      <div className="card no-print" style={{ padding: "10px 14px" }}>
+      {!embedded && <div className="card no-print" style={{ padding: "10px 14px" }}>
         <div className="abc-toolbar" style={{ flexWrap: "wrap", gap: 12, margin: 0 }}>
           <label className="yb-toggle"><input type="checkbox" checked={iniOnly} onChange={(e) => setIniOnly(e.target.checked)} />イニシエートのみ</label>
           <span className="muted" style={{ fontSize: 12 }}>対象 {r.nStores}店</span>
@@ -53,7 +53,7 @@ export default function MonthlyReport() {
             <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷／PDF</button>
           </span>
         </div>
-      </div>
+      </div>}
 
       {/* 印刷対象 */}
       <div className="card mrep">

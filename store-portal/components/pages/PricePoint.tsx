@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { PP_STORES, ppPeriod, hasPp, buildPricePoint } from "@/lib/pricePoint";
+import { PP_STORES, ppPeriod, hasPp, buildPricePoint, prevBands, hasPpPrev, PP_PREV_PERIOD } from "@/lib/pricePoint";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
@@ -11,6 +11,8 @@ export default function PricePoint() {
   const STORES = useMemo(() => PP_STORES(), []);
   const [cd, setCd] = useState(STORES[0]?.cd ?? "");
   const r = useMemo(() => buildPricePoint(cd), [cd]);
+  const prev = useMemo(() => prevBands(cd), [cd]);
+  const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
   const storeName = STORES.find((s) => s.cd === cd)?.name ?? cd;
   const noData = !hasPp(cd) || r.items.length === 0;
   const open = (c: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: c }));
@@ -119,6 +121,35 @@ export default function PricePoint() {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {!noData && hasPpPrev(cd) && prev && (
+        <div className="card">
+          <h3 style={{ marginTop: 0, fontSize: 14, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>前年比較（価格帯別 出数）<span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>どの価格帯に需要が動いたか</span></h3>
+          <div className="tbl-wrap" tabIndex={0} role="group" aria-label="価格帯別 前年比較テーブル">
+            <table className="pp-tbl">
+              <thead><tr><th>価格帯(税抜)</th><th>今年 出数</th><th>前年 出数</th><th>前年比</th><th>構成比シフト</th></tr></thead>
+              <tbody>
+                {r.bands.map((b) => {
+                  const pv = prev.bands[b.idx];
+                  const yoyP = pv && pv.q > 0 ? (b.q / pv.q) * 100 : null;
+                  const shift = b.qShare - (pv?.qShare ?? 0);
+                  if (b.q === 0 && (pv?.q ?? 0) === 0) return null;
+                  return (
+                    <tr key={b.idx}>
+                      <td className="pp-band">{b.label}</td>
+                      <td className="pp-num">{b.q.toLocaleString()}</td>
+                      <td className="pp-num">{(pv?.q ?? 0).toLocaleString()}</td>
+                      <td className={`pp-num ${yoyP != null ? yoyCls(yoyP) : ""}`} style={{ fontWeight: 700 }}>{yoyP != null ? yoyP.toFixed(0) + "%" : "—"}</td>
+                      <td className={`pp-num ${shift >= 0.3 ? "fc-up" : shift <= -0.3 ? "fc-down" : ""}`}>{shift >= 0 ? "+" : "−"}{Math.abs(shift).toFixed(1)}pt</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="as-box-note" style={{ marginTop: 8 }}>※ 前年＝{PP_PREV_PERIOD}。前年比＝今年出数÷前年出数。構成比シフト＝今年の出数構成比−前年（＋＝その価格帯へ需要が移動）。値ごろ帯へのシフトは客単価低下、高価格帯へのシフトは客単価上昇のサイン。お通し等は除外。</div>
         </div>
       )}
 

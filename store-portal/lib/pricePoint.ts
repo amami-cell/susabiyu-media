@@ -1,10 +1,14 @@
 // プライスポイント分析。商品の税抜単価(売上÷出数)を価格帯に束ね、
 // 出数・品目数・売上の分布から値ごろ感・厚い/空白の価格帯を可視化。
 import { matrix, menuStores, menuPeriod, hasMenuData } from "@/lib/menuMatrix";
+import { prevItemMap, hasPrevMenu, MENU_PREV_PERIOD } from "@/lib/menuPrev";
 
 export const PP_STORES = menuStores;
 export const ppPeriod = menuPeriod;
 export const hasPp = hasMenuData;
+export const hasPpPrev = hasPrevMenu;
+export const PP_PREV_PERIOD = MENU_PREV_PERIOD;
+const OTOSHI_RE = /お通し|付出|チャージ|charge|table|席料|お席|テーブル/i;
 
 // 価格帯（税抜単価・円）
 const EDGES = [0, 300, 500, 700, 900, 1200, 1600, 2000, 3000, Infinity];
@@ -31,6 +35,21 @@ export type PpResult = {
 function bandOf(p: number): number {
   for (let i = 0; i < LABELS.length; i++) if (p >= EDGES[i] && p < EDGES[i + 1]) return i;
   return LABELS.length - 1;
+}
+
+// 前年（2025）の価格帯別出数分布。お通し等は除外。無ければ null。
+export type PpPrevBand = { idx: number; label: string; q: number; qShare: number };
+export function prevBands(cd: string): { bands: PpPrevBand[]; totalQ: number } | null {
+  if (!hasPrevMenu(cd)) return null;
+  const bands: PpPrevBand[] = LABELS.map((label, i) => ({ idx: i, label, q: 0, qShare: 0 }));
+  let totalQ = 0;
+  for (const [k, it] of prevItemMap(cd)) {
+    if (OTOSHI_RE.test(k) || !(it.q > 0) || !(it.net > 0)) continue;
+    bands[bandOf(it.net / it.q)].q += it.q;
+    totalQ += it.q;
+  }
+  for (const b of bands) b.qShare = totalQ > 0 ? (b.q / totalQ) * 100 : 0;
+  return { bands, totalQ };
 }
 
 export function buildPricePoint(cd: string): PpResult {

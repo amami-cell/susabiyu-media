@@ -97,6 +97,43 @@ export default function CostBench() {
       </div>
 
       <div className="card">
+        <h3 style={{ marginTop: 0, fontSize: 14, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>原価率 改善シミュレーション<span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>原価率を下げた時の粗利増</span></h3>
+        {(() => {
+          const totSales = rows.reduce((s, r) => s + r.sales, 0);
+          return (
+            <>
+              <div className="pp-sim-head">
+                全社（{rows.length}店）で原価率を
+                <span className="pp-sim-chip">−1pt → 粗利 <b className="fc-up">+{yen(totSales * 0.01)}</b></span>
+                <span className="pp-sim-chip">−2pt → 粗利 <b className="fc-up">+{yen(totSales * 0.02)}</b></span>
+              </div>
+              <div className="tbl-wrap" tabIndex={0} role="group" aria-label="原価率 改善シミュレーション 店別">
+                <table className="pp-tbl">
+                  <thead><tr><th>店舗</th><th>原価率</th><th>税抜売上</th><th>−1pt 粗利増</th><th>−2pt 粗利増</th></tr></thead>
+                  <tbody>
+                    {[...rows].sort((a, b) => b.sales - a.sales).slice(0, 8).map((r) => (
+                      <tr key={r.cd}>
+                        <td className="pp-band">{r.name.replace(/[\s　]/g, " ")}</td>
+                        <td className="pp-num">{r.costRate.toFixed(1)}%</td>
+                        <td className="pp-num">{yen(r.sales)}</td>
+                        <td className="pp-num fc-up">+{yen(r.sales * 0.01)}</td>
+                        <td className="pp-num fc-up">+{yen(r.sales * 0.02)}</td>
+                      </tr>
+                    ))}
+                    <tr className="pp-sim-total">
+                      <td className="pp-band">全社 合計</td><td className="pp-num">{wavg.toFixed(1)}%</td><td className="pp-num">{yen(totSales)}</td>
+                      <td className="pp-num fc-up">+{yen(totSales * 0.01)}</td><td className="pp-num fc-up">+{yen(totSales * 0.02)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="abc-note">※ 粗利増＝税抜売上×原価率改善幅（pt/100）。原価率1pt＝売上の1%がそのまま粗利に乗る計算。売上規模が大きい店ほど同じ1ptでも絶対インパクトが大。仕入条件・歩留・レシピ見直しの目標設定に。表は売上上位8店。</div>
+            </>
+          );
+        })()}
+      </div>
+
+      <div className="card">
         <div className="sd-row-head">
           <h3 style={{ margin: 0 }}>原価率ランキング <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>高い順・改善余地計 {yen(improveTotal)}</span></h3>
           <button className="na-btn fc-al-bulk" disabled={!pending.length} onClick={makeAll}>

@@ -78,8 +78,8 @@ function SheetBody({ r, today, compact }: { r: Sheet; today: string; compact?: b
   );
 }
 
-export default function ActionSheet() {
-  const [mode, setMode] = useState<"single" | "all" | "compare">("single");
+export default function ActionSheet({ embedded, defaultMode }: { embedded?: boolean; defaultMode?: "single" | "all" | "compare" } = {}) {
+  const [mode, setMode] = useState<"single" | "all" | "compare">(defaultMode ?? "single");
   const [cd, setCd] = useState(AS_STORES[0]?.cd ?? "");
   const [cdB, setCdB] = useState(AS_STORES[1]?.cd ?? AS_STORES[0]?.cd ?? "");
   const r = useMemo(() => buildActionSheet(cd), [cd]);
@@ -109,12 +109,12 @@ export default function ActionSheet() {
 
   return (
     <div className="pg">
-      <div className="page-head no-print">
+      {!embedded && <div className="page-head no-print">
         <h2>店舗別アクションシート</h2>
         <span className="sp">1店舗の当月サマリー・前年差分解・指摘・推奨媒体配分を1枚に集約。<b>店長面談／印刷（PDF）</b>用。全店一括印刷も可。</span>
-      </div>
+      </div>}
 
-      <div className="card no-print" style={{ padding: "10px 14px" }}>
+      {!embedded && <div className="card no-print" style={{ padding: "10px 14px" }}>
         <div className="abc-toolbar" style={{ flexWrap: "wrap", gap: 12, margin: 0, alignItems: "center" }}>
           <span className="hm-seg" role="group" aria-label="表示モード">
             <button className={mode === "single" ? "on" : ""} onClick={() => setMode("single")}>単店</button>
@@ -147,7 +147,7 @@ export default function ActionSheet() {
             <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷／PDF</button>
           </span>
         </div>
-      </div>
+      </div>}
 
       {mode === "single" && (
         r ? <div className="card mrep as-sheet"><SheetBody r={r} today={today} /></div>

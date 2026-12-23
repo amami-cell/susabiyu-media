@@ -27,6 +27,7 @@ export const NAV: NavEntry[] = [
   { sec: "マーケティング" },
   { k: "hqsummary", icon: "LayoutDashboard", t: "本部販促サマリー" },
   { k: "monthlyreport", icon: "FileBarChart", t: "月次経営レポート" },
+  { k: "boardpack", icon: "Presentation", t: "経営会議パック" },
   { k: "budget", icon: "Flag", t: "予実管理" },
   { k: "dossier", icon: "ClipboardList", t: "店舗カルテ" },
   { k: "actionsheet", icon: "ClipboardCheck", t: "店舗別アクションシート" },

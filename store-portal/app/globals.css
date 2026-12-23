@@ -787,6 +787,8 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .roi-tbl thead th.rowh { background: var(--surface2); z-index: 2; }
 .roi-tbl td.num { font-variant-numeric: tabular-nums; }
 .roi-final { font-weight: 800; }
+.roi-th-btn { background: none; border: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
+.roi-tbl th.roi-th-on, .roi-tbl th.roi-th-on .roi-th-btn { color: var(--fg); }
 .roi-store { background: none; border: none; color: var(--blue); font-weight: 700; font-size: 12.5px; cursor: pointer; padding: 0; text-align: left; }
 .roi-store:hover { text-decoration: underline; }
 .roi-pill { font-size: 11px; font-weight: 700; border-radius: 5px; padding: 2px 8px; }

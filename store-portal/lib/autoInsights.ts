@@ -10,6 +10,7 @@ import { buildShift, SH_STORES } from "@/lib/shiftHint";
 import { buildPricePoint, PP_STORES } from "@/lib/pricePoint";
 import { buildKpiTree } from "@/lib/kpiTree";
 import { buildBudgetAlloc } from "@/lib/budgetAlloc";
+import { buildMediaRoi } from "@/lib/mediaRoi";
 
 export type Tier = "crit" | "warn" | "opp" | "good";
 export type Insight = {
@@ -135,6 +136,23 @@ export function buildAutoInsights(): { items: Insight[]; counts: Record<Tier, nu
       out.push({ id: `pp-${x.s.cd}`, tier: "opp", kind: "価格帯", cd: x.s.cd, store: nm(x.s.name), page: "pricepoint",
         priority: 38,
         title: `${nm(x.s.name)} に空白価格帯`, detail: `${g.label}円に品目なし（前後に出数あり）。松竹梅の「松」や主力を置き客単価を押し上げる余地。` });
+    }
+  }
+
+  // 12) 媒体費ROI：クーポン原資が増分粗利を上回る＝原資段階で負け（媒体費前提に依存しない）
+  {
+    const mr = buildMediaRoi();
+    const bad = mr.rows.filter((r) => r.ini && r.state === "stop" && r.C >= 5e5).sort((a, b) => a.varProfit - b.varProfit).slice(0, 3);
+    for (const r of bad) {
+      out.push({ id: `roi-${r.cd}`, tier: "warn", kind: "媒体費ROI", cd: r.cd, store: nm(r.name), page: "mediaroi",
+        priority: 58 + clamp(-r.varProfit / 1e5, 24),
+        title: `${nm(r.name)} はクーポン原資が粗利を上回る`, detail: `関与売上 ¥${man(r.C)}・増分粗利 ¥${man(r.incGross)}＜原資 ¥${man(r.genshiCost)}（媒体費前で赤字＝「止めるべき」）。原資設計・対象メニューの点検を。` });
+    }
+    // 黒字で媒体効率が高い店（投資を寄せる候補・機会）
+    for (const r of mr.rows.filter((x) => x.ini && x.state === "good" && x.roiPerYen != null && x.roiPerYen >= 2 && x.media > 0).sort((a, b) => (b.roiPerYen ?? 0) - (a.roiPerYen ?? 0)).slice(0, 2)) {
+      out.push({ id: `roiup-${r.cd}`, tier: "opp", kind: "媒体費ROI", cd: r.cd, store: nm(r.name), page: "mediaroi",
+        priority: 40 + clamp((r.roiPerYen ?? 0) * 4, 20),
+        title: `${nm(r.name)} は媒体投資の効率が高い`, detail: `媒体費1円あたり粗利ROI +¥${(r.roiPerYen ?? 0).toFixed(1)}（粗利ROI ${r.roi >= 0 ? "+" : "−"}¥${man(Math.abs(r.roi))}）。媒体予算を寄せる候補。` });
     }
   }
 

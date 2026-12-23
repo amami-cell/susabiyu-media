@@ -1,0 +1,82 @@
+"use client";
+import { useMemo } from "react";
+import { Icon } from "../Icon";
+import { buildDataQuality } from "@/lib/dataQuality";
+import { useStore } from "@/lib/store";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+
+const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
+const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
+
+export default function DataQuality() {
+  const r = useMemo(() => buildDataQuality(), []);
+  const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "dossier"; };
+
+  const exportCsv = () => {
+    const head = ["店舗", "cd", "原価未登録件数", "原価未登録売上(税込)", "対売上%", "隠れ原価推計", "現原価率%", "上位未登録品目"];
+    const body = r.rows.map((x) => [x.name, x.cd, x.zeroCount, Math.round(x.zeroSum), x.zeroShare != null ? x.zeroShare.toFixed(2) : "", Math.round(x.hiddenCost), x.costRate ?? "", x.topItems.map((z) => `${z.nm}(${yen(z.u)})`).join("・")]);
+    downloadCsv(`データ品質_利益漏れ_${todayTag()}`, [head, ...body]);
+  };
+
+  return (
+    <div className="pg">
+      <div className="page-head">
+        <h2>データ品質・利益漏れ</h2>
+        <span className="sp">FWで<b>原価が未登録（0円原価・売上あり）</b>の商品を全社集計。原価率が実態より低く見える＝値付け・原価管理の判断を誤らせるため、<b>正しく登録した場合に粗利から差し引かれる概算（隠れ原価）</b>を金額化し是正優先度を提示。</span>
+      </div>
+
+      <div className="card roi-card">
+        <div className="roi-head">
+          <span className="roi-title"><Icon name="TriangleAlert" size={15} />是正インパクト サマリー</span>
+          <span className="exp-bar">
+            <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
+            <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+          </span>
+        </div>
+        <div className="roi-sum">
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--warn)" }}>{r.totals.storesWithIssues}</div><div className="roi-sum-k">原価未登録のある店</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v">{r.totals.zeroCount.toLocaleString()}</div><div className="roi-sum-k">原価未登録 品目数</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v">{man(r.totals.zeroSum)}</div><div className="roi-sum-k">原価未登録 売上</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }}>{man(r.totals.hiddenCost)}</div><div className="roi-sum-k">隠れ原価 推計</div></div>
+        </div>
+        <div className="roi-note" style={{ marginTop: 0, borderTop: "none", paddingTop: 0 }}>
+          ※ 原価未登録＝原価0・売価&gt;0（席料/チャージ/値引/クーポン等の料金行は除外済み）。隠れ原価推計＝原価未登録売上(税抜)×全社平均原価率({r.avgCostRate.toFixed(1)}%)。これらに正しく原価を付けると<b>見かけ粗利は約{man(r.totals.hiddenCost)}過大評価</b>されている計算＝実態の原価率はこの分だけ高い。放置すると値付け・原価改善の判断を誤ります。
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 2 }}><span className="emoji">🧹</span>是正優先度 ランキング</h3>
+        <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="データ品質 是正優先度（横スクロール可）" style={{ overflowX: "auto" }}>
+          <table className="roi-tbl">
+            <thead>
+              <tr>
+                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
+                <th>未登録<small>件数</small></th>
+                <th>未登録売上<small>税込</small></th>
+                <th>対売上<small>%</small></th>
+                <th>隠れ原価<small>推計</small></th>
+                <th>現原価率</th>
+                <th className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }}>上位の未登録品目</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.rows.map((x) => (
+                <tr key={x.cd}>
+                  <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button>{!x.ini && <span className="muted" style={{ fontSize: 10, marginLeft: 4 }}>G</span>}</td>
+                  <td className="num" style={{ color: x.zeroCount >= 15 ? "var(--crit)" : undefined }}>{x.zeroCount}</td>
+                  <td className="num">{man(x.zeroSum)}</td>
+                  <td className="num muted">{x.zeroShare != null ? x.zeroShare.toFixed(2) + "%" : "—"}</td>
+                  <td className="num roi-final" style={{ color: "var(--crit)" }}>{man(x.hiddenCost)}</td>
+                  <td className="num muted">{x.costRate != null ? x.costRate.toFixed(1) + "%" : "—"}</td>
+                  <td className="muted" style={{ textAlign: "left", fontSize: 11 }}>{x.topItems.slice(0, 3).map((z) => z.nm).join("・")}{x.zeroCount > 3 ? ` ほか${x.zeroCount - 3}件` : ""}</td>
+                </tr>
+              ))}
+              {r.rows.length === 0 && <tr><td colSpan={7} className="muted" style={{ padding: 16, textAlign: "center" }}>原価未登録の商品はありません（データ良好）。</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <div className="roi-note">※ 件数15以上は赤。店名クリックで店舗カルテ（0円原価の全件は許可・アラートでも確認可）。各店FWでこれらの商品に原価を登録すると、原価率・粗利・放題採算・ROIの全分析が実態に近づきます。</div>
+      </div>
+    </div>
+  );
+}

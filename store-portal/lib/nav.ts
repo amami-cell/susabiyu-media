@@ -89,6 +89,7 @@ export const NAV: NavEntry[] = [
   { sec: "全店・比較" },
   { k: "potentialhub", icon: "Target", t: "全社ポテンシャル統合" },
   { k: "storepotential", icon: "ClipboardList", t: "店舗別 総合ポテンシャル" },
+  { k: "profitdriver", icon: "Target", t: "利益ドライバー統合診断" },
   { k: "autoinsights", icon: "Sparkles", t: "自動インサイト" },
   { k: "oppsummary", icon: "Gem", t: "機会サマリー（全社）" },
   { k: "enkaipotential", icon: "Beer", t: "宴会ポテンシャル" },

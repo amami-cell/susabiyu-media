@@ -2,6 +2,9 @@
 import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildExecDashboard } from "@/lib/execDashboard";
+import { buildPurchaseCost } from "@/lib/purchaseCost";
+import { buildRealFl } from "@/lib/realFl";
+import { buildProfitRecovery } from "@/lib/profitRecovery";
 import { printPage } from "@/lib/exportUtil";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -10,6 +13,9 @@ const go = (page?: string) => { if (page) location.hash = page; };
 
 export default function ExecDashboard() {
   const r = useMemo(() => buildExecDashboard(), []);
+  const pc = useMemo(() => buildPurchaseCost(), []);
+  const rf = useMemo(() => buildRealFl(), []);
+  const pr = useMemo(() => buildProfitRecovery(), []);
   const driverMax = Math.max(1, ...r.driverTotals.map((d) => d.total));
 
   return (
@@ -36,6 +42,33 @@ export default function ExecDashboard() {
           </div>
         </div>
       ))}
+
+      <div className="card roi-card">
+        <h3 style={{ marginTop: 2 }}><span className="emoji">🧾</span>実仕入ベース 原価・FL（Infomart／イニシエート{pc.totals.stores}店）</h3>
+        <div className="sp-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10 }}>
+          <button className="sp-card" onClick={() => go("purchasecost")} style={{ textAlign: "left", cursor: "pointer", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label={`全社 実原価率 ${pc.totals.actualRate}%`}>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>全社 実原価率</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: pc.totals.gapRate > 2 ? "var(--crit)" : pc.totals.gapRate > 0 ? "var(--warn)" : "var(--ok)", lineHeight: 1.15, marginTop: 2 }}>{pc.totals.actualRate}%</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>理論 {pc.totals.theoRate}%（差 {pc.totals.gapRate >= 0 ? "+" : ""}{pc.totals.gapRate}pt）</div>
+          </button>
+          <button className="sp-card" onClick={() => go("realfl")} style={{ textAlign: "left", cursor: "pointer", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label={`全社 実FL率 ${rf.avgRealFl}%`}>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>全社 実FL率</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: rf.avgRealFl >= 65 ? "var(--crit)" : rf.avgRealFl >= 60 ? "var(--warn)" : "var(--ok)", lineHeight: 1.15, marginTop: 2 }}>{rf.avgRealFl}%</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>理論FL {rf.avgTheoFl}%・65%超 {rf.rows.filter((s) => s.realFl >= 65).length}店</div>
+          </button>
+          <button className="sp-card" onClick={() => go("recovery")} style={{ textAlign: "left", cursor: "pointer", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label="利益リカバリー余地">
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>利益リカバリー余地</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: "var(--ok)", lineHeight: 1.15, marginTop: 2 }}>＋{(pr.totAll / 1e8).toFixed(2)}億</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>原価{man(pr.totCost)}／人件費{man(pr.totLabor)}／売上{man(pr.totSales)}</div>
+          </button>
+          <button className="sp-card" onClick={() => go("purchasecost")} style={{ textAlign: "left", cursor: "pointer", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label="実原価と理論原価の差額">
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>実−理論 差額（年間）</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: pc.totals.gapYen > 0 ? "var(--crit)" : "var(--ok)", lineHeight: 1.15, marginTop: 2 }}>{pc.totals.gapYen >= 0 ? "+" : "▲"}{man(Math.abs(pc.totals.gapYen))}</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>仕入ロス・歩留まりの目安</div>
+          </button>
+        </div>
+        <div className="roi-note" style={{ marginTop: 8 }}>※ Infomart実仕入が取れるイニシエート{pc.totals.stores}店の集計。カードクリックで各詳細ページへ。</div>
+      </div>
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">💡</span>利益改善ポテンシャル（全社 {man(r.grandUpside)}）</h3>

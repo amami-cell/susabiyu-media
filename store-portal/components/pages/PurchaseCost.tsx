@@ -1,0 +1,142 @@
+"use client";
+import { useMemo } from "react";
+import { Icon } from "../Icon";
+import { buildPurchaseCost } from "@/lib/purchaseCost";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+
+const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
+const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
+const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
+const signMan = (n: number) => (n >= 0 ? "+" : "▲") + man(Math.abs(n));
+const signPt = (n: number) => (n >= 0 ? "+" : "▲") + Math.abs(n).toFixed(1) + "pt";
+
+export default function PurchaseCost() {
+  const r = useMemo(() => buildPurchaseCost(), []);
+  const t = r.totals;
+
+  const exportCsv = () => {
+    const head = ["店舗", "イニ", "税抜売上", "理論原価率%", "実原価率%", "差pt", "理論原価", "実仕入(Infomart)", "差額(実-理論)"];
+    const body = r.rows.map((s) => [s.name, s.ini ? "○" : "", s.sales, s.theoRate, s.actualRate, s.gapRate, Math.round(s.theoCost), s.actualCost, s.gapYen]);
+    downloadCsv(`実原価vs理論原価_${todayTag()}`, [head, ...body]);
+  };
+
+  // 全社バー（理論原価 vs 実仕入、売上比）
+  const maxRate = Math.max(t.theoRate, t.actualRate, 1);
+  const overStores = r.rows.filter((s) => s.gapYen > 0).length;
+
+  return (
+    <div className="pg">
+      <div className="page-head">
+        <h2>実原価 vs 理論原価</h2>
+        <span className="sp">
+          Infomart受発注の<b>実仕入額</b>（分類別金額表・{r.periodLabel}）と、FW ABC分析の<b>理論原価</b>（売上×原価率）を店舗別に突き合わせ、
+          その差＝<b>棚卸ロス・歩留まり・値入れ差</b>を可視化。理論よりも仕入が多い店ほど、レシピ通りに原価が落ちていない（ロス・過剰仕入の疑い）ことを示します。
+          （実仕入が理論原価の両方を持つ<b>イニシエート{r.rows.filter((s) => s.ini).length}店</b>で比較）
+        </span>
+        <span className="exp-bar" style={{ marginLeft: "auto" }}>
+          <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
+          <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+        </span>
+      </div>
+
+      <div className="card roi-card">
+        <div style={{ textAlign: "center", padding: "2px 0 10px" }}>
+          <div style={{ fontSize: 13, color: "var(--muted)" }}>全社 実仕入 − 理論原価（{r.periodLabel}・{t.stores}店・税抜）</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: t.gapYen > 0 ? "var(--crit)" : "var(--ok)", lineHeight: 1.1 }}>{signMan(t.gapYen)}円</div>
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>売上比 {signPt(t.gapRate)}（実原価率 {t.actualRate}% − 理論原価率 {t.theoRate}%）・理論超過 {overStores}店</div>
+        </div>
+        <div className="roi-sum">
+          <div className="roi-sum-c"><div className="roi-sum-v">{oku(t.sales)}</div><div className="roi-sum-k">税抜売上</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--blue)" }}>{oku(t.theoCost)}</div><div className="roi-sum-k">理論原価</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--warn)" }}>{oku(t.actualCost)}</div><div className="roi-sum-k">実仕入(Infomart)</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v">{t.theoRate}%</div><div className="roi-sum-k">理論原価率</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: t.actualRate > t.theoRate ? "var(--crit)" : "var(--ok)" }}>{t.actualRate}%</div><div className="roi-sum-k">実原価率</div></div>
+        </div>
+        <div style={{ marginTop: 14 }}>
+          <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>売上に対する原価率（理論 vs 実仕入）</div>
+          {[
+            { lab: "理論原価率", v: t.theoRate, color: "var(--blue)" },
+            { lab: "実原価率", v: t.actualRate, color: t.actualRate > t.theoRate ? "var(--crit)" : "var(--ok)" },
+          ].map((b) => (
+            <div key={b.lab} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+              <span style={{ width: 86, fontSize: 12, color: "var(--muted)" }}>{b.lab}</span>
+              <span style={{ flex: 1, display: "flex", height: 16, background: "var(--surface2)", borderRadius: 4, overflow: "hidden" }}>
+                <span style={{ width: `${(b.v / maxRate) * 100}%`, background: b.color }} />
+              </span>
+              <span style={{ width: 52, textAlign: "right", fontSize: 13, fontWeight: 700, color: b.color }}>{b.v}%</span>
+            </div>
+          ))}
+        </div>
+        <div className="roi-note" style={{ marginTop: 10 }}>
+          ※ <b>実仕入＝Infomart経由の仕入額</b>（税抜）。仕入≠売上原価のため、期末棚卸の増減やInfomart未経由の現金仕入は含まれません。
+          差額は<b>原価管理の指標</b>（棚卸ロス・歩留まり・値入れ差・過剰仕入の早期検知）で、厳密な会計上のロス額ではない点に注意してください。
+          理論原価は原価率が別行計上（飲み放題プラン等・原価率0）のカテゴリを加重から除外しています。
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 2 }}><span className="emoji">⚖️</span>店舗別 実原価 vs 理論原価（差額の大きい順）</h3>
+        <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 実原価vs理論原価（横スクロール可）" style={{ overflowX: "auto" }}>
+          <table className="roi-tbl">
+            <thead>
+              <tr>
+                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
+                <th>税抜売上</th><th>理論原価率</th><th>実原価率</th><th style={{ minWidth: 120 }}>原価率比較</th><th>差(pt)</th><th>理論原価</th><th>実仕入</th><th>差額</th>
+              </tr>
+            </thead>
+            <tbody>
+              {r.rows.map((s) => {
+                const mx = Math.max(s.theoRate, s.actualRate, 1);
+                return (
+                  <tr key={s.cd}>
+                    <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                    <td className="num muted">{man(s.sales)}</td>
+                    <td className="num muted">{s.theoRate}%</td>
+                    <td className="num" style={{ color: s.actualRate > s.theoRate ? "var(--crit)" : "var(--ok)" }}>{s.actualRate}%</td>
+                    <td>
+                      <span style={{ display: "flex", flexDirection: "column", gap: 2 }} title={`理論 ${s.theoRate}% / 実 ${s.actualRate}%`}>
+                        <span style={{ display: "flex", height: 7, background: "var(--surface2)", borderRadius: 2, overflow: "hidden", minWidth: 70 }}>
+                          <span style={{ width: `${(s.theoRate / mx) * 100}%`, background: "var(--blue)" }} /></span>
+                        <span style={{ display: "flex", height: 7, background: "var(--surface2)", borderRadius: 2, overflow: "hidden", minWidth: 70 }}>
+                          <span style={{ width: `${(s.actualRate / mx) * 100}%`, background: s.actualRate > s.theoRate ? "var(--crit)" : "var(--ok)" }} /></span>
+                      </span>
+                    </td>
+                    <td className="num roi-final" style={{ color: s.gapRate > 2 ? "var(--crit)" : s.gapRate > 0 ? "var(--warn)" : "var(--ok)" }}>{signPt(s.gapRate)}</td>
+                    <td className="num muted">{man(s.theoCost)}</td>
+                    <td className="num muted">{man(s.actualCost)}</td>
+                    <td className="num roi-final" style={{ color: s.gapYen > 0 ? "var(--crit)" : "var(--ok)" }}>{signMan(s.gapYen)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="roi-note">
+          ※ 原価率比較バー＝上段<span style={{ color: "var(--blue)" }}>理論原価率</span>／下段<span style={{ color: "var(--crit)" }}>実原価率</span>。
+          差(pt)が<b style={{ color: "var(--crit)" }}>赤（+2pt超）</b>の店は、理論より実仕入が売上比で大きく上振れ＝<b>棚卸ロス・歩留まり悪化・過剰仕入</b>の可能性が高く、棚卸・発注・レシピ原価の点検が優先。
+          マイナス（▲）は理論を下回る＝期末在庫増や期ズレ、またはInfomart外仕入の可能性。
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 2 }}><span className="emoji">🧺</span>全社 仕入カテゴリ構成（Infomart実仕入・{r.periodLabel}）</h3>
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {r.catTotals.slice(0, 10).map((c) => (
+            <div key={c.cat} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ width: 130, fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.cat}</span>
+              <span style={{ flex: 1, display: "flex", height: 14, background: "var(--surface2)", borderRadius: 4, overflow: "hidden" }}>
+                <span style={{ width: `${(c.yen / r.catTotals[0].yen) * 100}%`, background: "var(--purple)" }} />
+              </span>
+              <span style={{ width: 70, textAlign: "right", fontSize: 12 }}>{man(c.yen)}</span>
+              <span style={{ width: 44, textAlign: "right", fontSize: 12, color: "var(--muted)" }}>{c.share}%</span>
+            </div>
+          ))}
+        </div>
+        <div className="roi-note">
+          出典：{r.source}　収集日：{r.collectedAt}　全社仕入総額（Infomart全{r.imStoreCount}店）：{yen(r.grandTotal)}。
+          {r.unmatched.length ? `　理論原価データ無しで比較から除外：${r.unmatched.join("、")}。` : ""}
+        </div>
+      </div>
+    </div>
+  );
+}

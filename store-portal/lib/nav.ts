@@ -59,6 +59,7 @@ export const NAV: NavEntry[] = [
   { k: "grossbridge", icon: "Activity", t: "粗利ブリッジ（前年→今年）" },
   { k: "profitmap", icon: "ScatterChart", t: "利益ポジショニング" },
   { k: "costbench", icon: "Scale", t: "原価率ベンチマーク" },
+  { k: "purchasecost", icon: "Scale", t: "実原価 vs 理論原価" },
   { k: "hodaidash", icon: "Beer", t: "放題採算" },
   { k: "hodaicontrib", icon: "Beer", t: "飲み放題・お通し" },
   { k: "otoshipen", icon: "Beer", t: "お通し浸透率" },

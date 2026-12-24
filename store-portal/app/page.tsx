@@ -92,6 +92,7 @@ import YoyMatrix from "@/components/pages/YoyMatrix";
 import SpendDriver from "@/components/pages/SpendDriver";
 import HodaiContrib from "@/components/pages/HodaiContrib";
 import CostBench from "@/components/pages/CostBench";
+import PurchaseCost from "@/components/pages/PurchaseCost";
 import TrendAlert from "@/components/pages/TrendAlert";
 import ProfitMap from "@/components/pages/ProfitMap";
 import SkuBench from "@/components/pages/SkuBench";
@@ -306,6 +307,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "spenddriver": return <SpendDriver />;
       case "hodaicontrib": return <HodaiContrib />;
       case "costbench": return <CostBench />;
+      case "purchasecost": return <PurchaseCost />;
       case "trendalert": return <TrendAlert />;
       case "profitmap": return <ProfitMap />;
       case "skubench": return <SkuBench />;

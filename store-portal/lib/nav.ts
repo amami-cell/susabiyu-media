@@ -95,6 +95,7 @@ export const NAV: NavEntry[] = [
   { k: "oppsummary", icon: "Gem", t: "機会サマリー（全社）" },
   { k: "enkaipotential", icon: "Beer", t: "宴会ポテンシャル" },
   { k: "typebench", icon: "Scale", t: "業態別ベンチマーク" },
+  { k: "typeprofit", icon: "Scale", t: "業態別 利益・生産性ベンチ" },
   { k: "bestpractice", icon: "Gauge", t: "ベストプラクティスギャップ" },
   { k: "concentration", icon: "Target", t: "売上集中度・依存リスク" },
   { k: "unifiedalert", icon: "Zap", t: "統合アラート" },

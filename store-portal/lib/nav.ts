@@ -48,6 +48,8 @@ export const NAV: NavEntry[] = [
   { k: "trend", icon: "Activity", t: "店舗トレンド" },
   { sec: "利益・原価" },
   { k: "pl", icon: "Calculator", t: "店舗別P&L・営業利益" },
+  { k: "plyoy", icon: "Activity", t: "前年比P&L（利益の前年比）" },
+  { k: "pltrend", icon: "TrendingUp", t: "月次 利益・FL・人時トレンド" },
   { k: "labor", icon: "Gauge", t: "人件費・FL・労働生産性" },
   { k: "breakeven", icon: "Scale", t: "損益分岐点・安全余裕率" },
   { k: "grossrank", icon: "BarChart3", t: "粗利貢献額" },

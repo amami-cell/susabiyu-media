@@ -58,6 +58,7 @@ import HappyHour from "@/components/pages/HappyHour";
 import DowHeatAll from "@/components/pages/DowHeatAll";
 import NetReserve from "@/components/pages/NetReserve";
 import RestyReserve from "@/components/pages/RestyReserve";
+import ProfitLoss from "@/components/pages/ProfitLoss";
 import ActionPlan from "@/components/pages/ActionPlan";
 import GenderHub from "@/components/pages/GenderHub";
 import MenuPareto from "@/components/pages/MenuPareto";
@@ -261,6 +262,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "dowheatall": return <DowHeatAll />;
       case "netreserve": return <NetReserve />;
       case "restyreserve": return <RestyReserve />;
+      case "pl": return <ProfitLoss />;
       case "actionplan": return <ActionPlan />;
       case "genderhub": return <GenderHub />;
       case "menupareto": return <MenuPareto />;

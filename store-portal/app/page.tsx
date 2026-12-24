@@ -59,6 +59,7 @@ import DowHeatAll from "@/components/pages/DowHeatAll";
 import NetReserve from "@/components/pages/NetReserve";
 import RestyReserve from "@/components/pages/RestyReserve";
 import ProfitLoss from "@/components/pages/ProfitLoss";
+import LaborFl from "@/components/pages/LaborFl";
 import ActionPlan from "@/components/pages/ActionPlan";
 import GenderHub from "@/components/pages/GenderHub";
 import MenuPareto from "@/components/pages/MenuPareto";
@@ -263,6 +264,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "netreserve": return <NetReserve />;
       case "restyreserve": return <RestyReserve />;
       case "pl": return <ProfitLoss />;
+      case "labor": return <LaborFl />;
       case "actionplan": return <ActionPlan />;
       case "genderhub": return <GenderHub />;
       case "menupareto": return <MenuPareto />;

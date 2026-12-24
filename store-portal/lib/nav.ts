@@ -99,6 +99,7 @@ export const NAV: NavEntry[] = [
   { k: "coupon", icon: "Ticket", t: "媒体クーポン" },
   { k: "happyhour", icon: "Beer", t: "ハッピーアワー最適化" },
   { k: "netreserve", icon: "Ticket", t: "ネット予約・活用度" },
+  { k: "restyreserve", icon: "CalendarClock", t: "予約・来店見込み", g: true },
   { k: "discountloss", icon: "Scissors", t: "値引き・ロス分析" },
   { k: "budgetalloc", icon: "Wallet", t: "販促予算配分" },
   { k: "mediaroi", icon: "Coins", t: "媒体費ROI分析" },

@@ -1,0 +1,81 @@
+"use client";
+import { useMemo } from "react";
+import { Icon } from "../Icon";
+import { buildExecDashboard } from "@/lib/execDashboard";
+import { printPage } from "@/lib/exportUtil";
+
+const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
+const toneColor: Record<string, string> = { ok: "var(--ok)", warn: "var(--warn)", crit: "var(--crit)", fg: "var(--fg)" };
+const go = (page?: string) => { if (page) location.hash = page; };
+
+export default function ExecDashboard() {
+  const r = useMemo(() => buildExecDashboard(), []);
+  const driverMax = Math.max(1, ...r.driverTotals.map((d) => d.total));
+
+  return (
+    <div className="pg">
+      <div className="page-head">
+        <h2>経営ダッシュボード</h2>
+        <span className="sp">全社の主要指標（{r.period}）を1画面に。各カードはクリックで詳細ページへ。会議・月次報告用。</span>
+        <span className="exp-bar" style={{ marginLeft: "auto" }}>
+          <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+        </span>
+      </div>
+
+      {r.groups.map((g) => (
+        <div className="card roi-card" key={g.title}>
+          <h3 style={{ marginTop: 2 }}>{g.title}</h3>
+          <div className="sp-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10 }}>
+            {g.kpis.map((k) => (
+              <button key={k.key} className="sp-card" onClick={() => go(k.page)} style={{ textAlign: "left", cursor: k.page ? "pointer" : "default", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label={`${k.label} ${k.value}`}>
+                <div style={{ fontSize: 12, color: "var(--muted)" }}>{k.label}</div>
+                <div style={{ fontSize: 24, fontWeight: 800, color: toneColor[k.tone || "fg"], lineHeight: 1.15, marginTop: 2 }}>{k.value}</div>
+                {k.sub && <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>{k.sub}</div>}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div className="card">
+        <h3 style={{ marginTop: 2 }}><span className="emoji">💡</span>利益改善ポテンシャル（全社 {man(r.grandUpside)}）</h3>
+        <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="利益改善ポテンシャル" style={{ overflowX: "auto" }}>
+          <table className="roi-tbl"><tbody>
+            {r.driverTotals.map((d) => (
+              <tr key={d.lab}>
+                <td className="rowh" style={{ textAlign: "left", minWidth: 60 }}>{d.lab}</td>
+                <td style={{ minWidth: 160 }}>
+                  <span style={{ display: "block", height: 13, background: "var(--surface2)", borderRadius: 3, overflow: "hidden", minWidth: 80 }}>
+                    <span style={{ display: "block", height: "100%", width: `${(d.total / driverMax) * 100}%`, background: "var(--ok)" }} />
+                  </span>
+                </td>
+                <td className="num roi-final">{man(d.total)}</td>
+              </tr>
+            ))}
+          </tbody></table>
+        </div>
+        <div className="roi-note">※ 各店の最優先ドライバー実行時の年間利益改善の見込み合計。内訳は「利益ドライバー統合診断」で。</div>
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 2 }}><span className="emoji">🚨</span>本部が今見るべき店</h3>
+        <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="重点店（横スクロール可）" style={{ overflowX: "auto" }}>
+          <table className="roi-tbl">
+            <thead><tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>区分</th><th style={{ textAlign: "left" }}>状況</th><th>詳細へ</th></tr></thead>
+            <tbody>
+              {r.alerts.map((a) => (
+                <tr key={a.cd}>
+                  <td className="rowh" style={{ textAlign: "left" }}>{a.name}</td>
+                  <td className="num"><span className="roi-pill" style={{ color: a.reason === "赤字" ? "var(--crit)" : a.reason === "失速" ? "var(--warn)" : "var(--blue)", borderColor: a.reason === "赤字" ? "var(--crit)" : a.reason === "失速" ? "var(--warn)" : "var(--blue)" }}>{a.reason}</span></td>
+                  <td style={{ textAlign: "left", fontSize: 12, color: "var(--muted)" }}>{a.detail}</td>
+                  <td className="num"><button className="na-btn" onClick={() => go(a.page)}>開く</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="roi-note">※ 赤字（損益分岐点割れ）・失速（利益率低下）・改善余地（利益ドライバー）を統合。「開く」で各詳細ページへ。</div>
+      </div>
+    </div>
+  );
+}

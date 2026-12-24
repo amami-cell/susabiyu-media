@@ -41,6 +41,7 @@ export const NAV: NavEntry[] = [
   { k: "yoymatrix", icon: "Grid3x3", t: "前年比マトリックス" },
   { k: "spenddriver", icon: "Coins", t: "客単価ドライバー" },
   { k: "spendcomponents", icon: "Coins", t: "客単価コンポーネント分解" },
+  { k: "billspend", icon: "Coins", t: "客単価の分布（会計明細）" },
   { k: "yoybreak", icon: "SplitSquareHorizontal", t: "前年差分解" },
   { k: "kpitree", icon: "Network", t: "KPI分解ツリー" },
   { k: "trend", icon: "Activity", t: "店舗トレンド" },

@@ -60,6 +60,7 @@ import NetReserve from "@/components/pages/NetReserve";
 import RestyReserve from "@/components/pages/RestyReserve";
 import ProfitLoss from "@/components/pages/ProfitLoss";
 import LaborFl from "@/components/pages/LaborFl";
+import BillSpend from "@/components/pages/BillSpend";
 import ActionPlan from "@/components/pages/ActionPlan";
 import GenderHub from "@/components/pages/GenderHub";
 import MenuPareto from "@/components/pages/MenuPareto";
@@ -265,6 +266,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "restyreserve": return <RestyReserve />;
       case "pl": return <ProfitLoss />;
       case "labor": return <LaborFl />;
+      case "billspend": return <BillSpend />;
       case "actionplan": return <ActionPlan />;
       case "genderhub": return <GenderHub />;
       case "menupareto": return <MenuPareto />;

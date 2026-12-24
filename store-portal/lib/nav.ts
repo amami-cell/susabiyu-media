@@ -46,6 +46,7 @@ export const NAV: NavEntry[] = [
   { k: "yoybreak", icon: "SplitSquareHorizontal", t: "前年差分解" },
   { k: "kpitree", icon: "Network", t: "KPI分解ツリー" },
   { k: "trend", icon: "Activity", t: "店舗トレンド" },
+  { k: "dailytrend", icon: "Activity", t: "日次売上トレンド・異常検知" },
   { sec: "利益・原価" },
   { k: "pl", icon: "Calculator", t: "店舗別P&L・営業利益" },
   { k: "plyoy", icon: "Activity", t: "前年比P&L（利益の前年比）" },

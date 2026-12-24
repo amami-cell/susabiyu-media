@@ -68,6 +68,7 @@ import BudgetActualFw from "@/components/pages/BudgetActualFw";
 import TypeProfitBench from "@/components/pages/TypeProfitBench";
 import ProfitLossYoy from "@/components/pages/ProfitLossYoy";
 import ProfitTrend from "@/components/pages/ProfitTrend";
+import DailyTrend from "@/components/pages/DailyTrend";
 import ActionPlan from "@/components/pages/ActionPlan";
 import GenderHub from "@/components/pages/GenderHub";
 import MenuPareto from "@/components/pages/MenuPareto";
@@ -281,6 +282,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "typeprofit": return <TypeProfitBench />;
       case "plyoy": return <ProfitLossYoy />;
       case "pltrend": return <ProfitTrend />;
+      case "dailytrend": return <DailyTrend />;
       case "actionplan": return <ActionPlan />;
       case "genderhub": return <GenderHub />;
       case "menupareto": return <MenuPareto />;

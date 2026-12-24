@@ -32,8 +32,26 @@ for (const [name, year] of Object.entries(ABC_REAL as Record<string, StoreYear>)
   ABC_BY_CD[cd] = { sales, theoCost };
 }
 
-export type ImStore = { cd: string; code: string; name: string; purchase: number; byCat: Record<string, number> };
-export type ImData = { period: string; periodLabel: string; source: string; collectedAt: string; storeCount: number; grandTotal: number; note?: string; stores: ImStore[] };
+// 月別の理論原価・税抜売上（cd → m → {sales, theoCost}）。月次推移用。
+const ABC_M_BY_CD: Record<string, Record<number, { sales: number; theoCost: number }>> = {};
+for (const [name, year] of Object.entries(ABC_REAL as Record<string, StoreYear>)) {
+  const cd = NAME_TO_CD[normNm(name)];
+  if (!cd) continue;
+  const byM: Record<number, { sales: number; theoCost: number }> = {};
+  for (const cat of Object.keys(year)) {
+    for (const r of year[cat]) {
+      if (r.uriage > 0 && r.genkaritsu > 0.1) {
+        (byM[r.month] ||= { sales: 0, theoCost: 0 });
+        byM[r.month].sales += r.uriage;
+        byM[r.month].theoCost += (r.uriage * r.genkaritsu) / 100;
+      }
+    }
+  }
+  ABC_M_BY_CD[cd] = byM;
+}
+
+export type ImStore = { cd: string; code: string; name: string; purchase: number; byCat: Record<string, number>; months?: { m: number; purchase: number }[] };
+export type ImData = { period: string; periodLabel: string; source: string; collectedAt: string; storeCount: number; grandTotal: number; note?: string; stores: ImStore[]; monthlyMonths?: number[]; monthlyNote?: string; monthlyCollectedAt?: string };
 
 export type PcRow = {
   cd: string; name: string; ini: boolean;
@@ -46,6 +64,11 @@ export type PcRow = {
   gapRate: number;          // 実原価率 − 理論原価率（pt）
   topCats: { cat: string; yen: number; share: number }[]; // 仕入上位の商品分類
   cats: { cat: string; yen: number; share: number }[];    // 実仕入の全商品分類内訳（金額降順）
+  months: PcMonth[];        // 月次（実仕入と理論が両方ある月のみ）。無ければ空配列
+};
+export type PcMonth = {
+  m: number; sales: number; theoCost: number; actualCost: number;
+  theoRate: number; actualRate: number; gapYen: number; gapRate: number;
 };
 export type PcTotals = {
   stores: number; sales: number; theoCost: number; actualCost: number;
@@ -56,6 +79,7 @@ export type PcResult = {
   period: string; periodLabel: string; source: string; collectedAt: string; note: string;
   matched: number; imStoreCount: number; grandTotal: number;
   rows: PcRow[]; totals: PcTotals; unmatched: string[]; catTotals: PcCat[];
+  hasMonthly: boolean; monthlyMonths: number[]; monthlyNote: string; totalsMonthly: PcMonth[];
 };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -80,12 +104,32 @@ export function buildPurchaseCost(): PcResult {
       .map(([cat, yen]) => ({ cat, yen, share: actualCost > 0 ? r1((yen / actualCost) * 100) : 0 }))
       .sort((a, b) => b.yen - a.yen);
     const topCats = cats.slice(0, 5);
+    // 月次：実仕入(Infomart月別)と理論(ABC月別)の両方がある月のみ。
+    // ABC月別売上が欠損/極小の月（店舗ごと月次売上の中央値の30%未満）は、原価率が異常化するため除外。
+    const months: PcMonth[] = [];
+    const abcM = ABC_M_BY_CD[s.cd] || {};
+    const cand = (s.months || []).filter((mm) => abcM[mm.m] && abcM[mm.m].sales > 0);
+    const salesList = cand.map((mm) => abcM[mm.m].sales).sort((a, b) => a - b);
+    const med = salesList.length ? salesList[Math.floor(salesList.length / 2)] : 0;
+    const floor = med * 0.3;
+    for (const mm of cand) {
+      const a = abcM[mm.m];
+      if (a.sales < floor) continue; // ABC売上の欠損月を除外
+      const mTheoRate = (a.theoCost / a.sales) * 100;
+      const mActRate = (mm.purchase / a.sales) * 100;
+      months.push({
+        m: mm.m, sales: a.sales, theoCost: a.theoCost, actualCost: mm.purchase,
+        theoRate: r1(mTheoRate), actualRate: r1(mActRate),
+        gapYen: Math.round(mm.purchase - a.theoCost), gapRate: r1(mActRate - mTheoRate),
+      });
+    }
+    months.sort((a, b) => a.m - b.m);
     rows.push({
       cd: s.cd, name: s.name, ini: INI_BY_CD[s.cd] ?? false,
       sales, theoCost, actualCost,
       theoRate: r1(theoRate), actualRate: r1(actualRate),
       gapYen: Math.round(actualCost - theoCost), gapRate: r1(actualRate - theoRate),
-      topCats, cats,
+      topCats, cats, months,
     });
   }
   rows.sort((a, b) => b.gapYen - a.gapYen); // 棚卸ロス（＋差）が大きい順
@@ -105,11 +149,30 @@ export function buildPurchaseCost(): PcResult {
     .map(([cat, yen]) => ({ cat, yen, share: r1((yen / catSum) * 100) }))
     .sort((a, b) => b.yen - a.yen);
 
+  // 全社 月次合計（各店の月次を同月で集計。実仕入と理論が両方ある店舗×月のみ加算）
+  const monthlyMonths = (im.monthlyMonths || []).slice().sort((a, b) => a - b);
+  const mAgg: Record<number, { sales: number; theoCost: number; actualCost: number }> = {};
+  for (const r of rows) for (const mo of r.months) {
+    (mAgg[mo.m] ||= { sales: 0, theoCost: 0, actualCost: 0 });
+    mAgg[mo.m].sales += mo.sales; mAgg[mo.m].theoCost += mo.theoCost; mAgg[mo.m].actualCost += mo.actualCost;
+  }
+  const totalsMonthly: PcMonth[] = Object.keys(mAgg).map(Number).sort((a, b) => a - b).map((m) => {
+    const a = mAgg[m];
+    const theoRate = a.sales > 0 ? (a.theoCost / a.sales) * 100 : 0;
+    const actRate = a.sales > 0 ? (a.actualCost / a.sales) * 100 : 0;
+    return { m, sales: a.sales, theoCost: a.theoCost, actualCost: a.actualCost,
+      theoRate: r1(theoRate), actualRate: r1(actRate),
+      gapYen: Math.round(a.actualCost - a.theoCost), gapRate: r1(actRate - theoRate) };
+  });
+  const hasMonthly = totalsMonthly.length > 0;
+
   _cache = {
     period: im.period, periodLabel: im.periodLabel || im.period, source: im.source,
     collectedAt: im.collectedAt, note: im.note || "",
     matched: rows.length, imStoreCount: im.storeCount, grandTotal: im.grandTotal,
     rows, totals, unmatched, catTotals,
+    hasMonthly, monthlyMonths: monthlyMonths.length ? monthlyMonths : totalsMonthly.map((x) => x.m),
+    monthlyNote: im.monthlyNote || "", totalsMonthly,
   };
   return _cache;
 }

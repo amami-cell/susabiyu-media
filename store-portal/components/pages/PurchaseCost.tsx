@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
-import { buildPurchaseCost } from "@/lib/purchaseCost";
+import { buildPurchaseCost, type PcMonth } from "@/lib/purchaseCost";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
@@ -9,6 +9,44 @@ const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const signMan = (n: number) => (n >= 0 ? "+" : "▲") + man(Math.abs(n));
 const signPt = (n: number) => (n >= 0 ? "+" : "▲") + Math.abs(n).toFixed(1) + "pt";
+
+// 月次推移：各月の理論原価率/実原価率バー＋差額
+function MonthTrend({ months }: { months: PcMonth[] }) {
+  if (!months.length) return null;
+  const mx = Math.max(...months.flatMap((m) => [m.theoRate, m.actualRate]), 1);
+  const maxGap = Math.max(...months.map((m) => Math.abs(m.gapYen)), 1);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 11, color: "var(--muted)" }}>
+        <span style={{ width: 30 }} />
+        <span style={{ flex: 1 }}>原価率（上段<span style={{ color: "var(--blue)" }}>理論</span>／下段<span style={{ color: "var(--crit)" }}>実仕入</span>）</span>
+        <span style={{ width: 54, textAlign: "right" }}>差(pt)</span>
+        <span style={{ width: 150, textAlign: "left", paddingLeft: 10 }}>差額（実−理論）</span>
+      </div>
+      {months.map((m) => (
+        <div key={m.m} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ width: 30, fontSize: 12, color: "var(--muted)", textAlign: "right" }}>{m.m}月</span>
+          <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }} title={`${m.m}月 理論 ${m.theoRate}% / 実 ${m.actualRate}%`}>
+            <span style={{ display: "flex", height: 7, background: "var(--surface2)", borderRadius: 2, overflow: "hidden" }}>
+              <span style={{ width: `${(m.theoRate / mx) * 100}%`, background: "var(--blue)" }} /></span>
+            <span style={{ display: "flex", height: 7, background: "var(--surface2)", borderRadius: 2, overflow: "hidden" }}>
+              <span style={{ width: `${(m.actualRate / mx) * 100}%`, background: m.actualRate > m.theoRate ? "var(--crit)" : "var(--ok)" }} /></span>
+          </span>
+          <span style={{ width: 54, textAlign: "right", fontSize: 12, fontWeight: 700, color: m.gapRate > 2 ? "var(--crit)" : m.gapRate > 0 ? "var(--warn)" : "var(--ok)" }}>
+            {(m.gapRate >= 0 ? "+" : "▲") + Math.abs(m.gapRate).toFixed(1)}
+          </span>
+          <span style={{ width: 150, display: "flex", alignItems: "center", gap: 6, paddingLeft: 10 }}>
+            <span style={{ flex: 1, display: "flex", height: 12, background: "var(--surface2)", borderRadius: 3, overflow: "hidden" }}>
+              <span style={{ width: `${(Math.abs(m.gapYen) / maxGap) * 100}%`, background: m.gapYen > 0 ? "var(--crit)" : "var(--ok)" }} /></span>
+            <span style={{ width: 62, textAlign: "right", fontSize: 12, color: m.gapYen > 0 ? "var(--crit)" : "var(--ok)" }}>
+              {(m.gapYen >= 0 ? "+" : "▲") + Math.round(Math.abs(m.gapYen) / 1e4).toLocaleString() + "万"}
+            </span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function PurchaseCost() {
   const r = useMemo(() => buildPurchaseCost(), []);
@@ -75,6 +113,24 @@ export default function PurchaseCost() {
           理論原価は原価率が別行計上（飲み放題プラン等・原価率0）のカテゴリを加重から除外しています。
         </div>
       </div>
+
+      {r.hasMonthly && (
+        <div className="card">
+          <div className="roi-head">
+            <h3 style={{ marginTop: 2, marginBottom: 0 }}><span className="emoji">📈</span>全社 月次推移（実原価率 vs 理論原価率・差額）</h3>
+            <button className="exp-btn" style={{ marginLeft: "auto" }} onClick={() => {
+              const head = ["月", "税抜売上", "理論原価率%", "実原価率%", "差pt", "理論原価", "実仕入", "差額(実-理論)"];
+              const body = r.totalsMonthly.map((m) => [`${m.m}月`, Math.round(m.sales), m.theoRate, m.actualRate, m.gapRate, Math.round(m.theoCost), Math.round(m.actualCost), m.gapYen]);
+              downloadCsv(`実原価vs理論_月次_全社_${todayTag()}`, [head, ...body]);
+            }}><Icon name="Download" size={12} />CSV</button>
+          </div>
+          <MonthTrend months={r.totalsMonthly} />
+          <div className="roi-note" style={{ marginTop: 10 }}>
+            月別の<b>実仕入（Infomart分類別金額表・グループ店舗合計）</b>と<b>理論原価（ABCの売上×原価率）</b>を同月で突き合わせ。
+            仕入は発注タイミングで前後するため単月の差は振れますが、<b>差額が継続してプラスの月</b>は恒常的な過剰仕入・歩留まり悪化の疑い。{r.monthlyNote}
+          </div>
+        </div>
+      )}
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">⚖️</span>店舗別 実原価 vs 理論原価（差額の大きい順）</h3>
@@ -190,6 +246,13 @@ export default function PurchaseCost() {
               表の行をクリックすると、その店舗の内訳に切り替わります。差額（実−理論）が<b style={{ color: "var(--crit)" }}>プラス</b>＝理論より多く仕入れている＝棚卸ロス・歩留まり・過剰仕入の疑い。
               仕入構成比の高い分類（{sel.cats.slice(0, 2).map((c) => c.cat).join("・") || "—"}）から棚卸・発注精度・レシピ原価を点検すると効果的です。
             </div>
+
+            {sel.months.length > 0 && (
+              <>
+                <h4 style={{ margin: "16px 0 8px", fontSize: 13 }}>{sel.name} の月次推移（実原価率 vs 理論原価率・差額）</h4>
+                <MonthTrend months={sel.months} />
+              </>
+            )}
           </div>
         );
       })()}

@@ -45,6 +45,7 @@ export type PcRow = {
   gapYen: number;           // 実原価 − 理論原価
   gapRate: number;          // 実原価率 − 理論原価率（pt）
   topCats: { cat: string; yen: number; share: number }[]; // 仕入上位の商品分類
+  cats: { cat: string; yen: number; share: number }[];    // 実仕入の全商品分類内訳（金額降順）
 };
 export type PcTotals = {
   stores: number; sales: number; theoCost: number; actualCost: number;
@@ -75,15 +76,16 @@ export function buildPurchaseCost(): PcResult {
     const sales = abc.sales, theoCost = abc.theoCost, actualCost = s.purchase;
     const theoRate = sales > 0 ? (theoCost / sales) * 100 : 0;
     const actualRate = sales > 0 ? (actualCost / sales) * 100 : 0;
-    const topCats = Object.entries(s.byCat)
-      .map(([cat, yen]) => ({ cat, yen, share: actualCost > 0 ? (yen / actualCost) * 100 : 0 }))
-      .sort((a, b) => b.yen - a.yen).slice(0, 5);
+    const cats = Object.entries(s.byCat)
+      .map(([cat, yen]) => ({ cat, yen, share: actualCost > 0 ? r1((yen / actualCost) * 100) : 0 }))
+      .sort((a, b) => b.yen - a.yen);
+    const topCats = cats.slice(0, 5);
     rows.push({
       cd: s.cd, name: s.name, ini: INI_BY_CD[s.cd] ?? false,
       sales, theoCost, actualCost,
       theoRate: r1(theoRate), actualRate: r1(actualRate),
       gapYen: Math.round(actualCost - theoCost), gapRate: r1(actualRate - theoRate),
-      topCats,
+      topCats, cats,
     });
   }
   rows.sort((a, b) => b.gapYen - a.gapYen); // 棚卸ロス（＋差）が大きい順

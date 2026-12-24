@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { buildPurchaseCost } from "@/lib/purchaseCost";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
@@ -13,6 +13,8 @@ const signPt = (n: number) => (n >= 0 ? "+" : "▲") + Math.abs(n).toFixed(1) + 
 export default function PurchaseCost() {
   const r = useMemo(() => buildPurchaseCost(), []);
   const t = r.totals;
+  const [selCd, setSelCd] = useState<string>(r.rows[0]?.cd ?? "");
+  const sel = r.rows.find((s) => s.cd === selCd) ?? r.rows[0];
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "税抜売上", "理論原価率%", "実原価率%", "差pt", "理論原価", "実仕入(Infomart)", "差額(実-理論)"];
@@ -87,9 +89,10 @@ export default function PurchaseCost() {
             <tbody>
               {r.rows.map((s) => {
                 const mx = Math.max(s.theoRate, s.actualRate, 1);
+                const on = s.cd === selCd;
                 return (
-                  <tr key={s.cd}>
-                    <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                  <tr key={s.cd} onClick={() => setSelCd(s.cd)} style={{ cursor: "pointer", background: on ? "var(--surface2)" : undefined }} title="クリックで下に内訳を表示">
+                    <td className="rowh" style={{ textAlign: "left" }}>{on ? "▸ " : ""}{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
                     <td className="num muted">{man(s.sales)}</td>
                     <td className="num muted">{s.theoRate}%</td>
                     <td className="num" style={{ color: s.actualRate > s.theoRate ? "var(--crit)" : "var(--ok)" }}>{s.actualRate}%</td>
@@ -117,6 +120,79 @@ export default function PurchaseCost() {
           マイナス（▲）は理論を下回る＝期末在庫増や期ズレ、またはInfomart外仕入の可能性。
         </div>
       </div>
+
+      {sel && (() => {
+        const mx = Math.max(sel.theoRate, sel.actualRate, 1);
+        const catMax = sel.cats[0]?.yen || 1;
+        const exportStoreCsv = () => {
+          const head = ["商品分類", "実仕入(税抜)", "構成比%"];
+          const body = sel.cats.map((c) => [c.cat, c.yen, c.share]);
+          downloadCsv(`実仕入内訳_${sel.name}_${todayTag()}`, [head, ...body]);
+        };
+        return (
+          <div className="card roi-card">
+            <div className="roi-head">
+              <div className="roi-title">
+                <Icon name="ClipboardList" size={15} />
+                <b>店舗ドリルダウン：{sel.name}</b>{sel.ini ? <span className="roi-badge" style={{ marginLeft: 6 }}>ini</span> : null}
+              </div>
+              <span className="exp-bar" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
+                <span className="abc-field" style={{ maxWidth: 240 }}>
+                  <select value={selCd} onChange={(e) => setSelCd(e.target.value)} aria-label="ドリルダウンする店舗を選択">
+                    {r.rows.map((s) => (
+                      <option key={s.cd} value={s.cd}>{s.name}（差{signMan(s.gapYen)}）</option>
+                    ))}
+                  </select>
+                </span>
+                <button className="exp-btn" onClick={exportStoreCsv}><Icon name="Download" size={12} />CSV</button>
+              </span>
+            </div>
+
+            <div className="roi-sum" style={{ marginTop: 6 }}>
+              <div className="roi-sum-c"><div className="roi-sum-v">{man(sel.sales)}</div><div className="roi-sum-k">税抜売上</div></div>
+              <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--blue)" }}>{sel.theoRate}%</div><div className="roi-sum-k">理論原価率</div></div>
+              <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: sel.actualRate > sel.theoRate ? "var(--crit)" : "var(--ok)" }}>{sel.actualRate}%</div><div className="roi-sum-k">実原価率</div></div>
+              <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: sel.gapRate > 2 ? "var(--crit)" : sel.gapRate > 0 ? "var(--warn)" : "var(--ok)" }}>{signPt(sel.gapRate)}</div><div className="roi-sum-k">差（売上比）</div></div>
+              <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: sel.gapYen > 0 ? "var(--crit)" : "var(--ok)" }}>{signMan(sel.gapYen)}</div><div className="roi-sum-k">差額（実−理論）</div></div>
+            </div>
+
+            <div style={{ marginTop: 12 }}>
+              <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 4 }}>原価率（理論 vs 実仕入）</div>
+              {[
+                { lab: "理論原価率", v: sel.theoRate, yenv: sel.theoCost, color: "var(--blue)" },
+                { lab: "実原価率", v: sel.actualRate, yenv: sel.actualCost, color: sel.actualRate > sel.theoRate ? "var(--crit)" : "var(--ok)" },
+              ].map((b) => (
+                <div key={b.lab} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+                  <span style={{ width: 86, fontSize: 12, color: "var(--muted)" }}>{b.lab}</span>
+                  <span style={{ flex: 1, display: "flex", height: 16, background: "var(--surface2)", borderRadius: 4, overflow: "hidden" }}>
+                    <span style={{ width: `${(b.v / mx) * 100}%`, background: b.color }} />
+                  </span>
+                  <span style={{ width: 52, textAlign: "right", fontSize: 13, fontWeight: 700, color: b.color }}>{b.v}%</span>
+                  <span style={{ width: 62, textAlign: "right", fontSize: 12, color: "var(--muted)" }}>{man(b.yenv)}</span>
+                </div>
+              ))}
+            </div>
+
+            <h4 style={{ margin: "14px 0 6px", fontSize: 13 }}>実仕入の商品分類別内訳（Infomart・{r.periodLabel}・税抜）</h4>
+            <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+              {sel.cats.map((c) => (
+                <div key={c.cat} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ width: 140, fontSize: 12, color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={c.cat}>{c.cat}</span>
+                  <span style={{ flex: 1, display: "flex", height: 13, background: "var(--surface2)", borderRadius: 4, overflow: "hidden" }}>
+                    <span style={{ width: `${(c.yen / catMax) * 100}%`, background: "var(--purple)" }} />
+                  </span>
+                  <span style={{ width: 66, textAlign: "right", fontSize: 12 }}>{man(c.yen)}</span>
+                  <span style={{ width: 44, textAlign: "right", fontSize: 12, color: "var(--muted)" }}>{c.share}%</span>
+                </div>
+              ))}
+            </div>
+            <div className="roi-note" style={{ marginTop: 10 }}>
+              表の行をクリックすると、その店舗の内訳に切り替わります。差額（実−理論）が<b style={{ color: "var(--crit)" }}>プラス</b>＝理論より多く仕入れている＝棚卸ロス・歩留まり・過剰仕入の疑い。
+              仕入構成比の高い分類（{sel.cats.slice(0, 2).map((c) => c.cat).join("・") || "—"}）から棚卸・発注精度・レシピ原価を点検すると効果的です。
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🧺</span>全社 仕入カテゴリ構成（Infomart実仕入・{r.periodLabel}）</h3>

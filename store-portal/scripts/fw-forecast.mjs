@@ -12,8 +12,8 @@ const OUT = resolve(__dirname, "../lib/forecastData.json");
 const FWID = process.env.FWID, FWPW = process.env.FWPW;
 if (!FWID || !FWPW) { console.error("FWID / FWPW 必須"); process.exit(1); }
 
-// 対象月（当月＝進行中）。今日 2026-12-16 → 当月 2026/12、前年 2025/12。
-const CUR_Y = 2026, CUR_M = 12, CUR_LASTDAY = 16; // 当月は 1..16 を取得（末尾0=未投入日）
+// 対象月（当月＝進行中）。今日 2026-12-24 → 当月 2026/12、前年 2025/12。
+const CUR_Y = 2026, CUR_M = 12, CUR_LASTDAY = 23; // 当月は 1..23 を取得（末尾0=未投入日・12/23が直近確定日）
 const PREV_Y = 2025;
 const lastDay = (y, m) => new Date(y, m, 0).getDate();
 

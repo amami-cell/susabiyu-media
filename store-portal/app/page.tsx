@@ -107,6 +107,7 @@ import ProfitBridge from "@/components/pages/ProfitBridge";
 import StoreBridge from "@/components/pages/StoreBridge";
 import SgaDiag from "@/components/pages/SgaDiag";
 import GrossRecovery from "@/components/pages/GrossRecovery";
+import ActionBoard from "@/components/pages/ActionBoard";
 import TrendAlert from "@/components/pages/TrendAlert";
 import ProfitMap from "@/components/pages/ProfitMap";
 import SkuBench from "@/components/pages/SkuBench";
@@ -336,6 +337,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "storebridge": return <StoreBridge />;
       case "sgadiag": return <SgaDiag />;
       case "grossrecovery": return <GrossRecovery />;
+      case "actionboard": return <ActionBoard />;
       case "trendalert": return <TrendAlert />;
       case "profitmap": return <ProfitMap />;
       case "skubench": return <SkuBench />;

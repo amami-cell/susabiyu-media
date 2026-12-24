@@ -1,0 +1,82 @@
+"use client";
+import { useMemo, useState } from "react";
+import { Icon } from "../Icon";
+import { buildActionBoard, type AbLever } from "@/lib/actionBoard";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+
+const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
+const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
+const LV: AbLever[] = ["原価", "人件費", "売上", "販管費"];
+const LV_COLOR: Record<AbLever, string> = { "原価": "var(--warn)", "人件費": "var(--purple)", "売上": "var(--blue)", "販管費": "var(--crit)" };
+const go = (page: string) => { location.hash = page; };
+
+export default function ActionBoard() {
+  const r = useMemo(() => buildActionBoard(), []);
+  const [filter, setFilter] = useState<AbLever | "all">("all");
+  const rows = filter === "all" ? r.rows : r.rows.filter((x) => x.lever === filter);
+
+  const exportCsv = () => {
+    const head = ["順位", "店舗", "イニ", "主打ち手", "想定効果", "担当", "アクション", "補足"];
+    const body = rows.map((s, i) => [i + 1, s.name, s.ini ? "○" : "", s.lever, s.amount, s.owner, s.action, s.flags.join(" / ")]);
+    downloadCsv(`全店_最優先アクション一覧_${todayTag()}`, [head, ...body]);
+  };
+
+  return (
+    <div className="pg">
+      <div className="page-head">
+        <h2>全店 最優先アクション一覧（実行ボード）</h2>
+        <span className="sp">
+          各診断（統合利益リカバリー・SGA診断・実FL・原価アラート）を横断し、店ごとの<b>「まずやる1つ」</b>を
+          想定効果額・担当付きで優先順位化。上位×担当で着手すると全社インパクトが最大化（全{r.rows.length}件・合計 ＋{oku(r.totAmount)}円）。
+        </span>
+        <span className="exp-bar" style={{ marginLeft: "auto" }}>
+          <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
+          <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+        </span>
+      </div>
+
+      <div className="card roi-card">
+        <div className="roi-sum">
+          {LV.map((lv) => (
+            <div className="roi-sum-c" key={lv}><div className="roi-sum-v" style={{ color: LV_COLOR[lv] }}>＋{man(r.byLever[lv].amount)}</div><div className="roi-sum-k">{lv}（{r.byLever[lv].count}店）</div></div>
+          ))}
+        </div>
+        <div className="roi-note" style={{ marginTop: 8 }}>※ 主打ち手＝各店で最大効果のレバー。原価・人件費・売上は統合利益リカバリー、販管費はSGA診断の増加額を採用。担当は本部/店長の一次窓口の目安。</div>
+      </div>
+
+      <div className="card">
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+          <h3 style={{ margin: 0 }}><span className="emoji">✅</span>実行リスト（効果額の大きい順）</h3>
+          <span style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button className="exp-btn" onClick={() => setFilter("all")} style={{ borderColor: filter === "all" ? "var(--fg)" : undefined, fontWeight: filter === "all" ? 700 : 400 }}>全て</button>
+            {LV.map((lv) => (
+              <button key={lv} className="exp-btn" onClick={() => setFilter(lv)} style={{ borderColor: filter === lv ? LV_COLOR[lv] : undefined, color: filter === lv ? LV_COLOR[lv] : undefined, fontWeight: filter === lv ? 700 : 400 }}>{lv}</button>
+            ))}
+          </span>
+        </div>
+        <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="実行リスト（横スクロール可）" style={{ overflowX: "auto" }}>
+          <table className="roi-tbl">
+            <thead>
+              <tr><th className="rowh" style={{ textAlign: "left" }}>#</th><th style={{ textAlign: "left" }}>店舗</th><th>主打ち手</th><th>想定効果</th><th style={{ textAlign: "left" }}>担当</th><th style={{ textAlign: "left" }}>アクション</th><th style={{ textAlign: "left" }}>補足</th><th>詳細</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((s, i) => (
+                <tr key={s.cd + s.lever}>
+                  <td className="rowh num" style={{ textAlign: "left" }}>{i + 1}</td>
+                  <td style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                  <td className="num"><span className="roi-pill" style={{ color: LV_COLOR[s.lever], borderColor: LV_COLOR[s.lever] }}>{s.lever}</span></td>
+                  <td className="num roi-final" style={{ color: "var(--ok)" }}>＋{man(s.amount)}</td>
+                  <td style={{ textAlign: "left", fontSize: 12, color: "var(--muted)" }}>{s.owner}</td>
+                  <td style={{ textAlign: "left", fontSize: 12 }}>{s.action}</td>
+                  <td style={{ textAlign: "left", fontSize: 12 }}>{s.flags.map((f) => <span key={f} className="roi-pill" style={{ color: "var(--crit)", borderColor: "var(--crit)", marginRight: 4 }}>{f}</span>)}</td>
+                  <td className="num"><button className="na-btn" onClick={() => go(s.page)}>開く</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="roi-note">「開く」で各診断の詳細ページへ。補足の<span style={{ color: "var(--crit)" }}>実FL65%超／原価急騰</span>は、主打ち手に加えて緊急点検が必要なサインです。</div>
+      </div>
+    </div>
+  );
+}

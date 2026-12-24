@@ -1,6 +1,7 @@
 "use client";
 import MonthlyReport from "./MonthlyReport";
 import ActionSheet from "./ActionSheet";
+import BoardFinanceSummary from "./BoardFinanceSummary";
 import { printPage } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
@@ -20,7 +21,10 @@ export default function BoardPack() {
       <div className="bp-sec no-print"><Icon name="FileBarChart" size={14} />① 月次経営レポート</div>
       <div className="bp-break"><MonthlyReport embedded /></div>
 
-      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />② 店舗別アクションシート（全店・1店1ページ）</div>
+      <div className="bp-sec no-print"><Icon name="Scale" size={14} />② 実仕入ベース 原価・FL／全社利益ブリッジ</div>
+      <div className="bp-break"><BoardFinanceSummary /></div>
+
+      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />③ 店舗別アクションシート（全店・1店1ページ）</div>
       <ActionSheet embedded defaultMode="all" />
 
       <div className="card no-print" style={{ background: "transparent", border: "1px dashed var(--card-bd)" }}>

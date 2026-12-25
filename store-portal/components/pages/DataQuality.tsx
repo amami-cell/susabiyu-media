@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildDataQuality } from "@/lib/dataQuality";
+import { buildFreshness, overallFreshness } from "@/lib/freshness";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { useTableSort, TableFilter, ThSort } from "../TableControls";
@@ -11,6 +12,9 @@ const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 
 export default function DataQuality() {
   const r = useMemo(() => buildDataQuality(), []);
+  const fresh = useMemo(() => buildFreshness(), []);
+  const freshAll = useMemo(() => overallFreshness(fresh), [fresh]);
+  const fmtDate = (s: string | null) => (s ? s.slice(0, 10) : "—");
   const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
     name: (x) => x.name, zeroCount: (x) => x.zeroCount, zeroSum: (x) => x.zeroSum,
     zeroShare: (x) => x.zeroShare ?? -Infinity, hiddenCost: (x) => x.hiddenCost,
@@ -29,6 +33,28 @@ export default function DataQuality() {
       <div className="page-head">
         <h2>データ品質・利益漏れ</h2>
         <span className="sp">FWで<b>原価が未登録（0円原価・売上あり）</b>の商品を全社集計。原価率が実態より低く見える＝値付け・原価管理の判断を誤らせるため、<b>正しく登録した場合に粗利から差し引かれる概算（隠れ原価）</b>を金額化し是正優先度を提示。</span>
+      </div>
+
+      <div className="card">
+        <h3 style={{ marginTop: 2, display: "flex", alignItems: "center", gap: 6 }}>
+          <Icon name="Clock" size={15} />データ鮮度（収集時刻）
+          {freshAll.latest && (
+            <span className="roi-pill" style={{ marginLeft: 8, color: freshAll.anyStale ? "var(--warn)" : "var(--ok)" }}>
+              {freshAll.anyStale ? `要更新（最古 ${freshAll.oldestAgeDays}日前）` : `最新 ${fmtDate(freshAll.latest)}`}
+            </span>
+          )}
+        </h3>
+        <div className="fresh-grid">
+          {fresh.map((f) => (
+            <div key={f.key} className="fresh-cell">
+              <div className="fresh-src">{f.label}</div>
+              <div className="fresh-date" style={{ color: f.stale ? "var(--warn)" : "var(--fg)" }}>{fmtDate(f.latest)}</div>
+              <div className="fresh-age">{f.ageDays == null ? "—" : `${f.ageDays}日前`}{f.stale && <span style={{ color: "var(--warn)", marginLeft: 4 }}>⚠要更新</span>}</div>
+            </div>
+          ))}
+          {!fresh.length && <div className="muted" style={{ padding: 10 }}>収集時刻の記録があるソースがありません。</div>}
+        </div>
+        <div className="roi-note">※ 各データソースの最終収集時刻。14日以上経過したソースは「要更新」。数値の鮮度が判断の前提になるため、古い場合はFW/Infomartの再収集を推奨します。</div>
       </div>
 
       <div className="card roi-card">

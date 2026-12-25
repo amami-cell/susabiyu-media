@@ -15,7 +15,20 @@ let mem: { collections: Collections; versions: Versions } | null = null;
 function ensure() {
   if (mem) return mem;
   try {
-    mem = JSON.parse(fs.readFileSync(FILE, "utf8"));
+    const loaded = JSON.parse(fs.readFileSync(FILE, "utf8")) as { collections: Collections; versions: Versions };
+    // スキーマ追加に強くする：永続ファイルに無いコレクション/バージョンはシードから補完。
+    // （後から storeNotes 等の新コレクションを足しても、既存の保存データを壊さず追加される）
+    let patched = false;
+    const seedC = seedCollections as unknown as Record<string, unknown>;
+    const curC = loaded.collections as unknown as Record<string, unknown>;
+    for (const k of Object.keys(seedC)) {
+      if (!(k in curC)) { curC[k] = structuredClone(seedC[k]); patched = true; }
+    }
+    for (const k of Object.keys(seedVersions as Record<string, number>)) {
+      if (!(k in loaded.versions)) { (loaded.versions as Record<string, number>)[k] = (seedVersions as Record<string, number>)[k]; patched = true; }
+    }
+    mem = loaded;
+    if (patched) persist();
   } catch {
     mem = { collections: structuredClone(seedCollections), versions: { ...seedVersions } };
     persist();

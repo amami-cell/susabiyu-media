@@ -662,6 +662,12 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .exp-btn:hover { background:var(--card); }
 .s360-btn { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; font-weight:700; color:var(--blue); background:var(--blue-bg); border:1px solid var(--card-bd); border-radius:999px; padding:3px 10px; cursor:pointer; white-space:nowrap; vertical-align:middle; }
 .s360-btn:hover { filter:brightness(0.97); }
+.fresh-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; margin:8px 0; }
+.fresh-cell { border:1px solid var(--card-bd); border-radius:8px; padding:8px 10px; background:var(--surface2); }
+.fresh-src { font-size:11.5px; color:var(--muted); line-height:1.3; }
+.fresh-date { font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px; }
+.fresh-age { font-size:11px; color:var(--muted); margin-top:1px; }
+@media (max-width:640px){ .fresh-grid { grid-template-columns:1fr 1fr; } }
 @media print {
   .sb, .main-toggle, .mobile-close, .exp-bar, .cp-toolbar, .cp-jump, .cp-edit, .cp-save, .np-clear,
   .abc-toolbar select, .abc-toolbar input, .cp-rank-name, button, .no-print { display:none !important; }

@@ -36,12 +36,12 @@ export default function BuyConcentration() {
 
       <div className="card roi-card">
         <div className="roi-sum">
-          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }}>{r.rows.filter((s) => s.level === "high").length}</div><div className="roi-sum-k">高集中店(HHI≥2500)</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }}>{r.rows.filter((s) => s.level === "high").length}</div><div className="roi-sum-k">高集中店(HHI≥2000)</div></div>
           <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--warn)" }}>{r.rows.filter((s) => s.level === "mid").length}</div><div className="roi-sum-k">中集中店(1500〜)</div></div>
           <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--ok)" }}>{r.rows.filter((s) => s.level === "low").length}</div><div className="roi-sum-k">分散店</div></div>
           <div className="roi-sum-c"><div className="roi-sum-v">{r.avgTop3}%</div><div className="roi-sum-k">上位3分類 平均依存</div></div>
         </div>
-        <div className="roi-note" style={{ marginTop: 8 }}>※ HHI＝各分類の構成比(%)の二乗和。1分類100%＝10000、均等分散ほど小。目安：≥2500 高集中（1〜2分類に依存）、1500〜2500 中、未満 分散。</div>
+        <div className="roi-note" style={{ marginTop: 8 }}>※ HHI＝各分類の構成比(%)の二乗和。1分類100%＝10000、均等分散ほど小。当データの実測レンジ（最大≒2435）に合わせ、≥2000 高集中（1〜2分類に依存）、1500〜2000 中、未満 分散で色分け。<br />※ <b>Infomart経由の仕入分類のみ</b>の集中度です。青果等を店外・現金で仕入れている店は掲載分類が少なく高集中に見える場合があり、実際の供給リスクとは必ずしも一致しません。</div>
       </div>
 
       <div className="card">

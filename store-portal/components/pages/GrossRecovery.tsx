@@ -25,8 +25,8 @@ export default function GrossRecovery() {
     downloadCsv(`粗利率リカバリー試算_${todayTag()}`, [head, ...body]);
   };
 
-  const sliderMin = Math.floor(r.companyGm26);
-  const sliderMax = Math.ceil(r.companyGm25) + 3;
+  const sliderMin = Math.floor(Math.min(r.companyGm25, r.companyGm26));
+  const sliderMax = Math.ceil(Math.max(r.companyGm25, r.companyGm26)) + 3;
   const maxUp = Math.max(1, ...perStore.map((s) => s.uplift));
 
   return (
@@ -59,7 +59,7 @@ export default function GrossRecovery() {
         </div>
         <div className="roi-note" style={{ marginTop: 6 }}>
           全社 粗利率は前年<b>{r.companyGm25}%</b>→今年<b style={{ color: "var(--crit)" }}>{r.companyGm26}%</b>（{(r.companyGm26 - r.companyGm25).toFixed(1)}pt）。
-          粗利率回復はそのまま営業利益に乗ります。原価率改善（仕入・歩留まり・メニュー）とプライスで到達可能性を検討。
+          ※ 人件費・販管費を一定とした<b>上限の試算</b>。前年水準が全店に妥当な目標とは限らず（業態・原価構造差）、他のリカバリー／改善試算ページとは<b>同じ利益源の別角度のため合算できません</b>。原価率改善（仕入・歩留まり・メニュー）とプライスで到達可能性を検討。
         </div>
       </div>
 

@@ -40,7 +40,7 @@ export default function RealFl() {
           <div className="roi-sum-c"><div className="roi-sum-v">{r.rows.filter((s) => s.realFl >= 65).length}</div><div className="roi-sum-k">実FL65%超の店</div></div>
         </div>
         <div className="roi-note" style={{ marginTop: 8 }}>
-          ※ FL率＝（原価＋人件費）÷売上。一般に60%が採算の目安、65%超は要警戒。実FLが理論FLを上回る分＝仕入ロス・歩留まり・過剰仕入が利益を削っている度合い。
+          ※ FL率＝（原価＋人件費）÷売上。一般に60%が採算の目安、65%超は要警戒。実FLが理論FLを上回る分は原価管理の目安ですが、飲み放題／お通し等（原価率0計上）の酒類仕入が実原価率を押し上げるため構造的に高めに出ます（純粋なロスではありません）。業態差・飲放比率差があるため、順位はあくまで点検対象の優先付けに。
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export default function RealFl() {
           </table>
         </div>
         <div className="roi-note">
-          バー＝<span style={{ color: "var(--warn)" }}>実原価率</span>＋<span style={{ color: "var(--purple)" }}>人件費率</span>。実FL<b style={{ color: "var(--crit)" }}>65%超</b>かつ差(pt)が大きい店は、仕入ロスと人件費の両面で利益が削られています。原価改善インパクト試算・時間帯別人件費と併せて点検を。
+          バー＝<span style={{ color: "var(--warn)" }}>実原価率</span>＋<span style={{ color: "var(--purple)" }}>人件費率</span>。実FL<b style={{ color: "var(--crit)" }}>65%超</b>かつ差(pt)が大きい店は、原価と人件費の両面で利益圧迫の可能性。ただし実原価率は飲放等の酒類仕入で高めに出るため、原価改善インパクト試算・時間帯別人件費と併せて実態を点検してください。
         </div>
       </div>
     </div>

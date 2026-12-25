@@ -63,11 +63,11 @@ export default function ExecDashboard() {
           </button>
           <button className="sp-card" onClick={() => go("purchasecost")} style={{ textAlign: "left", cursor: "pointer", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label="実原価と理論原価の差額">
             <div style={{ fontSize: 12, color: "var(--muted)" }}>実−理論 差額（年間）</div>
-            <div style={{ fontSize: 24, fontWeight: 800, color: pc.totals.gapYen > 0 ? "var(--crit)" : "var(--ok)", lineHeight: 1.15, marginTop: 2 }}>{pc.totals.gapYen >= 0 ? "+" : "▲"}{man(Math.abs(pc.totals.gapYen))}</div>
-            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>仕入ロス・歩留まりの目安</div>
+            <div style={{ fontSize: 24, fontWeight: 800, color: pc.totals.gapYen > 0 ? "var(--warn)" : "var(--ok)", lineHeight: 1.15, marginTop: 2 }}>{pc.totals.gapYen >= 0 ? "+" : "▲"}{man(Math.abs(pc.totals.gapYen))}</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>原価管理の目安（純ロスではない）</div>
           </button>
         </div>
-        <div className="roi-note" style={{ marginTop: 8 }}>※ Infomart実仕入が取れるイニシエート{pc.totals.stores}店の集計。カードクリックで各詳細ページへ。</div>
+        <div className="roi-note" style={{ marginTop: 8 }}>※ Infomart実仕入が取れるイニシエート{pc.totals.stores}店の集計。カードクリックで各詳細ページへ。<br />※ 実原価率・実FL・差額は、飲み放題／お通し等（原価率0計上）の<b>酒類仕入が分子に入る一方で理論原価に対応項目が無い</b>ため構造的に高めに出ます（全売上ベースだと実≒理論）。差額は純粋な仕入ロスではなく原価管理の目安です。<br />※「利益リカバリー余地」は3レバー上限の理論和。下の「利益改善ポテンシャル」や「粗利率リカバリー試算」と<b>同じ利益源を別角度で見ているため合算できません</b>。</div>
       </div>
 
       <div className="card">
@@ -87,7 +87,7 @@ export default function ExecDashboard() {
             ))}
           </tbody></table>
         </div>
-        <div className="roi-note">※ 各店の最優先ドライバー実行時の年間利益改善の見込み合計。内訳は「利益ドライバー統合診断」で。</div>
+        <div className="roi-note">※ 各店の最優先ドライバー実行時の年間利益改善の見込み合計（理論原価ベース・上限の目安）。内訳は「利益ドライバー統合診断」で。上の「利益リカバリー余地」等とは算定基準が異なり合算不可。</div>
       </div>
 
       <div className="card">

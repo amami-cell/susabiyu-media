@@ -32,7 +32,8 @@ export function buildBuyConcentration(): BcResult {
   const rows: BcRow[] = pc.rows.filter((p) => p.cats.length > 0).map((p) => {
     const hhi = Math.round(p.cats.reduce((a, c) => a + Math.pow(c.share, 2), 0)); // share は % なので (%)^2 の和 ≒ HHI(0-10000)
     const top3Share = r1(p.cats.slice(0, 3).reduce((a, c) => a + c.share, 0));
-    const level: "high" | "mid" | "low" = hhi >= 2500 ? "high" : hhi >= 1500 ? "mid" : "low";
+    // 当データの実測レンジ（最大≒2435・平均≒1648）に合わせた3段階。2500固定だと該当店ゼロの死に分類になるため実効化。
+    const level: "high" | "mid" | "low" = hhi >= 2000 ? "high" : hhi >= 1500 ? "mid" : "low";
     return {
       cd: p.cd, name: p.name, ini: p.ini,
       purchase: p.actualCost ?? 0, catCount: p.cats.length,

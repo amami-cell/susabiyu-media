@@ -38,7 +38,7 @@ export default function CostAlert() {
           <div className="roi-sum-c"><div className="roi-sum-v">{r.stores.filter((s) => s.flagCount > 0).length}</div><div className="roi-sum-k">該当店舗</div></div>
           <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }}>{man(r.totImpact)}</div><div className="roi-sum-k">異常月の影響額 合計</div></div>
         </div>
-        <div className="roi-note" style={{ marginTop: 8 }}>※ 影響額＝（乖離pt÷100）×その月の売上。基準より高い月だけを計上した概算（全社{man(r.totImpact)}）。基準は各店の月次実原価率の中央値。</div>
+        <div className="roi-note" style={{ marginTop: 8 }}>※ 影響額＝（乖離pt÷100）×その月の売上。基準より高い月だけを計上した概算（全社{man(r.totImpact)}）。基準は各店の月次実原価率の中央値。<br />※ これは<b>基準乖離の目安であって損失額でも回収可能額でもありません</b>。年末・宴会期の酒類まとめ仕入がある月は「急騰」と出やすい（飲放仕入は実原価率を押し上げるため）点に注意してください。</div>
       </div>
 
       <div className="card">

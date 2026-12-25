@@ -47,7 +47,9 @@ export function buildEffQuad(): EqResult {
     periodLabel: pc.periodLabel,
     medCost: Math.round(medCost * 10) / 10, medJi: Math.round(medJi),
     rows, counts,
-    xMin: Math.min(...xs), xMax: Math.max(...xs), yMin: Math.min(...ys), yMax: Math.max(...ys),
+    // 空（実原価と人時の両データを持つ店が0）のときに Infinity/NaN にしないガード
+    xMin: xs.length ? Math.min(...xs) : 0, xMax: xs.length ? Math.max(...xs) : 0,
+    yMin: ys.length ? Math.min(...ys) : 0, yMax: ys.length ? Math.max(...ys) : 0,
   };
   return _cache;
 }

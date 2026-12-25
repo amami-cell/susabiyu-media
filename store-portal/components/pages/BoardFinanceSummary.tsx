@@ -30,8 +30,13 @@ export default function BoardFinanceSummary() {
           {tile("全社 実原価率", `${pc.totals.actualRate}%`, pc.totals.gapRate > 0 ? "var(--warn)" : "var(--ok)")}
           {tile("理論原価率", `${pc.totals.theoRate}%`, "var(--blue)")}
           {tile("全社 実FL率", `${rf.avgRealFl}%`, rf.avgRealFl >= 60 ? "var(--warn)" : "var(--ok)")}
-          {tile("実−理論 差額(年)", `${pc.totals.gapYen >= 0 ? "+" : "▲"}${man(Math.abs(pc.totals.gapYen))}`, pc.totals.gapYen > 0 ? "var(--crit)" : "var(--ok)")}
+          {tile("実−理論 差額(年)", `${pc.totals.gapYen >= 0 ? "+" : "▲"}${man(Math.abs(pc.totals.gapYen))}`, pc.totals.gapYen > 0 ? "var(--warn)" : "var(--ok)")}
           {tile("利益リカバリー余地", `＋${oku(pr.totAll)}`, "var(--ok)")}
+        </div>
+        <div className="roi-note" style={{ marginTop: 8 }}>
+          ※ イニシエート{pc.totals.stores}店ベース（下の利益ブリッジ{pb.storeCount}店とは母集団が異なり同一視不可）。
+          実原価率・実FL・差額は飲み放題／お通し等（原価率0計上）の酒類仕入が分子に入るため構造的に高めで、全売上ベースだと実≒理論。<b>差額は純粋な仕入ロスではなく原価管理の目安</b>。
+          「利益リカバリー余地」は原価・人件費・売上3レバー上限の理論和で、他のリカバリー試算と合算不可。
         </div>
       </div>
 

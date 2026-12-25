@@ -50,7 +50,7 @@ export function buildRampUp(): RuResult {
     const openedMid = isNew2026 || openMonth >= 2;
     if (!openedMid) continue;
 
-    const months: RuMonth[] = y26.sort((a, b) => a.m - b.m).map((r) => ({ m: r.m, sales: r.sales, profit: r.profit, active: r.sales > 0 }));
+    const months: RuMonth[] = [...y26].sort((a, b) => a.m - b.m).map((r) => ({ m: r.m, sales: r.sales, profit: r.profit, active: r.sales > 0 }));
     const firstSales = active[0].sales;
     const recent = active.slice(-3);
     const recentAvg = recent.reduce((a, r) => a + r.sales, 0) / recent.length;

@@ -5,7 +5,6 @@ import { buildActionBoard, type AbLever } from "@/lib/actionBoard";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
-const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const LV: AbLever[] = ["原価", "人件費", "売上", "販管費"];
 const LV_COLOR: Record<AbLever, string> = { "原価": "var(--warn)", "人件費": "var(--purple)", "売上": "var(--blue)", "販管費": "var(--crit)" };
 const go = (page: string) => { location.hash = page; };
@@ -27,7 +26,7 @@ export default function ActionBoard() {
         <h2>全店 最優先アクション一覧（実行ボード）</h2>
         <span className="sp">
           各診断（統合利益リカバリー・SGA診断・実FL・原価アラート）を横断し、店ごとの<b>「まずやる1つ」</b>を
-          想定効果額・担当付きで優先順位化。上位×担当で着手すると全社インパクトが最大化（全{r.rows.length}件・合計 ＋{oku(r.totAmount)}円）。
+          想定効果額・担当付きで優先順位化。上位×担当で着手すると全社インパクトが最大化（全{r.rows.length}件）。
         </span>
         <span className="exp-bar" style={{ marginLeft: "auto" }}>
           <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
@@ -41,7 +40,10 @@ export default function ActionBoard() {
             <div className="roi-sum-c" key={lv}><div className="roi-sum-v" style={{ color: LV_COLOR[lv] }}>＋{man(r.byLever[lv].amount)}</div><div className="roi-sum-k">{lv}（{r.byLever[lv].count}店）</div></div>
           ))}
         </div>
-        <div className="roi-note" style={{ marginTop: 8 }}>※ 主打ち手＝各店で最大効果のレバー。原価・人件費・売上は統合利益リカバリー、販管費はSGA診断の増加額を採用。担当は本部/店長の一次窓口の目安。</div>
+        <div className="roi-note" style={{ marginTop: 8 }}>
+          ※ 主打ち手＝各店で最大効果のレバー。<b>原価・人件費・売上</b>は統合利益リカバリー（ベスト水準までの改善<b>余地</b>＝機会）、<b>販管費</b>はSGA診断の<b>前年増加額</b>（＝悪化実績。戻せる上限であって確定の削減可能額ではない）。
+          <b>基準が異なるため4レバーの金額は単純合算しないでください</b>（販管費は実データ上66店で全体の約8割を占め、売上回復や実仕入のあるイニシエート店以外は販管費しか選べない構造的偏りがあります）。原価・人件費は実仕入ベースで飲放の酒類仕入を含み高め。担当は本部/店長の一次窓口の目安。
+        </div>
       </div>
 
       <div className="card">

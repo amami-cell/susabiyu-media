@@ -5,6 +5,8 @@
 //   差（棚卸ロス・歩留まり）= 実原価 − 理論原価。実原価率 − 理論原価率 でも把握する。
 //     正の差 = 理論より多く仕入れている（棚卸増・ロス・歩留まり悪化・値入れ違い・Infomart外取引の少なさ 等）
 //   ※ 仕入≠売上原価（期末棚卸の増減・Infomart未経由の現金仕入は含まれない）。差は「原価管理の指標」であり厳密な会計ロスではない点に注意。
+//   ※ 分子・分母の非対称：分母(sales/theoCost)は原価率0計上カテゴリ（飲放/お通し）を除外するが、分子(実仕入)はそれら向けの酒類仕入も含む。
+//      このため actualRate/gapYen/gapRate は構造的に上方バイアス（全売上ベースだと実≒理論）。純ロスではなく原価管理の目安。UI側で明示すること。
 import INFOMART from "./infomartData.json";
 import { ABC_REAL } from "./abcReal";
 import { FW_STORES } from "./fwStores";

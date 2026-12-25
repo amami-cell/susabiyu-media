@@ -28,7 +28,7 @@ export default function BoardPack() {
       <ActionSheet embedded defaultMode="all" />
 
       <div className="card no-print" style={{ background: "transparent", border: "1px dashed var(--card-bd)" }}>
-        <div className="tr-note" style={{ marginTop: 0 }}>※ 上から順に、月次経営レポート1枚 → 全イニシ店のアクションシート（1店1ページ）が続きます。「一括印刷／PDF」で会議配布用に通し印刷できます（画面の操作UIは印刷されません）。数値は現在の確定データに基づきます。</div>
+        <div className="tr-note" style={{ marginTop: 0 }}>※ 上から順に、月次経営レポート1枚 → 全イニシ店のアクションシート（1店1ページ）が続きます。「一括印刷／PDF」で会議配布用に通し印刷できます（画面の操作UIは印刷されません）。数値は<b>確定実績（P&L・Infomart実仕入）と試算（改善余地）</b>を含みます。余地・リカバリー系は上限の目安で、ページ間で算定基準が異なるため合算できません。</div>
       </div>
     </div>
   );

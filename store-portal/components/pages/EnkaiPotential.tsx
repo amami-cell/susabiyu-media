@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildEnkaiPotential } from "@/lib/enkaiPotential";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 
@@ -19,6 +20,11 @@ export default function EnkaiPotential() {
 
   const targets = r.rows.filter((x) => x.potential > 0);
   const maxPot = Math.max(1, ...targets.map((x) => x.potential));
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, type: (x) => x.type, total: (x) => x.total, enkaiSales: (x) => x.enkaiSales,
+    enkaiShare: (x) => x.enkaiShare, peerShare: (x) => x.peerShare, potential: (x) => x.potential,
+    yoyKyaku: (x) => x.yoyKyaku ?? -Infinity,
+  }, { text: (x) => x.name });
 
   return (
     <div className="pg">
@@ -48,22 +54,23 @@ export default function EnkaiPotential() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🍻</span>送客優先ランキング（底上げ余地 大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="宴会ポテンシャル（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }}>業態</th>
-                <th>総売上</th>
-                <th>現宴会売上</th>
-                <th>宴会構成比</th>
-                <th>業態中央値</th>
-                <th>底上げ余地</th>
-                <th>客数前年比</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="業態" k="type" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }} />
+                <ThSort label="総売上" k="total" sort={sort} toggle={toggle} />
+                <ThSort label="現宴会売上" k="enkaiSales" sort={sort} toggle={toggle} />
+                <ThSort label="宴会構成比" k="enkaiShare" sort={sort} toggle={toggle} />
+                <ThSort label="業態中央値" k="peerShare" sort={sort} toggle={toggle} />
+                <ThSort label="底上げ余地" k="potential" sort={sort} toggle={toggle} />
+                <ThSort label="客数前年比" k="yoyKyaku" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   <td className="muted" style={{ textAlign: "left", fontSize: 11.5 }}>{x.type}</td>

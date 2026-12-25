@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildProfitDriver, type DriverKey } from "@/lib/profitDriver";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -12,6 +13,9 @@ const DCOLOR: Record<DriverKey, string> = { cost: "var(--warn)", labor: "var(--b
 
 export default function ProfitDriver() {
   const r = useMemo(() => buildProfitDriver(), []);
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, opRate: (s) => s.opRate, impact: (s) => s.top.impact,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "営業利益率%", "最優先ドライバー", "改善ポテンシャル(円)", "アクション"];
@@ -53,16 +57,20 @@ export default function ProfitDriver() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🎯</span>店舗別 最優先ドライバー（改善ポテンシャル順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別利益ドライバー（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>営業利益率</th><th>最優先</th><th>改善ポテンシャル</th><th style={{ textAlign: "left", minWidth: 280 }}>打ち手</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="営業利益率" k="opRate" sort={sort} toggle={toggle} />
+                <th>最優先</th>
+                <ThSort label="改善ポテンシャル" k="impact" sort={sort} toggle={toggle} />
+                <th style={{ textAlign: "left", minWidth: 280 }}>打ち手</th>
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num" style={{ color: s.opRate >= 0 ? "var(--fg)" : "var(--crit)" }}>{s.opRate}%</td>

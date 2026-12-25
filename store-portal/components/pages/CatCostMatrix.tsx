@@ -5,12 +5,16 @@ import { buildCatCostMatrix } from "@/lib/catCostMatrix";
 import { CM_CATS, CM_CAT_JP, type CmCat } from "@/lib/catmix";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 
 export default function CatCostMatrix() {
   const r = useMemo(() => buildCatCostMatrix(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "costbench"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, totalGain: (x) => x.totalGain,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", ...CM_CATS.flatMap((c) => [CM_CAT_JP[c] + "原価率", CM_CAT_JP[c] + "是正余地"]), "是正余地合計"];
@@ -53,17 +57,18 @@ export default function CatCostMatrix() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🔥</span>店×カテゴリ 原価率ヒートマップ（是正余地 大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="カテゴリ別原価率マトリクス（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
                 {CM_CATS.map((c) => <th key={c} style={{ minWidth: 72 }}>{CM_CAT_JP[c]}<small>中央{r.catStats[c].median.toFixed(0)}%</small></th>)}
-                <th>是正余地<small>合計</small></th>
+                <ThSort label="是正余地 合計" k="totalGain" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd ?? x.name}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   {CM_CATS.map((c) => {

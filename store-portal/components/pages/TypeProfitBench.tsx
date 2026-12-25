@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildTypeProfitBench } from "@/lib/typeProfitBench";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const yen = (n: number) => (n > 0 ? "¥" + Math.round(n).toLocaleString() : "–");
 const pct = (n: number) => n + "%";
@@ -11,6 +12,16 @@ const diff1 = (n: number) => (n > 0 ? "+" : "") + n;
 
 export default function TypeProfitBench() {
   const r = useMemo(() => buildTypeProfitBench(), []);
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name,
+    type: (s) => s.type,
+    flRate: (s) => s.flRate,
+    flVsType: (s) => s.flVsType,
+    opRate: (s) => s.opRate,
+    opVsType: (s) => s.opVsType,
+    jiUriage: (s) => s.jiUriage,
+    tanka: (s) => s.tanka,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "業態", "原価率%", "人件費率%", "FL率%", "業態平均FL差", "利益率%", "業態平均利益差", "人時売上高", "客単価"];
@@ -62,16 +73,17 @@ export default function TypeProfitBench() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別（業態内の立ち位置）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別業態内比較（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>業態</th><th>FL率</th><th>業態差</th><th>利益率</th><th>業態差</th><th>人時売上高</th><th>客単価</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="業態" k="type" sort={sort} toggle={toggle} /><ThSort label="FL率" k="flRate" sort={sort} toggle={toggle} /><ThSort label="業態差" k="flVsType" sort={sort} toggle={toggle} /><ThSort label="利益率" k="opRate" sort={sort} toggle={toggle} /><ThSort label="業態差" k="opVsType" sort={sort} toggle={toggle} /><ThSort label="人時売上高" k="jiUriage" sort={sort} toggle={toggle} /><ThSort label="客単価" k="tanka" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="muted" style={{ fontSize: 12 }}>{s.type.replace("型", "")}</td>

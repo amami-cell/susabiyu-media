@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildGrossBridge } from "@/lib/grossBridge";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const sgn = (n: number) => (n >= 0 ? "+" : "−") + man(Math.abs(n));
@@ -11,6 +12,10 @@ const sgn = (n: number) => (n >= 0 ? "+" : "−") + man(Math.abs(n));
 export default function GrossBridge() {
   const r = useMemo(() => buildGrossBridge(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "kpitree"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (x) => x.name, kFactor: (x) => x.kFactor, tFactor: (x) => x.tFactor,
+    cFactor: (x) => x.cFactor, delta: (x) => x.delta,
+  }, { text: (x) => x.name });
 
   // ウォーターフォール段：前年粗利 → +客数 → +客単価 → +原価率 → 今年粗利
   const steps = [
@@ -79,11 +84,12 @@ export default function GrossBridge() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏪</span>店舗別 粗利前年差の寄与（マイナス大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 粗利寄与（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
-            <thead><tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>客数要因</th><th>客単価要因</th><th>原価率要因</th><th>粗利前年差</th></tr></thead>
+            <thead><tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><ThSort label="客数要因" k="kFactor" sort={sort} toggle={toggle} /><ThSort label="客単価要因" k="tFactor" sort={sort} toggle={toggle} /><ThSort label="原価率要因" k="cFactor" sort={sort} toggle={toggle} /><ThSort label="粗利前年差" k="delta" sort={sort} toggle={toggle} /></tr></thead>
             <tbody>
-              {r.stores.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd ?? x.name}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   <td className="num" style={{ color: x.kFactor >= 0 ? "var(--ok)" : "var(--crit)" }}>{sgn(x.kFactor)}</td>

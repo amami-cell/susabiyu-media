@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildNetReserve, type NrRow } from "@/lib/netReserve";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const num = (n: number) => Math.round(n).toLocaleString();
@@ -18,6 +19,10 @@ export default function NetReserve() {
   const [iniOnly, setIniOnly] = useState(true);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "dossier"; };
   const rows = iniOnly ? r.rows.filter((x) => x.ini) : r.rows;
+  const { q, setQ, sort, toggle, view } = useTableSort(rows, {
+    name: (x) => x.name, kakeN: (x) => x.kakeN, kakeS: (x) => x.kakeS, allS: (x) => x.allS,
+    netShare: (x) => x.netShare ?? -1, perGroup: (x) => x.perGroup ?? -1,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "ネット予約組数", "客数", "会計額", "会計全体", "構成比%", "1組あたり", "活用度"];
@@ -56,16 +61,22 @@ export default function NetReserve() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">📱</span>ネット予約 活用度ランキング（構成比 高い順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="ネット予約活用度（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>予約組数</th><th>会計額</th><th>会計全体</th><th>構成比</th><th>1組あたり</th><th>活用度</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="予約組数" k="kakeN" sort={sort} toggle={toggle} />
+                <ThSort label="会計額" k="kakeS" sort={sort} toggle={toggle} />
+                <ThSort label="会計全体" k="allS" sort={sort} toggle={toggle} />
+                <ThSort label="構成比" k="netShare" sort={sort} toggle={toggle} />
+                <ThSort label="1組あたり" k="perGroup" sort={sort} toggle={toggle} />
+                <th>活用度</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button>{!x.ini && <span className="muted" style={{ fontSize: 10, marginLeft: 4 }}>G</span>}</td>
                   <td className="num muted">{num(x.kakeN)}</td>

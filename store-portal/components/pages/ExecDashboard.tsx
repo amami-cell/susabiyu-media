@@ -7,6 +7,7 @@ import { buildRealFl } from "@/lib/realFl";
 import { buildProfitRecovery } from "@/lib/profitRecovery";
 import { printPage } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const toneColor: Record<string, string> = { ok: "var(--ok)", warn: "var(--warn)", crit: "var(--crit)", fg: "var(--fg)" };
@@ -18,6 +19,9 @@ export default function ExecDashboard() {
   const rf = useMemo(() => buildRealFl(), []);
   const pr = useMemo(() => buildProfitRecovery(), []);
   const driverMax = Math.max(1, ...r.driverTotals.map((d) => d.total));
+  const { q, setQ, sort, toggle, view } = useTableSort(r.alerts, {
+    name: (a) => a.name, reason: (a) => a.reason,
+  }, { text: (a) => a.name });
 
   return (
     <div className="pg">
@@ -93,11 +97,12 @@ export default function ExecDashboard() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🚨</span>本部が今見るべき店</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.alerts.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="重点店（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
-            <thead><tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>区分</th><th style={{ textAlign: "left" }}>状況</th><th>詳細へ</th></tr></thead>
+            <thead><tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><ThSort label="区分" k="reason" sort={sort} toggle={toggle} /><th style={{ textAlign: "left" }}>状況</th><th>詳細へ</th></tr></thead>
             <tbody>
-              {r.alerts.map((a) => (
+              {view.map((a) => (
                 <tr key={a.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={a.cd} name={a.name} /></td>
                   <td className="num"><span className="roi-pill" style={{ color: a.reason === "赤字" ? "var(--crit)" : a.reason === "失速" ? "var(--warn)" : "var(--blue)", borderColor: a.reason === "赤字" ? "var(--crit)" : a.reason === "失速" ? "var(--warn)" : "var(--blue)" }}>{a.reason}</span></td>

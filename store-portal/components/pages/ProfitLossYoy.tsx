@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildProfitLossYoy } from "@/lib/profitLossYoy";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => (n < 0 ? "▲" : "") + Math.round(Math.abs(n) / 1e4).toLocaleString() + "万";
@@ -14,6 +15,16 @@ const ptStr = (v: number) => (v > 0 ? "+" : "") + v + "pt";
 export default function ProfitLossYoy() {
   const r = useMemo(() => buildProfitLossYoy(), []);
   const t = r.totals;
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name,
+    salesYoy: (s) => s.salesYoy ?? 0,
+    flRate26: (s) => s.flRate26,
+    flPt: (s) => s.flPt,
+    opRate26: (s) => s.opRate26,
+    opPt: (s) => s.opPt,
+    opProfit26: (s) => s.opProfit26,
+    opYoy: (s) => s.opYoy ?? 0,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "売上26", "売上前年比%", "FL率26%", "FL前年差pt", "利益率26%", "利益率前年差pt", "店舗利益26", "利益前年比%"];
@@ -54,16 +65,17 @@ export default function ProfitLossYoy() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">📉</span>店舗別 前年比（利益率 悪化 上位）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別前年比（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>売上前年比</th><th>FL率26</th><th>FL前年差</th><th>利益率26</th><th>利益率前年差</th><th>店舗利益26</th><th>利益前年比</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="売上前年比" k="salesYoy" sort={sort} toggle={toggle} /><ThSort label="FL率26" k="flRate26" sort={sort} toggle={toggle} /><ThSort label="FL前年差" k="flPt" sort={sort} toggle={toggle} /><ThSort label="利益率26" k="opRate26" sort={sort} toggle={toggle} /><ThSort label="利益率前年差" k="opPt" sort={sort} toggle={toggle} /><ThSort label="店舗利益26" k="opProfit26" sort={sort} toggle={toggle} /><ThSort label="利益前年比" k="opYoy" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num" style={{ color: yoyCol(s.salesYoy) }}>{s.salesYoy ?? "–"}%</td>

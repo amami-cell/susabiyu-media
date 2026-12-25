@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { StoreName } from "../StoreName";
 import { buildActionBoard, type AbLever } from "@/lib/actionBoard";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const LV: AbLever[] = ["原価", "人件費", "売上", "販管費"];
@@ -14,6 +15,9 @@ export default function ActionBoard() {
   const r = useMemo(() => buildActionBoard(), []);
   const [filter, setFilter] = useState<AbLever | "all">("all");
   const rows = filter === "all" ? r.rows : r.rows.filter((x) => x.lever === filter);
+  const { q, setQ, sort, toggle, view } = useTableSort(rows, {
+    name: (s) => s.name, lever: (s) => s.lever, amount: (s) => s.amount, owner: (s) => s.owner,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["順位", "店舗", "イニ", "主打ち手", "想定効果", "担当", "アクション", "補足"];
@@ -57,13 +61,14 @@ export default function ActionBoard() {
             ))}
           </span>
         </div>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="実行リスト（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
-              <tr><th className="rowh" style={{ textAlign: "left" }}>#</th><th style={{ textAlign: "left" }}>店舗</th><th>主打ち手</th><th>想定効果</th><th style={{ textAlign: "left" }}>担当</th><th style={{ textAlign: "left" }}>アクション</th><th style={{ textAlign: "left" }}>補足</th><th>詳細</th></tr>
+              <tr><th className="rowh" style={{ textAlign: "left" }}>#</th><ThSort label="店舗" k="name" sort={sort} toggle={toggle} style={{ textAlign: "left" }} /><ThSort label="主打ち手" k="lever" sort={sort} toggle={toggle} /><ThSort label="想定効果" k="amount" sort={sort} toggle={toggle} /><ThSort label="担当" k="owner" sort={sort} toggle={toggle} style={{ textAlign: "left" }} /><th style={{ textAlign: "left" }}>アクション</th><th style={{ textAlign: "left" }}>補足</th><th>詳細</th></tr>
             </thead>
             <tbody>
-              {rows.map((s, i) => (
+              {view.map((s, i) => (
                 <tr key={s.cd + s.lever}>
                   <td className="rowh num" style={{ textAlign: "left" }}>{i + 1}</td>
                   <td style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>

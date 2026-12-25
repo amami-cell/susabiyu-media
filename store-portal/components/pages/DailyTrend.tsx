@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildDailyTrend } from "@/lib/dailyTrend";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const yoyCol = (v: number | null) => (v == null ? "var(--muted)" : v >= 100 ? "var(--ok)" : v >= 90 ? "var(--warn)" : "var(--crit)");
@@ -11,6 +12,11 @@ const yoyCol = (v: number | null) => (v == null ? "var(--muted)" : v >= 100 ? "v
 export default function DailyTrend() {
   const r = useMemo(() => buildDailyTrend(), []);
   const maxDow = Math.max(1, ...r.companyDow.map((d) => d.avg));
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, openDays: (s) => s.openDays, avgDaily: (s) => s.avgDaily,
+    lowCount: (s) => s.lowCount, highCount: (s) => s.highCount, closedCount: (s) => s.closedCount,
+    yoy: (s) => s.yoy ?? -Infinity,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "営業日", "中央値日商", "急落日数", "急増日数", "休業日数", "前年比%"];
@@ -87,11 +93,12 @@ export default function DailyTrend() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別 異常日・前年比（急落日が多い順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別異常日（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
-            <thead><tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>営業日</th><th>中央値日商</th><th>急落日</th><th>急増日</th><th>休業日</th><th>前年比</th></tr></thead>
+            <thead><tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><ThSort label="営業日" k="openDays" sort={sort} toggle={toggle} /><ThSort label="中央値日商" k="avgDaily" sort={sort} toggle={toggle} /><ThSort label="急落日" k="lowCount" sort={sort} toggle={toggle} /><ThSort label="急増日" k="highCount" sort={sort} toggle={toggle} /><ThSort label="休業日" k="closedCount" sort={sort} toggle={toggle} /><ThSort label="前年比" k="yoy" sort={sort} toggle={toggle} /></tr></thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{s.openDays}</td>

@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildBuySalesLink } from "@/lib/buySalesLink";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 export default function BuySalesLink() {
   const r = useMemo(() => buildBuySalesLink(), []);
@@ -15,6 +16,10 @@ export default function BuySalesLink() {
   };
 
   const scoreColor = (v: number) => (v < 50 ? "var(--crit)" : v < 65 ? "var(--warn)" : "var(--ok)");
+
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (s) => s.name, nMonths: (s) => s.nMonths, corr: (s) => s.corr, overCount: (s) => s.overMonths.length,
+  }, { text: (s) => s.name });
 
   return (
     <div className="pg">
@@ -44,16 +49,17 @@ export default function BuySalesLink() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🔗</span>連動スコア（低い順＝要注意）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="仕入売上連動スコア（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>月数</th><th>相関</th><th style={{ minWidth: 110 }}>連動スコア</th><th>先行月</th><th style={{ textAlign: "left", minWidth: 180 }}>仕入先行の月（仕入−売上 指数pt）</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="月数" k="nMonths" sort={sort} toggle={toggle} /><ThSort label="相関" k="corr" sort={sort} toggle={toggle} /><th style={{ minWidth: 110 }}>連動スコア</th><ThSort label="先行月" k="overCount" sort={sort} toggle={toggle} /><th style={{ textAlign: "left", minWidth: 180 }}>仕入先行の月（仕入−売上 指数pt）</th>
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num muted">{s.nMonths}</td>

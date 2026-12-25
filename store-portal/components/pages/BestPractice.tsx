@@ -4,12 +4,17 @@ import { Icon } from "../Icon";
 import { buildBestPractice } from "@/lib/bestPractice";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 
 export default function BestPractice() {
   const r = useMemo(() => buildBestPractice(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "dossier"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, salesPretax: (x) => x.salesPretax, costRate: (x) => x.costRate ?? -Infinity, costGain: (x) => x.costGain,
+    discRate: (x) => x.discRate ?? -Infinity, discGain: (x) => x.discGain, yoyKyaku: (x) => x.yoyKyaku ?? -Infinity, totalGain: (x) => x.totalGain,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "税抜売上", "原価率%", "原価目標%", "原価改善額", "値引き率%", "値引き目標%", "値引き改善額", "客数前年比%", "対ベストpt", "合計ポテンシャル"];
@@ -45,22 +50,23 @@ export default function BestPractice() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">📈</span>店舗別 改善ポテンシャル（大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 改善ポテンシャル（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>税抜売上</th>
-                <th>原価率<small>→{r.targets.cost.toFixed(1)}%</small></th>
-                <th>原価改善</th>
-                <th>値引き率<small>→{r.targets.disc.toFixed(2)}%</small></th>
-                <th>値引き改善</th>
-                <th>客数前年比<small>対ベスト</small></th>
-                <th>合計<small>ポテンシャル</small></th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="税抜売上" k="salesPretax" sort={sort} toggle={toggle} />
+                <ThSort label={`原価率 →${r.targets.cost.toFixed(1)}%`} k="costRate" sort={sort} toggle={toggle} />
+                <ThSort label="原価改善" k="costGain" sort={sort} toggle={toggle} />
+                <ThSort label={`値引き率 →${r.targets.disc.toFixed(2)}%`} k="discRate" sort={sort} toggle={toggle} />
+                <ThSort label="値引き改善" k="discGain" sort={sort} toggle={toggle} />
+                <ThSort label="客数前年比 対ベスト" k="yoyKyaku" sort={sort} toggle={toggle} />
+                <ThSort label="合計 ポテンシャル" k="totalGain" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   <td className="num muted">{man(x.salesPretax)}</td>

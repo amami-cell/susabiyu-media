@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildFlDecomp } from "@/lib/flDecomp";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const pt = (v: number) => (v > 0 ? "+" : "") + v + "pt";
 const CAUSE: Record<string, string> = { "原価": "var(--warn)", "人件費": "var(--blue)", "両方": "var(--crit)", "改善": "var(--ok)" };
@@ -11,6 +12,10 @@ const CAUSE: Record<string, string> = { "原価": "var(--warn)", "人件費": "v
 export default function FlDecomp() {
   const r = useMemo(() => buildFlDecomp(), []);
   const t = r.totals;
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, flRate26: (s) => s.flRate26, flPt: (s) => s.flPt,
+    costPt: (s) => s.costPt, laborPt: (s) => s.laborPt, cause: (s) => s.cause,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "FL率26%", "FL前年差pt", "原価差pt", "人件費差pt", "主因"];
@@ -51,16 +56,17 @@ export default function FlDecomp() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🔎</span>店舗別 FL要因分解（悪化が大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="FL要因分解（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>FL率26</th><th>FL前年差</th><th>原価差</th><th>人件費差</th><th>主因</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="FL率26" k="flRate26" sort={sort} toggle={toggle} /><ThSort label="FL前年差" k="flPt" sort={sort} toggle={toggle} /><ThSort label="原価差" k="costPt" sort={sort} toggle={toggle} /><ThSort label="人件費差" k="laborPt" sort={sort} toggle={toggle} /><ThSort label="主因" k="cause" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{s.flRate26}%</td>

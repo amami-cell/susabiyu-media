@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildOtoshiPen, otoshiUplift } from "@/lib/otoshiPen";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const num = (n: number) => Math.round(n).toLocaleString();
@@ -17,6 +18,9 @@ export default function OtoshiPen() {
   const rows = useMemo(() => r.rows.map((x) => ({ ...x, uplift: otoshiUplift(x, target, unit) })), [r, target, unit]);
   const totalUplift = rows.reduce((s, x) => s + x.uplift, 0);
   const belowCount = rows.filter((x) => x.pen < target).length;
+  const { q, setQ, sort, toggle, view } = useTableSort(rows, {
+    name: (x) => x.name, otoshi: (x) => x.otoshi, kyaku: (x) => x.kyaku, pen: (x) => x.pen, uplift: (x) => x.uplift,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "お通し提供数", "客数", "浸透率%", `目標${target}%まで上乗せ(¥${unit})`];
@@ -60,11 +64,18 @@ export default function OtoshiPen() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🥢</span>お通し浸透率ランキング（低い順＝付与漏れ）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="お通し浸透率（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
-            <thead><tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>お通し提供数</th><th>客数</th><th>浸透率</th><th>上乗せ余地</th></tr></thead>
+            <thead><tr>
+              <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+              <ThSort label="お通し提供数" k="otoshi" sort={sort} toggle={toggle} />
+              <ThSort label="客数" k="kyaku" sort={sort} toggle={toggle} />
+              <ThSort label="浸透率" k="pen" sort={sort} toggle={toggle} />
+              <ThSort label="上乗せ余地" k="uplift" sort={sort} toggle={toggle} />
+            </tr></thead>
             <tbody>
-              {rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   <td className="num muted">{num(x.otoshi)}</td>

@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildLaborMetrics } from "@/lib/laborMetrics";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -12,6 +13,10 @@ const h = (n: number) => Math.round(n).toLocaleString() + "h";
 export default function LaborFl() {
   const r = useMemo(() => buildLaborMetrics(), []);
   const t = r.totals;
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, jiUriage: (s) => s.jiUriage, laborRate: (s) => s.laborRate,
+    roudouBunpai: (s) => s.roudouBunpai, jiSeisan: (s) => s.jiSeisan, hours: (s) => s.hours, flRate: (s) => s.flRate,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "売上税抜", "人件費", "人件費率%", "総人時h", "人時売上高", "人時生産性", "労働分配率%", "FL率%"];
@@ -53,16 +58,23 @@ export default function LaborFl() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">⏱️</span>店舗別 労働生産性（人時売上高順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別労働生産性（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th style={{ minWidth: 140 }}>人時売上高</th><th>人時売上高</th><th>人件費率</th><th>労働分配率</th><th>人時生産性</th><th>総人時</th><th>FL率</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <th style={{ minWidth: 140 }}>人時売上高</th>
+                <ThSort label="人時売上高" k="jiUriage" sort={sort} toggle={toggle} />
+                <ThSort label="人件費率" k="laborRate" sort={sort} toggle={toggle} />
+                <ThSort label="労働分配率" k="roudouBunpai" sort={sort} toggle={toggle} />
+                <ThSort label="人時生産性" k="jiSeisan" sort={sort} toggle={toggle} />
+                <ThSort label="総人時" k="hours" sort={sort} toggle={toggle} />
+                <ThSort label="FL率" k="flRate" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td>

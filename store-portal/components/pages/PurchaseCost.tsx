@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { buildPurchaseCost, type PcMonth } from "@/lib/purchaseCost";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -53,6 +54,16 @@ export default function PurchaseCost() {
   const t = r.totals;
   const [selCd, setSelCd] = useState<string>(r.rows[0]?.cd ?? "");
   const sel = r.rows.find((s) => s.cd === selCd) ?? r.rows[0];
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (s) => s.name,
+    sales: (s) => s.sales,
+    theoRate: (s) => s.theoRate,
+    actualRate: (s) => s.actualRate,
+    gapRate: (s) => s.gapRate,
+    theoCost: (s) => s.theoCost,
+    actualCost: (s) => s.actualCost,
+    gapYen: (s) => s.gapYen,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "税抜売上", "理論原価率%", "実原価率%", "差pt", "理論原価", "実仕入(Infomart)", "差額(実-理論)"];
@@ -136,16 +147,17 @@ export default function PurchaseCost() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">⚖️</span>店舗別 実原価 vs 理論原価（差額の大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 実原価vs理論原価（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>税抜売上</th><th>理論原価率</th><th>実原価率</th><th style={{ minWidth: 120 }}>原価率比較</th><th>差(pt)</th><th>理論原価</th><th>実仕入</th><th>差額</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="税抜売上" k="sales" sort={sort} toggle={toggle} /><ThSort label="理論原価率" k="theoRate" sort={sort} toggle={toggle} /><ThSort label="実原価率" k="actualRate" sort={sort} toggle={toggle} /><th style={{ minWidth: 120 }}>原価率比較</th><ThSort label="差(pt)" k="gapRate" sort={sort} toggle={toggle} /><ThSort label="理論原価" k="theoCost" sort={sort} toggle={toggle} /><ThSort label="実仕入" k="actualCost" sort={sort} toggle={toggle} /><ThSort label="差額" k="gapYen" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((s) => {
+              {view.map((s) => {
                 const mx = Math.max(s.theoRate, s.actualRate, 1);
                 const on = s.cd === selCd;
                 return (

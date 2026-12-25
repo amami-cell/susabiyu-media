@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { StoreName } from "../StoreName";
 import { buildCostAlert } from "@/lib/costAlert";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const SEV: Record<string, string> = { crit: "var(--crit)", warn: "var(--warn)", ok: "var(--surface2)" };
@@ -11,6 +12,9 @@ const SEV: Record<string, string> = { crit: "var(--crit)", warn: "var(--warn)", 
 export default function CostAlert() {
   const r = useMemo(() => buildCostAlert(), []);
   const allMonths = Array.from({ length: 11 }, (_, i) => i + 1);
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, base: (s) => s.base,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "月", "実原価率%", "基準%", "乖離pt", "深刻度", "影響額"];
@@ -44,13 +48,14 @@ export default function CostAlert() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🌡️</span>店舗別 月次ヒートマップ（基準比の乖離）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="月次原価率ヒートマップ（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
-              <tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>基準</th>{allMonths.map((m) => <th key={m}>{m}月</th>)}</tr>
+              <tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><ThSort label="基準" k="base" sort={sort} toggle={toggle} />{allMonths.map((m) => <th key={m}>{m}月</th>)}</tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num muted">{s.base}%</td>

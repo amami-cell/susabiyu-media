@@ -6,6 +6,7 @@ import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
 import type { Task } from "@/lib/types";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 
@@ -21,6 +22,9 @@ export default function ActionPlan() {
     create("tasks", { id: a.id, title: a.title, assignee: "本部販促", due: "", status: "未着手", priority: a.conf === "高" ? "高" : "中" } as Task);
   };
   const top = r.items.slice(0, 40);
+  const { q, setQ, sort, toggle, view } = useTableSort(top, {
+    name: (a) => a.store, conf: (a) => a.conf, amount: (a) => a.amount,
+  }, { text: (a) => a.store });
   const pending = top.filter((a) => !taskIds.has(a.id));
   const makeAll = () => pending.forEach(makeTask);
 
@@ -52,20 +56,21 @@ export default function ActionPlan() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">✅</span>優先アクション（上位40・スコア順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={top.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="実行プラン（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
                 <th>#</th>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
                 <th className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }}>打ち手</th>
-                <th>確度</th>
-                <th>余地</th>
+                <ThSort label="確度" k="conf" sort={sort} toggle={toggle} />
+                <ThSort label="余地" k="amount" sort={sort} toggle={toggle} />
                 <th>タスク</th>
               </tr>
             </thead>
             <tbody>
-              {top.map((a, i) => {
+              {view.map((a, i) => {
                 const done = taskIds.has(a.id);
                 return (
                   <tr key={a.id}>

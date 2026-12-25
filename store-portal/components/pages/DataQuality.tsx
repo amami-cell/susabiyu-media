@@ -4,12 +4,18 @@ import { Icon } from "../Icon";
 import { buildDataQuality } from "@/lib/dataQuality";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 
 export default function DataQuality() {
   const r = useMemo(() => buildDataQuality(), []);
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, zeroCount: (x) => x.zeroCount, zeroSum: (x) => x.zeroSum,
+    zeroShare: (x) => x.zeroShare ?? -Infinity, hiddenCost: (x) => x.hiddenCost,
+    costRate: (x) => x.costRate ?? -Infinity,
+  }, { text: (x) => x.name });
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "dossier"; };
 
   const exportCsv = () => {
@@ -46,21 +52,22 @@ export default function DataQuality() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🧹</span>是正優先度 ランキング</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="データ品質 是正優先度（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>未登録<small>件数</small></th>
-                <th>未登録売上<small>税込</small></th>
-                <th>対売上<small>%</small></th>
-                <th>隠れ原価<small>推計</small></th>
-                <th>現原価率</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="未登録件数" k="zeroCount" sort={sort} toggle={toggle} />
+                <ThSort label="未登録売上税込" k="zeroSum" sort={sort} toggle={toggle} />
+                <ThSort label="対売上%" k="zeroShare" sort={sort} toggle={toggle} />
+                <ThSort label="隠れ原価推計" k="hiddenCost" sort={sort} toggle={toggle} />
+                <ThSort label="現原価率" k="costRate" sort={sort} toggle={toggle} />
                 <th className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }}>上位の未登録品目</th>
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button>{!x.ini && <span className="muted" style={{ fontSize: 10, marginLeft: 4 }}>G</span>}</td>
                   <td className="num" style={{ color: x.zeroCount >= 15 ? "var(--crit)" : undefined }}>{x.zeroCount}</td>

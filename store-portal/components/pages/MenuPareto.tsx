@@ -4,10 +4,15 @@ import { Icon } from "../Icon";
 import { buildMenuPareto } from "@/lib/menuPareto";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 export default function MenuPareto() {
   const r = useMemo(() => buildMenuPareto(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "skubench"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, itemCount: (x) => x.itemCount, n80: (x) => x.n80, n80Share: (x) => x.n80Share,
+    top10Share: (x) => x.top10Share, deadCount: (x) => x.deadCount, deadShare: (x) => x.deadShare,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "品目数", "売上80%の品目数", "80%品目構成比%", "上位10品目シェア%", "死に筋品目数", "死に筋比率%"];
@@ -39,21 +44,22 @@ export default function MenuPareto() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">📊</span>店別 集中度・死に筋（死に筋比率 高い順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="メニューパレート集中度（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>品目数</th>
-                <th>売上80%の<small>品目数</small></th>
-                <th>80%品目<small>構成比</small></th>
-                <th>上位10品目<small>シェア</small></th>
-                <th>死に筋<small>品目数</small></th>
-                <th>死に筋<small>比率</small></th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="品目数" k="itemCount" sort={sort} toggle={toggle} />
+                <ThSort label="売上80%の品目数" k="n80" sort={sort} toggle={toggle} />
+                <ThSort label="80%品目構成比" k="n80Share" sort={sort} toggle={toggle} />
+                <ThSort label="上位10品目シェア" k="top10Share" sort={sort} toggle={toggle} />
+                <ThSort label="死に筋品目数" k="deadCount" sort={sort} toggle={toggle} />
+                <ThSort label="死に筋比率" k="deadShare" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   <td className="num muted">{x.itemCount.toLocaleString()}</td>

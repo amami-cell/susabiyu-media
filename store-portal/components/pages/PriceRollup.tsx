@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildPriceRollup } from "@/lib/priceRollup";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
@@ -12,6 +13,10 @@ const num = (n: number) => Math.round(n).toLocaleString();
 export default function PriceRollup() {
   const r = useMemo(() => buildPriceRollup(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "pricepoint"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, vzQ: (x) => x.vzQ, vzShare: (x) => x.vzShare, avgPrice: (x) => x.avgPrice,
+    up50: (x) => x.up50, up100: (x) => x.up100,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "値ごろ帯", "値ごろ帯出数", "出数構成比%", "平均単価", "+¥50粗利増", "+¥100粗利増", "全出数"];
@@ -48,21 +53,22 @@ export default function PriceRollup() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">📊</span>店舗別 値上げ余地ランキング（+¥50 粗利増 大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 値上げ余地（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
                 <th>値ごろ帯<small>円</small></th>
-                <th>出数</th>
-                <th>構成比<small>%</small></th>
-                <th>平均単価</th>
-                <th>+¥50<small>粗利増</small></th>
-                <th>+¥100<small>粗利増</small></th>
+                <ThSort label="出数" k="vzQ" sort={sort} toggle={toggle} />
+                <ThSort label="構成比%" k="vzShare" sort={sort} toggle={toggle} />
+                <ThSort label="平均単価" k="avgPrice" sort={sort} toggle={toggle} />
+                <ThSort label="+¥50粗利増" k="up50" sort={sort} toggle={toggle} />
+                <ThSort label="+¥100粗利増" k="up100" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{nm(x.name)}</button></td>
                   <td className="num">{x.vzLabel}</td>

@@ -4,12 +4,17 @@ import { Icon } from "../Icon";
 import { buildGenderHub } from "@/lib/genderHub";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const num = (n: number) => Math.round(n).toLocaleString();
 
 export default function GenderHub() {
   const r = useMemo(() => buildGenderHub(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "gender"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, womanPct: (x) => x.womanPct,
+    diff: (x) => x.womanPct - r.totals.womanPct, total: (x) => x.total,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "男客数", "女客数", "女性比率%", "客層入力数"];
@@ -60,11 +65,12 @@ export default function GenderHub() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">👥</span>女性比率ランキング（全{r.rows.length}店）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="女性比率ランキング（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
-            <thead><tr><th>#</th><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th style={{ minWidth: 150 }}>男女構成</th><th>女性比率</th><th>対 全社</th><th>客層入力数</th></tr></thead>
+            <thead><tr><th>#</th><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><th style={{ minWidth: 150 }}>男女構成</th><ThSort label="女性比率" k="womanPct" sort={sort} toggle={toggle} /><ThSort label="対 全社" k="diff" sort={sort} toggle={toggle} /><ThSort label="客層入力数" k="total" sort={sort} toggle={toggle} /></tr></thead>
             <tbody>
-              {r.rows.map((x, i) => {
+              {view.map((x, i) => {
                 const d = x.womanPct - r.totals.womanPct;
                 return (
                   <tr key={x.cd}>

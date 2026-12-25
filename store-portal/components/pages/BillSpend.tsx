@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildBillMetrics } from "@/lib/billMetrics";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const num = (n: number) => Math.round(n).toLocaleString();
@@ -36,6 +37,10 @@ function Hist({ labels, values, color }: { labels: string[]; values: number[]; c
 export default function BillSpend() {
   const r = useMemo(() => buildBillMetrics(), []);
   const t = r.totals;
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, receipts: (s) => s.receipts, covers: (s) => s.covers, avgGroupSpend: (s) => s.avgGroupSpend,
+    avgPerCover: (s) => s.avgPerCover, avgParty: (s) => s.avgParty, itemsPerCover: (s) => s.itemsPerCover,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "組数", "客数", "組単価", "客単価", "平均組人数", "品数/客"];
@@ -111,13 +116,14 @@ export default function BillSpend() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別 客単価・組単価（客単価順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別客単価（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
-              <tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>組数</th><th>客数</th><th>組単価</th><th>客単価</th><th>平均組</th><th>品数/客</th></tr>
+              <tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><ThSort label="組数" k="receipts" sort={sort} toggle={toggle} /><ThSort label="客数" k="covers" sort={sort} toggle={toggle} /><ThSort label="組単価" k="avgGroupSpend" sort={sort} toggle={toggle} /><ThSort label="客単価" k="avgPerCover" sort={sort} toggle={toggle} /><ThSort label="平均組" k="avgParty" sort={sort} toggle={toggle} /><ThSort label="品数/客" k="itemsPerCover" sort={sort} toggle={toggle} /></tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{num(s.receipts)}</td>

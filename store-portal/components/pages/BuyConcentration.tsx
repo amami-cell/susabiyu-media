@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { buildBuyConcentration } from "@/lib/buyConcentration";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const LV: Record<string, { c: string; t: string }> = { high: { c: "var(--crit)", t: "高集中" }, mid: { c: "var(--warn)", t: "中集中" }, low: { c: "var(--ok)", t: "分散" } };
@@ -19,6 +20,9 @@ export default function BuyConcentration() {
   };
 
   const maxHhi = Math.max(1, ...r.rows.map((s) => s.hhi));
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (s) => s.name, maxShare: (s) => s.top1.share, top3Share: (s) => s.top3Share, catCount: (s) => s.catCount,
+  }, { text: (s) => s.name });
 
   return (
     <div className="pg">
@@ -46,11 +50,12 @@ export default function BuyConcentration() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🎯</span>店舗別 集中度（HHI高い順・行クリックで内訳）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="集中度ランキング（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
-            <thead><tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>集中度</th><th style={{ minWidth: 120 }}>HHI</th><th>最大分類</th><th>最大構成比</th><th>上位3依存</th><th>分類数</th></tr></thead>
+            <thead><tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><th>集中度</th><th style={{ minWidth: 120 }}>HHI</th><th>最大分類</th><ThSort label="最大構成比" k="maxShare" sort={sort} toggle={toggle} /><ThSort label="上位3依存" k="top3Share" sort={sort} toggle={toggle} /><ThSort label="分類数" k="catCount" sort={sort} toggle={toggle} /></tr></thead>
             <tbody>
-              {r.rows.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd} onClick={() => setSelCd(s.cd === selCd ? null : s.cd)} style={{ cursor: "pointer", background: s.cd === selCd ? "var(--surface2)" : undefined }}>
                   <td className="rowh" style={{ textAlign: "left" }}>{s.cd === selCd ? "▸ " : ""}{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
                   <td className="num"><span className="roi-pill" style={{ color: LV[s.level].c, borderColor: LV[s.level].c }}>{LV[s.level].t}</span></td>

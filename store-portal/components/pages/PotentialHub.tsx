@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildPotentialHub, type Lever } from "@/lib/potentialHub";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const go = (page: string) => { if (typeof location !== "undefined") location.hash = page; };
@@ -15,6 +16,10 @@ export default function PotentialHub() {
   const core = r.levers.filter((l) => l.core);
   const ref = r.levers.filter((l) => !l.core);
   const maxCore = Math.max(1, ...core.map((l) => l.amount));
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name, cost: (x) => x.cost, disc: (x) => x.disc, priceUp: (x) => x.priceUp,
+    weekday: (x) => x.weekday, enkai: (x) => x.enkai, total: (x) => x.total,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "原価改善", "値引き改善", "値上げ(+¥50)", "曜日底上げ", "宴会底上げ", "コア総余地"];
@@ -62,17 +67,22 @@ export default function PotentialHub() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別 コア総余地ランキング</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別ポテンシャル（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>原価改善</th><th>値引き改善</th><th>値上げ<small>+¥50</small></th><th>曜日底上げ</th><th>宴会底上げ</th>
-                <th>コア総余地</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="原価改善" k="cost" sort={sort} toggle={toggle} />
+                <ThSort label="値引き改善" k="disc" sort={sort} toggle={toggle} />
+                <ThSort label="値上げ+¥50" k="priceUp" sort={sort} toggle={toggle} />
+                <ThSort label="曜日底上げ" k="weekday" sort={sort} toggle={toggle} />
+                <ThSort label="宴会底上げ" k="enkai" sort={sort} toggle={toggle} />
+                <ThSort label="コア総余地" k="total" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   <td className="num">{x.cost > 0 ? "+" + man(x.cost) : "—"}</td>

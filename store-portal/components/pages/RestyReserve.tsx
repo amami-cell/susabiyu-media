@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { buildResty, restyDates } from "@/lib/restyReserve";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const num = (n: number) => Math.round(n).toLocaleString();
 
@@ -41,6 +42,21 @@ export default function RestyReserve() {
     { k: "staff", lab: "店・電話", v: ch.staff, color: "var(--blue)" },
     { k: "self", lab: "顧客自身", v: ch.self, color: "var(--purple)" },
   ];
+
+  const netPctOf = (s: (typeof r.stores)[number]) => {
+    const cTot = Math.max(1, s.channel.net + s.channel.staff + s.channel.self + s.channel.other);
+    return Math.round((s.channel.net / cTot) * 100);
+  };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name,
+    resCount: (s) => s.resCount,
+    covers: (s) => s.covers,
+    avgParty: (s) => s.avgParty,
+    netPct: (s) => netPctOf(s),
+    lunch: (s) => s.bandCovers.lunch,
+    dinner: (s) => s.bandCovers.dinner,
+    late: (s) => s.bandCovers.late,
+  }, { text: (s) => s.name });
 
   return (
     <div className="pg">
@@ -131,17 +147,18 @@ export default function RestyReserve() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別 来店見込み</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別来店見込み（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>予約組</th><th>来店見込み</th><th>平均組</th><th>ネット%</th>
-                <th>ランチ</th><th>ディナー</th><th>深夜</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="予約組" k="resCount" sort={sort} toggle={toggle} /><ThSort label="来店見込み" k="covers" sort={sort} toggle={toggle} /><ThSort label="平均組" k="avgParty" sort={sort} toggle={toggle} /><ThSort label="ネット%" k="netPct" sort={sort} toggle={toggle} />
+                <ThSort label="ランチ" k="lunch" sort={sort} toggle={toggle} /><ThSort label="ディナー" k="dinner" sort={sort} toggle={toggle} /><ThSort label="深夜" k="late" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => {
+              {view.map((s) => {
                 const cTot = Math.max(1, s.channel.net + s.channel.staff + s.channel.self + s.channel.other);
                 const netPct = Math.round((s.channel.net / cTot) * 100);
                 return (

@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildConcentration } from "@/lib/concentration";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 
@@ -12,6 +13,10 @@ const hhiLabel = (h: number) => (h >= 2500 ? "高集中" : h >= 1500 ? "中集�
 export default function Concentration() {
   const r = useMemo(() => buildConcentration(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "dossier"; };
+  const paretoRows = r.rows.slice(0, 30);
+  const { q, setQ, sort, toggle, view } = useTableSort(paretoRows, {
+    name: (x) => x.name, sales: (x) => x.sales, share: (x) => x.share, cumShare: (x) => x.cumShare, yoySales: (x) => x.yoySales ?? -Infinity,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["順位", "店舗", "税抜売上", "シェア%", "累積シェア%", "売上前年比%", "依存リスク"];
@@ -70,20 +75,21 @@ export default function Concentration() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">📊</span>売上パレート（上位30店）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={paretoRows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="売上パレート（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
                 <th>#</th>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>税抜売上</th>
-                <th>シェア</th>
-                <th>累積シェア</th>
-                <th>売上前年比</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="税抜売上" k="sales" sort={sort} toggle={toggle} />
+                <ThSort label="シェア" k="share" sort={sort} toggle={toggle} />
+                <ThSort label="累積シェア" k="cumShare" sort={sort} toggle={toggle} />
+                <ThSort label="売上前年比" k="yoySales" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.slice(0, 30).map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd} className={x.riskFlag ? "" : ""}>
                   <td className="num muted">{x.rank}</td>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button>{!x.ini && <span className="muted" style={{ fontSize: 10, marginLeft: 4 }}>G</span>}{x.riskFlag && <span className="roi-pill roi-pill-stop" style={{ marginLeft: 6, fontSize: 9.5 }}>リスク</span>}</td>

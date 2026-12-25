@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildCatBuyBench } from "@/lib/catBuyBench";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 
@@ -20,6 +21,10 @@ export default function CatBuyBench() {
 
   const cellMax = Math.max(1, ...(cat?.cells.map((x) => x.ratio) ?? [1]));
   const overMax = Math.max(1, ...r.storeOver.map((s) => s.overYen));
+  const storeRows = r.storeOver.filter((s) => s.overYen > 0);
+  const { q, setQ, sort, toggle, view } = useTableSort(storeRows, {
+    name: (s) => s.name, overYen: (s) => s.overYen, topCat: (s) => s.topCat,
+  }, { text: (s) => s.name });
 
   return (
     <div className="pg">
@@ -81,13 +86,14 @@ export default function CatBuyBench() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🎯</span>店舗別 是正余地（全分類合計・大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={storeRows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 是正余地（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
-              <tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th style={{ minWidth: 140 }}>是正余地</th><th>是正余地合計</th><th style={{ textAlign: "left" }}>主因分類</th></tr>
+              <tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><th style={{ minWidth: 140 }}>是正余地</th><ThSort label="是正余地合計" k="overYen" sort={sort} toggle={toggle} /><ThSort label="主因分類" k="topCat" sort={sort} toggle={toggle} style={{ textAlign: "left" }} /></tr>
             </thead>
             <tbody>
-              {r.storeOver.filter((s) => s.overYen > 0).map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td>

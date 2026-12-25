@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildProfitLoss } from "@/lib/profitLoss";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -12,6 +13,16 @@ const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 export default function ProfitLoss() {
   const r = useMemo(() => buildProfitLoss(), []);
   const t = r.totals;
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name,
+    sales: (s) => s.sales,
+    costRate: (s) => s.costRate,
+    laborRate: (s) => s.laborRate,
+    flRate: (s) => s.flRate,
+    sgaTotal: (s) => s.sgaTotal,
+    opProfit: (s) => s.opProfit,
+    opRate: (s) => s.opRate,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "売上税抜", "原価率%", "人件費率%", "FL率%", "販管費", "営業利益", "営業利益率%"];
@@ -81,16 +92,17 @@ export default function ProfitLoss() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別 損益（店舗利益順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別損益（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>売上</th><th>原価率</th><th>人件費率</th><th style={{ minWidth: 120 }}>FL比率</th><th>FL率</th><th>販管費</th><th>店舗利益</th><th>利益率</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="売上" k="sales" sort={sort} toggle={toggle} /><ThSort label="原価率" k="costRate" sort={sort} toggle={toggle} /><ThSort label="人件費率" k="laborRate" sort={sort} toggle={toggle} /><th style={{ minWidth: 120 }}>FL比率</th><ThSort label="FL率" k="flRate" sort={sort} toggle={toggle} /><ThSort label="販管費" k="sgaTotal" sort={sort} toggle={toggle} /><ThSort label="店舗利益" k="opProfit" sort={sort} toggle={toggle} /><ThSort label="利益率" k="opRate" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num muted">{man(s.sales)}</td>

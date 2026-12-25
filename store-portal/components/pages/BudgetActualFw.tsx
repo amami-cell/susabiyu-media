@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildBudgetActualFw } from "@/lib/budgetActualFw";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -13,6 +14,10 @@ const achvColor = (v: number) => (v >= 100 ? "var(--ok)" : v >= 95 ? "var(--warn
 export default function BudgetActualFw() {
   const r = useMemo(() => buildBudgetActualFw(), []);
   const t = r.totals;
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, actSales: (s) => s.actSales, budSales: (s) => s.budSales,
+    salesAchv: (s) => s.salesAchv, diff: (s) => s.actSales - s.budSales,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "売上実績", "売上予算", "売上達成率%", "予算差"];
@@ -54,16 +59,17 @@ export default function BudgetActualFw() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🎯</span>店舗別 予実（売上未達 上位）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別予実（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>売上実績</th><th>売上予算</th><th style={{ minWidth: 150 }}>達成率</th><th>達成率</th><th>予算差</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="売上実績" k="actSales" sort={sort} toggle={toggle} /><ThSort label="売上予算" k="budSales" sort={sort} toggle={toggle} /><th style={{ minWidth: 150 }}>達成率</th><ThSort label="達成率" k="salesAchv" sort={sort} toggle={toggle} /><ThSort label="予算差" k="diff" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => {
+              {view.map((s) => {
                 const diff = s.actSales - s.budSales;
                 return (
                   <tr key={s.cd}>

@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildWeekdayUplift, WU_DOW } from "@/lib/weekdayUplift";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const num = (n: number) => Math.round(n).toLocaleString();
@@ -11,6 +12,11 @@ const num = (n: number) => Math.round(n).toLocaleString();
 export default function WeekdayUplift() {
   const r = useMemo(() => buildWeekdayUplift(true), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "heatmap"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name,
+    upKyaku: (x) => x.upKyaku,
+    upSales: (x) => x.upSales,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", ...WU_DOW.map((d) => d + "(客数)"), "最弱曜日", "最弱比率", "追加客数", "底上げ売上"];
@@ -45,19 +51,20 @@ export default function WeekdayUplift() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">📅</span>店別 曜日プロファイルと底上げ余地（大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="曜日別 底上げ機会（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
                 {WU_DOW.map((d) => <th key={d} style={{ minWidth: 40 }}>{d}</th>)}
                 <th>最弱<small>曜日</small></th>
-                <th>追加客数</th>
-                <th>底上げ売上</th>
+                <ThSort label="追加客数" k="upKyaku" sort={sort} toggle={toggle} />
+                <ThSort label="底上げ売上" k="upSales" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   {x.days.map((d) => (

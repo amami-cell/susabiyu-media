@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildSeasonCurve, SC_MONTHS, type MonthPt } from "@/lib/seasonCurve";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const mLabel = (m: number) => m + "月";
 
@@ -23,6 +24,9 @@ function cellStyle(p: MonthPt): React.CSSProperties {
 export default function SeasonCurve() {
   const r = useMemo(() => buildSeasonCurve(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "limitedmenu"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", ...SC_MONTHS.map(mLabel), "ピーク月", "谷月", "弱月", "限定ギャップ月"];
@@ -63,17 +67,18 @@ export default function SeasonCurve() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🗓️</span>店別 季節パターン・弱月／限定ギャップ</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店別 季節パターン（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
                 {SC_MONTHS.map((m) => <th key={m} style={{ minWidth: 34 }}>{m}</th>)}
                 <th className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }}>限定ギャップ月</th>
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd ?? x.name}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   {x.months.map((m) => (

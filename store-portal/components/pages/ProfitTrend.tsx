@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildProfitTrend } from "@/lib/profitTrend";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const yen = (n: number) => (n > 0 ? "¥" + Math.round(n).toLocaleString() : "–");
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -12,6 +13,14 @@ export default function ProfitTrend() {
   const r = useMemo(() => buildProfitTrend(), []);
   const first = r.company[0], last = r.company[r.company.length - 1];
   const maxOp = Math.max(1, ...r.company.map((c) => c.opRate));
+  const worstRows = useMemo(() => r.worst.slice(0, 40), [r]);
+  const { q, setQ, sort, toggle, view } = useTableSort(worstRows, {
+    name: (s) => s.name,
+    opEarly: (s) => s.opEarly,
+    opLate: (s) => s.opLate,
+    opDelta: (s) => s.opDelta,
+    flDelta: (s) => s.flDelta,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["月", "売上", "FL率%", "利益率%", "人時売上高"];
@@ -75,13 +84,14 @@ export default function ProfitTrend() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">⚠️</span>利益率が悪化している店（序盤3ヶ月→直近3ヶ月）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={worstRows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="悪化店（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
-              <tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>序盤 利益率</th><th>直近 利益率</th><th>利益率変化</th><th>FL 序盤→直近</th><th>FL変化</th></tr>
+              <tr><ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} /><ThSort label="序盤 利益率" k="opEarly" sort={sort} toggle={toggle} /><ThSort label="直近 利益率" k="opLate" sort={sort} toggle={toggle} /><ThSort label="利益率変化" k="opDelta" sort={sort} toggle={toggle} /><th>FL 序盤→直近</th><ThSort label="FL変化" k="flDelta" sort={sort} toggle={toggle} /></tr>
             </thead>
             <tbody>
-              {r.worst.slice(0, 40).map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{s.opEarly}%</td>

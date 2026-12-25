@@ -5,6 +5,7 @@ import { buildTargetSim } from "@/lib/targetSim";
 import { FC_MONTH, FC_MON, FC_YEAR } from "@/lib/forecast";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
@@ -15,6 +16,14 @@ export default function TargetSim() {
   const [targetPct, setTargetPct] = useState(100);
   const r = useMemo(() => buildTargetSim(targetPct), [targetPct]);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "forecast"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name,
+    prevFull: (x) => x.prevFull,
+    target: (x) => x.target,
+    landing: (x) => x.landing,
+    gap: (x) => x.gap,
+    yoyPct: (x) => x.yoyPct ?? 0,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "前年実績", `目標(前年×${targetPct}%)`, "着地見込み", "過不足", "必要追加客数(残期間)", "1日あたり必要客数", "必要客単価UP%", "着地前年比%"];
@@ -62,23 +71,24 @@ export default function TargetSim() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🎯</span>店舗別 目標達成の逆算（不足額 大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 目標達成の逆算（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>前年</th>
-                <th>目標<small>前年×{targetPct}%</small></th>
-                <th>着地<small>曜日補正</small></th>
-                <th>過不足</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="前年" k="prevFull" sort={sort} toggle={toggle} />
+                <ThSort label={`目標(前年×${targetPct}%)`} k="target" sort={sort} toggle={toggle} />
+                <ThSort label="着地(曜日補正)" k="landing" sort={sort} toggle={toggle} />
+                <ThSort label="過不足" k="gap" sort={sort} toggle={toggle} />
                 <th>必要追加<small>客数・残期間</small></th>
                 <th>1日あたり<small>必要客数</small></th>
                 <th>必要単価UP<small>%</small></th>
-                <th>着地前年比</th>
+                <ThSort label="着地前年比" k="yoyPct" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd} className={x.behind ? "" : ""}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{nm(x.name)}</button></td>
                   <td className="num muted">{man(x.prevFull)}</td>

@@ -5,6 +5,7 @@ import { buildSpendComponents } from "@/lib/spendComponents";
 import { CM_CATS, CM_CAT_JP, type CmCat } from "@/lib/catmix";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -14,6 +15,12 @@ const CATCOL: Record<CmCat, string> = { arakaruto: "var(--blue)", lunch: "var(--
 export default function SpendComponents() {
   const r = useMemo(() => buildSpendComponents(), []);
   const goStore = (name: string) => { useStore.getState().setFocusStore(name); if (typeof location !== "undefined") location.hash = "dossier"; };
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (x) => x.name,
+    type: (x) => x.type,
+    perHeadTotal: (x) => x.perHeadTotal,
+    totalGapYen: (x) => x.totalGapYen,
+  }, { text: (x) => x.name });
 
   const exportCsv = () => {
     const head = ["店舗", "業態", "客数", "客単価(税抜)", ...CM_CATS.flatMap((c) => [CM_CAT_JP[c] + "一人単価", CM_CAT_JP[c] + "業態中央値", CM_CAT_JP[c] + "取りこぼし"]), "取りこぼし合計"];
@@ -52,20 +59,21 @@ export default function SpendComponents() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🧮</span>店別 客単価の内訳と取りこぼし（余地 大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="客単価コンポーネント（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }}>業態</th>
-                <th>客単価<small>税抜</small></th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="業態" k="type" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left", left: "auto", position: "static" }} />
+                <ThSort label="客単価" k="perHeadTotal" sort={sort} toggle={toggle} />
                 <th style={{ minWidth: 220 }}>一人単価の内訳</th>
                 <th>最大の取りこぼし</th>
-                <th>取りこぼし<small>合計</small></th>
+                <ThSort label="取りこぼし合計" k="totalGapYen" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((x) => (
+              {view.map((x) => (
                 <tr key={x.cd}>
                   <td className="rowh"><button className="roi-store" onClick={() => goStore(x.name)}>{x.name}</button></td>
                   <td className="muted" style={{ textAlign: "left", fontSize: 11.5 }}>{x.type}</td>

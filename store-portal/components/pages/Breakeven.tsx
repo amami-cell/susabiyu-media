@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildBreakeven } from "@/lib/breakeven";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -18,6 +19,10 @@ const smLabel = (sm: number) => (sm <= -900 ? "赤字" : `${sm}%`);
 export default function Breakeven() {
   const r = useMemo(() => buildBreakeven(), []);
   const t = r.totals;
+  const { q, setQ, sort, toggle, view } = useTableSort(r.stores, {
+    name: (s) => s.name, sales: (s) => s.sales, bep: (s) => s.bep, safetyMargin: (s) => s.safetyMargin,
+    marginRate: (s) => s.marginRate, status: (s) => STAT[s.status].lab,
+  }, { text: (s) => s.name });
 
   const exportCsv = () => {
     const head = ["店舗", "売上税抜", "損益分岐点売上", "BEP達成率%", "安全余裕率%", "粗利率%", "判定"];
@@ -59,16 +64,17 @@ export default function Breakeven() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">⚖️</span>店舗別 安全余裕率（危険な店 上位）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別損益分岐点（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>売上</th><th>損益分岐点</th><th style={{ minWidth: 130 }}>安全余裕率</th><th>余裕率</th><th>粗利率</th><th>判定</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="売上" k="sales" sort={sort} toggle={toggle} /><ThSort label="損益分岐点" k="bep" sort={sort} toggle={toggle} /><th style={{ minWidth: 130 }}>安全余裕率</th><ThSort label="余裕率" k="safetyMargin" sort={sort} toggle={toggle} /><ThSort label="粗利率" k="marginRate" sort={sort} toggle={toggle} /><ThSort label="判定" k="status" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.stores.map((s) => {
+              {view.map((s) => {
                 const w = Math.max(0, Math.min(100, (s.safetyMargin / 40) * 100)); // 0-40%で満幅
                 return (
                   <tr key={s.cd}>

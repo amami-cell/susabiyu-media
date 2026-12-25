@@ -76,7 +76,7 @@ export default function CatCostMatrix() {
                     return (
                       <td key={c} className="num" style={{ ...cellStyle(cell.overMed, cell.sales), fontSize: 11.5, padding: "6px 6px" }} title={cell.rate != null ? `${CM_CAT_JP[c]} 原価率${cell.rate.toFixed(1)}%・売上${man(cell.sales)}${cell.gain > 0 ? `・是正余地${man(cell.gain)}` : ""}` : "売上なし"}>
                         {cell.rate != null && cell.sales > 0 ? cell.rate.toFixed(1) : "—"}
-                        {cell.gain > 0 && <span style={{ display: "block", fontSize: 9.5, color: "var(--ok)", fontWeight: 600 }}>+{man(cell.gain)}</span>}
+                        {cell.gain > 0 && <span className="cm-gain">+{man(cell.gain)}</span>}
                       </td>
                     );
                   })}

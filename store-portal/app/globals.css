@@ -11,6 +11,7 @@
   --gold:#b8952f;
   --ok:#15803d; --ok-bg:#dcfce7; --warn:#b45309; --warn-bg:#fef3c7;
   --crit:#b91c1c; --crit-bg:#fee2e2; --purple:#6d28d9; --purple-bg:#ede9fe; --blue:#1d4ed8; --blue-bg:#dbeafe;
+  --heat-ink:#0b2b20;
   --slate800:#1e293b;
   /* 分析ページのインラインstyleが参照するトークン（従来は未定義→明色フォールバック） */
   --surface:#ffffff; --surface2:#f5f7fa; --ink:#1a2230; --ink2:#5b6472; --line:#e3e7ee; --accent:#1f5fa6;
@@ -89,6 +90,9 @@ body {
   justify-content: center; font-size: 10px; font-weight: 700; color: #4285f4; flex: 0 0 auto; }
 .extic { color: var(--sb-muted); display: flex; line-height: 0; }
 .soon { color: var(--sb-muted); font-size: 11px; }
+.sb-item.active .soon { color: #dbe6f3; }
+.cm-gain { display: block; font-size: 9.5px; font-weight: 700; color: #0b5a2a; }
+.app[data-apptheme="ai-dark"] .cm-gain { color: var(--ok); }
 
 .sb-foot { padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--sb-foot); border-top: 1px solid var(--sb-line); }
 .sb-btn { width: 100%; border-radius: 8px; padding: 8px; font-size: 12px; border: 1px solid var(--sb-line);
@@ -463,6 +467,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   --crit:#fb8e8e; --crit-bg:rgba(248,113,113,.15);
   --purple:#b794f6; --purple-bg:rgba(183,148,246,.17);
   --blue:#60a5fa; --blue-bg:rgba(96,165,250,.17);
+  --heat-ink:#e6f2ec;
   /* 分析ページのインラインstyle用トークンもダーク化 */
   --surface:#161c27; --surface2:#121926; --ink:#e6e9ef; --ink2:#aab4c2; --line:#28323f; --accent:#4a90d9;
   background: var(--page-bg); min-height: 100vh;
@@ -870,7 +875,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
 /* 止めるべき行：全面赤塗りは内部の赤文字/薄文字とコントラストが不足するため、
    左アクセント線＋行頭セルのみ淡色でマーキング（文字・ピルは通常背景でAA達成） */
 .roi-row.roi-stop td.rowh { box-shadow: inset 3px 0 0 var(--crit); font-weight: 700; }
-.roi-est { font-size: 9px; color: var(--faint); margin-left: 2px; vertical-align: super; }
+.roi-est { font-size: 9px; color: var(--muted); margin-left: 2px; vertical-align: super; }
 .roi-fee-cell { white-space: nowrap; }
 .roi-fee-h small { display: block; font-size: 9.5px; color: var(--faint); font-weight: 500; }
 .roi-fee-in { width: 76px; text-align: right; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--fg); background: var(--surface); border: 1px solid var(--card-bd); border-radius: 6px; padding: 3px 7px; }

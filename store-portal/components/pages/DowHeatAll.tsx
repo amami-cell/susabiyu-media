@@ -22,9 +22,9 @@ export default function DowHeatAll() {
     if (kyaku <= 0) return { background: "var(--surface2)", color: "var(--faint)" };
     const t = Math.min(1, kyaku / r.maxKyaku);
     // 低=暗い青、高=緑 に近づける簡易グラデ（不透明度で強度）
-    const op = 0.12 + t * 0.78;
-    const color = t >= 0.55 ? "#07243a" : t >= 0.25 ? "var(--fg)" : "var(--muted)";
-    return { background: `rgba(60,160,120,${op})`, color, fontWeight: t >= 0.5 ? 700 : 400 } as React.CSSProperties;
+    // 濃度上限を抑え、テーマ別インク（ライト=濃緑/ダーク=淡緑）が全濃度でAAコントラストを満たすようにする
+    const op = 0.12 + t * 0.54;
+    return { background: `rgba(60,160,120,${op})`, color: "var(--heat-ink)", fontWeight: t >= 0.5 ? 700 : 600 } as React.CSSProperties;
   };
 
   return (

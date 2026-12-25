@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildBuySalesLink } from "@/lib/buySalesLink";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 export default function BuySalesLink() {
   const r = useMemo(() => buildBuySalesLink(), []);
@@ -54,7 +55,7 @@ export default function BuySalesLink() {
             <tbody>
               {r.rows.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num muted">{s.nMonths}</td>
                   <td className="num" style={{ color: s.corr >= 0.5 ? "var(--ok)" : s.corr >= 0 ? "var(--warn)" : "var(--crit)" }}>{s.corr}</td>
                   <td>

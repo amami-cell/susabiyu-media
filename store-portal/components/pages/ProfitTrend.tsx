@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildProfitTrend } from "@/lib/profitTrend";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const yen = (n: number) => (n > 0 ? "¥" + Math.round(n).toLocaleString() : "–");
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -82,7 +83,7 @@ export default function ProfitTrend() {
             <tbody>
               {r.worst.slice(0, 40).map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{s.opEarly}%</td>
                   <td className="num roi-final">{s.opLate}%</td>
                   <td className="num" style={{ color: s.opDelta < 0 ? "var(--crit)" : s.opDelta > 0 ? "var(--ok)" : "var(--fg)" }}>{s.opDelta > 0 ? "+" : ""}{s.opDelta}pt</td>

@@ -7,6 +7,7 @@ import { ABC_PERIOD } from "@/lib/abcReal";
 import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const yen = (v: number) => {
@@ -102,7 +103,7 @@ export default function MonthlyReport({ embedded }: { embedded?: boolean } = {})
             <tbody>
               {r.rows.map((x: MrRow, i) => (
                 <tr key={x.cd}>
-                  <td className="rowh"><b>{i + 1}. {nm(x.name)}</b></td>
+                  <td className="rowh"><b>{i + 1}. <StoreName cd={x.cd} name={nm(x.name)} /></b></td>
                   <td>{yen(x.sales)}</td>
                   <td style={{ fontWeight: 700 }}>{yen(x.gp)}</td>
                   <td className={x.costRate >= r.medRate + 2 ? "fc-down" : ""}>{x.costRate.toFixed(1)}%</td>

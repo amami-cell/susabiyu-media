@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
 import type { Task } from "@/lib/types";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const man = (n: number) => "¥" + (n / 10000).toLocaleString(undefined, { maximumFractionDigits: 0 }) + "万";
@@ -109,7 +110,7 @@ export default function ProfitBand() {
               const done = taskIds.has(btid(x.cd, x.band.key));
               return (
                 <span key={x.cd} className={`pb-al-chip${done ? " done" : ""}`}>
-                  <b>{x.name}</b><i className={`tb-dot ${x.band.cls}`} />{x.band.label}帯<em>稼ぐ指数{x.band.index >= 0 ? "+" : ""}{x.band.index.toFixed(1)}</em>{done && <span className="pb-al-done">✓</span>}
+                  <StoreName cd={x.cd} name={x.name} /><i className={`tb-dot ${x.band.cls}`} />{x.band.label}帯<em>稼ぐ指数{x.band.index >= 0 ? "+" : ""}{x.band.index.toFixed(1)}</em>{done && <span className="pb-al-done">✓</span>}
                 </span>
               );
             })}

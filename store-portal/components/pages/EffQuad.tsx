@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildEffQuad, type EqQuad } from "@/lib/effQuad";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const QUAD_LABEL: Record<EqQuad, string> = { good: "優等（原価◎・人時◎）", costOnly: "原価◎・人時△", laborOnly: "人時◎・原価△", bad: "最優先（両方△）" };
@@ -75,7 +76,7 @@ export default function EffQuad() {
               <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                 {r.rows.filter((s) => s.quad === q).sort((a, b) => a.costRate - b.costRate).map((s) => (
                   <div key={s.cd} style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 4 }}>ini</span> : null}</span>
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></span>
                     <span style={{ color: "var(--muted)", whiteSpace: "nowrap", marginLeft: 8 }}>原価{s.costRate}% / 人時{yen(s.jiUriage)}</span>
                   </div>
                 ))}

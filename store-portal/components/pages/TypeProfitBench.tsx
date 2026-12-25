@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildTypeProfitBench } from "@/lib/typeProfitBench";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const yen = (n: number) => (n > 0 ? "¥" + Math.round(n).toLocaleString() : "–");
 const pct = (n: number) => n + "%";
@@ -72,7 +73,7 @@ export default function TypeProfitBench() {
             <tbody>
               {r.stores.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="muted" style={{ fontSize: 12 }}>{s.type.replace("型", "")}</td>
                   <td className="num muted">{pct(s.flRate)}</td>
                   <td className="num" style={{ color: s.flVsType <= 0 ? "var(--ok)" : "var(--crit)" }}>{diff1(s.flVsType)}</td>

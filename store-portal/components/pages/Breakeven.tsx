@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildBreakeven } from "@/lib/breakeven";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -71,7 +72,7 @@ export default function Breakeven() {
                 const w = Math.max(0, Math.min(100, (s.safetyMargin / 40) * 100)); // 0-40%で満幅
                 return (
                   <tr key={s.cd}>
-                    <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                    <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                     <td className="num muted">{man(s.sales)}</td>
                     <td className="num muted">{man(s.bep)}</td>
                     <td>

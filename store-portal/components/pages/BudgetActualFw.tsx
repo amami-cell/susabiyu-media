@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildBudgetActualFw } from "@/lib/budgetActualFw";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -66,7 +67,7 @@ export default function BudgetActualFw() {
                 const diff = s.actSales - s.budSales;
                 return (
                   <tr key={s.cd}>
-                    <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                    <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                     <td className="num muted">{man(s.actSales)}</td>
                     <td className="num muted">{man(s.budSales)}</td>
                     <td>

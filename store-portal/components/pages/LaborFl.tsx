@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildLaborMetrics } from "@/lib/laborMetrics";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -63,7 +64,7 @@ export default function LaborFl() {
             <tbody>
               {r.stores.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td>
                     <span style={{ display: "block", height: 12, background: "var(--surface2)", borderRadius: 3, overflow: "hidden", minWidth: 70 }}>
                       <span style={{ display: "block", height: "100%", width: `${(s.jiUriage / r.maxJiUriage) * 100}%`, background: s.jiUriage >= r.medJiUriage ? "var(--ok)" : "var(--blue)" }} />

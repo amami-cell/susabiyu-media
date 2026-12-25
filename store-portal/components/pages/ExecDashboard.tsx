@@ -6,6 +6,7 @@ import { buildPurchaseCost } from "@/lib/purchaseCost";
 import { buildRealFl } from "@/lib/realFl";
 import { buildProfitRecovery } from "@/lib/profitRecovery";
 import { printPage } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const toneColor: Record<string, string> = { ok: "var(--ok)", warn: "var(--warn)", crit: "var(--crit)", fg: "var(--fg)" };
@@ -98,7 +99,7 @@ export default function ExecDashboard() {
             <tbody>
               {r.alerts.map((a) => (
                 <tr key={a.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{a.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={a.cd} name={a.name} /></td>
                   <td className="num"><span className="roi-pill" style={{ color: a.reason === "赤字" ? "var(--crit)" : a.reason === "失速" ? "var(--warn)" : "var(--blue)", borderColor: a.reason === "赤字" ? "var(--crit)" : a.reason === "失速" ? "var(--warn)" : "var(--blue)" }}>{a.reason}</span></td>
                   <td style={{ textAlign: "left", fontSize: 12, color: "var(--muted)" }}>{a.detail}</td>
                   <td className="num"><button className="na-btn" onClick={() => go(a.page)}>開く</button></td>

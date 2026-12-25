@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildDailyTrend } from "@/lib/dailyTrend";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const yoyCol = (v: number | null) => (v == null ? "var(--muted)" : v >= 100 ? "var(--ok)" : v >= 90 ? "var(--warn)" : "var(--crit)");
@@ -92,7 +93,7 @@ export default function DailyTrend() {
             <tbody>
               {r.stores.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{s.openDays}</td>
                   <td className="num muted">{man(s.avgDaily)}</td>
                   <td className="num roi-final" style={{ color: s.lowCount >= 15 ? "var(--crit)" : s.lowCount >= 8 ? "var(--warn)" : "var(--fg)" }}>{s.lowCount}</td>

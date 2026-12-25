@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { buildCatBuyBench } from "@/lib/catBuyBench";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 
@@ -88,7 +89,7 @@ export default function CatBuyBench() {
             <tbody>
               {r.storeOver.filter((s) => s.overYen > 0).map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td>
                     <span style={{ display: "flex", height: 12, background: "var(--surface2)", borderRadius: 3, overflow: "hidden", minWidth: 80 }}>
                       <span style={{ width: `${(s.overYen / overMax) * 100}%`, background: "var(--warn)" }} />

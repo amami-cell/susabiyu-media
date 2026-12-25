@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildBillMetrics } from "@/lib/billMetrics";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const num = (n: number) => Math.round(n).toLocaleString();
@@ -118,7 +119,7 @@ export default function BillSpend() {
             <tbody>
               {r.stores.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{num(s.receipts)}</td>
                   <td className="num muted">{num(s.covers)}</td>
                   <td className="num muted">{yen(s.avgGroupSpend)}</td>

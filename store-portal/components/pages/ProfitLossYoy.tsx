@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildProfitLossYoy } from "@/lib/profitLossYoy";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => (n < 0 ? "▲" : "") + Math.round(Math.abs(n) / 1e4).toLocaleString() + "万";
@@ -64,7 +65,7 @@ export default function ProfitLossYoy() {
             <tbody>
               {r.stores.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num" style={{ color: yoyCol(s.salesYoy) }}>{s.salesYoy ?? "–"}%</td>
                   <td className="num muted">{s.flRate26}%</td>
                   <td className="num" style={{ color: ptCol(s.flPt, false) }}>{ptStr(s.flPt)}</td>

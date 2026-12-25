@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildFlDecomp } from "@/lib/flDecomp";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const pt = (v: number) => (v > 0 ? "+" : "") + v + "pt";
 const CAUSE: Record<string, string> = { "原価": "var(--warn)", "人件費": "var(--blue)", "両方": "var(--crit)", "改善": "var(--ok)" };
@@ -61,7 +62,7 @@ export default function FlDecomp() {
             <tbody>
               {r.stores.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num muted">{s.flRate26}%</td>
                   <td className="num roi-final" style={{ color: s.flPt <= 0 ? "var(--ok)" : "var(--crit)" }}>{pt(s.flPt)}</td>
                   <td className="num" style={{ color: s.costPt <= 0 ? "var(--ok)" : "var(--warn)" }}>{pt(s.costPt)}</td>

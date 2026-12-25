@@ -7,6 +7,7 @@ import { storeYoy } from "@/lib/yoyAbc";
 import { ABC_PERIOD } from "@/lib/abcReal";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const yen = (v: number) => {
@@ -98,7 +99,7 @@ export default function BudgetActual() {
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.cd}>
-                  <td className="rowh"><b>{i + 1}. {nm(r.name)}</b></td>
+                  <td className="rowh"><b>{i + 1}. <StoreName cd={r.cd} name={nm(r.name)} ini={r.ini} /></b></td>
                   <td style={{ fontWeight: 700 }}>{yen(r.actual)}</td>
                   <td className="no-print"><input className="ba-input" inputMode="numeric" value={r.target.toLocaleString()} onChange={(e) => setTarget(r.cd, e.target.value)} aria-label={`${nm(r.name)} の目標`} />{overrides[r.cd] != null && <span className="ba-manual" title="手動設定">手</span>}</td>
                   <td className="only-print">{yen(r.target)}</td>

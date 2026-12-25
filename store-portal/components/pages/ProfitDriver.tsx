@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { buildProfitDriver, type DriverKey } from "@/lib/profitDriver";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { StoreName } from "../StoreName";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -63,7 +64,7 @@ export default function ProfitDriver() {
             <tbody>
               {r.stores.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} /></td>
                   <td className="num" style={{ color: s.opRate >= 0 ? "var(--fg)" : "var(--crit)" }}>{s.opRate}%</td>
                   <td className="num"><span className="roi-pill" style={{ color: DCOLOR[s.top.key], borderColor: DCOLOR[s.top.key] }}>{s.top.lab}</span></td>
                   <td className="num roi-final" style={{ color: "var(--ok)" }}>{man(s.top.impact)}</td>

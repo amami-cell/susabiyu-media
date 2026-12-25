@@ -66,6 +66,7 @@ import TimeExpense from "@/components/pages/TimeExpense";
 import ProfitDriver from "@/components/pages/ProfitDriver";
 import BudgetActualFw from "@/components/pages/BudgetActualFw";
 import TypeProfitBench from "@/components/pages/TypeProfitBench";
+import UpsidePotential from "@/components/pages/UpsidePotential";
 import ProfitLossYoy from "@/components/pages/ProfitLossYoy";
 import ProfitTrend from "@/components/pages/ProfitTrend";
 import DailyTrend from "@/components/pages/DailyTrend";
@@ -303,6 +304,7 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "profitdriver": return <ProfitDriver />;
       case "budgetfw": return <BudgetActualFw />;
       case "typeprofit": return <TypeProfitBench />;
+      case "upside": return <UpsidePotential />;
       case "plyoy": return <ProfitLossYoy />;
       case "pltrend": return <ProfitTrend />;
       case "dailytrend": return <DailyTrend />;

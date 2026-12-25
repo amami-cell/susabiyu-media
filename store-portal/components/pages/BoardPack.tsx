@@ -2,6 +2,7 @@
 import MonthlyReport from "./MonthlyReport";
 import ActionSheet from "./ActionSheet";
 import BoardFinanceSummary from "./BoardFinanceSummary";
+import BoardUpsideSummary from "./BoardUpsideSummary";
 import WeekAgenda from "./WeekAgenda";
 import { printPage } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
@@ -13,7 +14,7 @@ export default function BoardPack() {
     <div className="pg">
       <div className="page-head no-print">
         <h2>経営会議パック</h2>
-        <span className="sp">月次経営レポート（経営要点・最重要トップ5込み）＋全店アクションシートを1つに束ねて<b>一括印刷／PDF</b>。会議資料に。</span>
+        <span className="sp">月次経営レポート（経営要点・最重要トップ5込み）＋全社利益伸びしろ＋全店アクションシートを1つに束ねて<b>一括印刷／PDF</b>。会議資料に。</span>
         <span className="exp-bar" style={{ marginLeft: "auto" }}>
           <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />一括印刷／PDF</button>
         </span>
@@ -25,14 +26,17 @@ export default function BoardPack() {
       <div className="bp-sec no-print"><Icon name="Scale" size={14} />② 実仕入ベース 原価・FL／全社利益ブリッジ</div>
       <div className="bp-break"><BoardFinanceSummary /></div>
 
-      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />③ 今週やること（会議議題・決めること／担当／期限 記入欄つき）</div>
+      <div className="bp-sec no-print"><Icon name="Gem" size={14} />③ 全社 利益伸びしろ（業態ベンチマーク到達 試算）</div>
+      <div className="bp-break"><BoardUpsideSummary /></div>
+
+      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />④ 今週やること（会議議題・決めること／担当／期限 記入欄つき）</div>
       <div className="bp-break"><WeekAgenda embedded /></div>
 
-      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />④ 店舗別アクションシート（全店・1店1ページ）</div>
+      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />⑤ 店舗別アクションシート（全店・1店1ページ）</div>
       <ActionSheet embedded defaultMode="all" />
 
       <div className="card no-print" style={{ background: "transparent", border: "1px dashed var(--card-bd)" }}>
-        <div className="tr-note" style={{ marginTop: 0 }}>※ 上から順に、①月次経営レポート → ②実仕入ベース原価・FL／利益ブリッジ → ③今週の会議議題（記入欄つき）→ ④全イニシ店のアクションシート（1店1ページ）が続きます。「一括印刷／PDF」で会議配布用に通し印刷できます（画面の操作UIは印刷されません）。数値は<b>確定実績（P&L・Infomart実仕入）と試算（改善余地）</b>を含みます。余地・リカバリー系は上限の目安で、ページ間で算定基準が異なるため合算できません。</div>
+        <div className="tr-note" style={{ marginTop: 0 }}>※ 上から順に、①月次経営レポート → ②実仕入ベース原価・FL／利益ブリッジ → ③全社利益伸びしろ（業態ベンチ到達 試算）→ ④今週の会議議題（記入欄つき）→ ⑤全イニシ店のアクションシート（1店1ページ）が続きます。「一括印刷／PDF」で会議配布用に通し印刷できます（画面の操作UIは印刷されません）。数値は<b>確定実績（P&L・Infomart実仕入）と試算（改善余地）</b>を含みます。余地・リカバリー系は上限の目安で、ページ間で算定基準が異なるため合算できません。</div>
       </div>
     </div>
   );

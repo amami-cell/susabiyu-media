@@ -460,7 +460,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   --slate800:#e6e9ef;
   --ok:#4ade80; --ok-bg:rgba(74,222,128,.15);
   --warn:#fbbf24; --warn-bg:rgba(251,191,36,.15);
-  --crit:#f87171; --crit-bg:rgba(248,113,113,.15);
+  --crit:#fb8e8e; --crit-bg:rgba(248,113,113,.15);
   --purple:#b794f6; --purple-bg:rgba(183,148,246,.17);
   --blue:#60a5fa; --blue-bg:rgba(96,165,250,.17);
   /* 分析ページのインラインstyle用トークンもダーク化 */

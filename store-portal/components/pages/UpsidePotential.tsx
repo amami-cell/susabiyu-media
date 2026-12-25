@@ -10,6 +10,7 @@ import { StoreName } from "../StoreName";
 import { useTableSort, TableFilter, ThSort } from "../TableControls";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億円" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
+const yenFull = (n: number) => "¥" + Math.round(n).toLocaleString();
 const pct = (n: number) => n.toFixed(1) + "%";
 const gapPt = (n: number) => (n > 0 ? "−" + n.toFixed(1) : "0.0") + "pt";
 
@@ -57,6 +58,17 @@ export default function UpsidePotential() {
     downloadCsv(`全社利益伸びしろ_${todayTag()}`, [head, ...body]);
   };
 
+  const upsideRate = r.totals.sales > 0 ? (r.totals.upsideOp / r.totals.sales) * 100 : 0;
+
+  if (!r.stores.length) {
+    return (
+      <div className="pg">
+        <div className="page-head"><h2>全社 利益伸びしろ（業態ベンチマーク到達 試算）</h2></div>
+        <div className="card"><div className="muted" style={{ padding: 16 }}>対象データ（P&Lの原価率・人件費率＋業態分類）が揃う店舗がまだありません。P&L・業態の収集が入ると自動で表示されます。</div></div>
+      </div>
+    );
+  }
+
   return (
     <div className="pg">
       <div className="page-head">
@@ -76,10 +88,10 @@ export default function UpsidePotential() {
           <span className="roi-title"><Icon name="Gem" size={15} />全社の伸びしろ サマリー</span>
         </div>
         <div className="roi-sum">
-          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--ok)" }}>{man(r.totals.upsideOp)}</div><div className="roi-sum-k">営業利益 伸びしろ（年換算 試算）</div></div>
-          <div className="roi-sum-c"><div className="roi-sum-v">{r.totals.targetStores}</div><div className="roi-sum-k">伸びしろのある店</div></div>
-          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }}>{man(r.totals.costUpside)}</div><div className="roi-sum-k">うち原価率の打ち手（目安）</div></div>
-          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--warn)" }}>{man(r.totals.laborUpside)}</div><div className="roi-sum-k">うち人件費率の打ち手（目安）</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--ok)" }} title={yenFull(r.totals.upsideOp)}>{man(r.totals.upsideOp)}</div><div className="roi-sum-k">営業利益 伸びしろ（年換算 試算・売上比{upsideRate.toFixed(1)}%）</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v">{r.totals.targetStores}<span style={{ fontSize: 13, color: "var(--muted)", fontWeight: 600 }}> / {r.totals.totalStores}店</span></div><div className="roi-sum-k">伸びしろのある店</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }} title={yenFull(r.totals.costUpside)}>{man(r.totals.costUpside)}</div><div className="roi-sum-k">うち原価率の打ち手（目安）</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--warn)" }} title={yenFull(r.totals.laborUpside)}>{man(r.totals.laborUpside)}</div><div className="roi-sum-k">うち人件費率の打ち手（目安）</div></div>
         </div>
         <div className="roi-note" style={{ marginTop: 0, borderTop: "none", paddingTop: 0 }}>
           ※ 到達前提の<b>試算（上限の目安）</b>であり確定値ではありません。全社合計は<b>営業利益率ギャップでネット計算</b>（原価・人件費・その他を内包）。原価率/人件費率は<b>打ち手の目安（構成要素）</b>で、他要因と重複しうるため両者を足して営業利益伸びしろにはなりません。業態の上位25%は各業態内の分位点（線形補間）。
@@ -154,9 +166,9 @@ export default function UpsidePotential() {
                       <td className="num">{pct(s.opRate)}</td>
                       <td className="num muted">{pct(s.benchOp)}</td>
                       <td className="num" style={{ color: s.opGapPt > 0 ? "var(--crit)" : "var(--ok)" }}>{gapPt(s.opGapPt)}</td>
-                      <td className="num roi-final" style={{ color: s.upsideOp > 0 ? "var(--ok)" : "var(--muted)" }}>{s.upsideOp > 0 ? man(s.upsideOp) : "—"}</td>
-                      <td className="num muted">{s.costUpside > 0 ? man(s.costUpside) : "—"}</td>
-                      <td className="num muted">{s.laborUpside > 0 ? man(s.laborUpside) : "—"}</td>
+                      <td className="num roi-final" style={{ color: s.upsideOp > 0 ? "var(--ok)" : "var(--muted)" }} title={s.upsideOp > 0 ? yenFull(s.upsideOp) : undefined}>{s.upsideOp > 0 ? man(s.upsideOp) : "—"}</td>
+                      <td className="num muted" title={s.costUpside > 0 ? yenFull(s.costUpside) : undefined}>{s.costUpside > 0 ? man(s.costUpside) : "—"}</td>
+                      <td className="num muted" title={s.laborUpside > 0 ? yenFull(s.laborUpside) : undefined}>{s.laborUpside > 0 ? man(s.laborUpside) : "—"}</td>
                     </tr>
                     {isOpen && (
                       <tr className="up-detail-row">

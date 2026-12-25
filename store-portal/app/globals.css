@@ -700,6 +700,27 @@ body:has(.app[data-apptheme="ai-dark"]) {
 @media print {
   .sb, .main-toggle, .mobile-close, .exp-bar, .cp-toolbar, .cp-jump, .cp-edit, .cp-save, .np-clear,
   .abc-toolbar select, .abc-toolbar input, .cp-rank-name, button, .no-print { display:none !important; }
+  /* 店名はボタンだが印刷では素のテキストとして残す（全テーブル共通の店舗列を消さない） */
+  .roi-store { display:inline !important; color:inherit !important; background:none !important; border:none !important; padding:0 !important; font:inherit !important; }
+  .roi-store .roi-badge { display:inline !important; }
+  /* 印刷は常にライト配色（既定はダークのため、白背景・濃い文字で鮮明に／インク節約） */
+  .app, .app[data-apptheme="ai-dark"] {
+    color-scheme: light !important;
+    --page-bg:#ffffff !important; --fg:#1e293b !important; --muted:#5c6a7d !important; --faint:#5f6b7d !important;
+    --card:#ffffff !important; --card-bd:#cccccc !important; --card-sh:none !important;
+    --slate800:#1e293b !important;
+    --ok:#15803d !important; --ok-bg:#dcfce7 !important; --warn:#b45309 !important; --warn-bg:#fef3c7 !important;
+    --crit:#b91c1c !important; --crit-bg:#fee2e2 !important; --purple:#6d28d9 !important; --purple-bg:#ede9fe !important;
+    --blue:#1d4ed8 !important; --blue-bg:#dbeafe !important; --heat-ink:#0b2b20 !important;
+    --surface:#ffffff !important; --surface2:#f5f7fa !important; --ink:#1a2230 !important; --ink2:#5b6472 !important; --line:#e3e7ee !important; --accent:#1f5fa6 !important;
+    background:#ffffff !important; color:#1e293b !important;
+  }
+  body:has(.app[data-apptheme="ai-dark"]) { background:#ffffff !important; background-image:none !important; }
+  /* ダークのハードコード背景（縞・小計・バー）も印刷では明色へ */
+  .app[data-apptheme="ai-dark"] tbody tr:nth-child(even) { background:#fafbfd !important; }
+  .app[data-apptheme="ai-dark"] .abc-table tr.sub td { background:#fafbfd !important; }
+  .app[data-apptheme="ai-dark"] .bar-track { background:#eef2f7 !important; }
+  tbody tr:hover, .app[data-apptheme="ai-dark"] .tbl-wrap tbody tr:hover { background:transparent !important; }
   .only-print { display: table-cell !important; }
   .print-only { display: block !important; }
   .wa-fill { border:1px solid #bbb !important; }

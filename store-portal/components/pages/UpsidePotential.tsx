@@ -1,7 +1,10 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState, Fragment } from "react";
 import { Icon } from "../Icon";
 import { buildUpside } from "@/lib/upside";
+import { buildDataQuality, type DqRow } from "@/lib/dataQuality";
+import { buildCatCostMatrix, type CcRow } from "@/lib/catCostMatrix";
+import { CM_CAT_JP, type CmCat } from "@/lib/catmix";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { StoreName } from "../StoreName";
 import { useTableSort, TableFilter, ThSort } from "../TableControls";
@@ -12,6 +15,19 @@ const gapPt = (n: number) => (n > 0 ? "−" + n.toFixed(1) : "0.0") + "pt";
 
 export default function UpsidePotential() {
   const r = useMemo(() => buildUpside(), []);
+  const dqByCd = useMemo(() => {
+    const m: Record<string, DqRow> = {};
+    for (const x of buildDataQuality().rows) m[x.cd] = x;
+    return m;
+  }, []);
+  const ccByCd = useMemo(() => {
+    const m: Record<string, CcRow> = {};
+    for (const x of buildCatCostMatrix().rows) if (x.cd) m[x.cd] = x;
+    return m;
+  }, []);
+  const [open, setOpen] = useState<string | null>(null);
+  const go = (hash: string) => { if (typeof location !== "undefined") location.hash = hash; };
+  const openStore = (cd: string) => window.dispatchEvent(new CustomEvent("spotlight:store", { detail: cd }));
   const { q, setQ, sort, toggle, view } = useTableSort(
     r.stores,
     {
@@ -100,19 +116,66 @@ export default function UpsidePotential() {
               </tr>
             </thead>
             <tbody>
-              {view.map((s) => (
-                <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
-                  <td className="muted" style={{ fontSize: 12 }}>{s.type.replace("型", "")}</td>
-                  <td className="num muted">{man(s.sales)}</td>
-                  <td className="num">{pct(s.opRate)}</td>
-                  <td className="num muted">{pct(s.benchOp)}</td>
-                  <td className="num" style={{ color: s.opGapPt > 0 ? "var(--crit)" : "var(--ok)" }}>{gapPt(s.opGapPt)}</td>
-                  <td className="num roi-final" style={{ color: s.upsideOp > 0 ? "var(--ok)" : "var(--muted)" }}>{s.upsideOp > 0 ? man(s.upsideOp) : "—"}</td>
-                  <td className="num muted">{s.costUpside > 0 ? man(s.costUpside) : "—"}</td>
-                  <td className="num muted">{s.laborUpside > 0 ? man(s.laborUpside) : "—"}</td>
-                </tr>
-              ))}
+              {view.map((s) => {
+                const dq = dqByCd[s.cd];
+                const cc = ccByCd[s.cd];
+                const topCats = cc
+                  ? (Object.keys(cc.cells) as CmCat[])
+                      .map((c) => ({ c, cell: cc.cells[c] }))
+                      .filter((x) => x.cell.gain > 0 && x.cell.rate != null)
+                      .sort((a, b) => b.cell.gain - a.cell.gain)
+                      .slice(0, 3)
+                  : [];
+                const isOpen = open === s.cd;
+                return (
+                  <Fragment key={s.cd}>
+                    <tr>
+                      <td className="rowh" style={{ textAlign: "left" }}>
+                        <button className="up-tgl" aria-expanded={isOpen} aria-label={`${s.name} の打ち手を${isOpen ? "閉じる" : "開く"}`} onClick={() => setOpen(isOpen ? null : s.cd)}>
+                          <Icon name={isOpen ? "ChevronDown" : "ChevronRight"} size={13} />
+                        </button>
+                        <StoreName cd={s.cd} name={s.name} ini={s.ini} />
+                      </td>
+                      <td className="muted" style={{ fontSize: 12 }}>{s.type.replace("型", "")}</td>
+                      <td className="num muted">{man(s.sales)}</td>
+                      <td className="num">{pct(s.opRate)}</td>
+                      <td className="num muted">{pct(s.benchOp)}</td>
+                      <td className="num" style={{ color: s.opGapPt > 0 ? "var(--crit)" : "var(--ok)" }}>{gapPt(s.opGapPt)}</td>
+                      <td className="num roi-final" style={{ color: s.upsideOp > 0 ? "var(--ok)" : "var(--muted)" }}>{s.upsideOp > 0 ? man(s.upsideOp) : "—"}</td>
+                      <td className="num muted">{s.costUpside > 0 ? man(s.costUpside) : "—"}</td>
+                      <td className="num muted">{s.laborUpside > 0 ? man(s.laborUpside) : "—"}</td>
+                    </tr>
+                    {isOpen && (
+                      <tr className="up-detail-row">
+                        <td colSpan={9}>
+                          <div className="up-detail">
+                            <div className="up-lever">
+                              <div className="up-lever-h"><span className="up-dot crit" />原価率の打ち手 <b>{s.costUpside > 0 ? man(s.costUpside) : "ベンチ到達済み"}</b></div>
+                              <ul className="up-list">
+                                {dq && dq.hiddenCost > 0 && <li>原価未登録の是正：<b>{man(dq.hiddenCost)}</b>（{dq.zeroCount.toLocaleString()}品目が原価0・売上あり）</li>}
+                                {topCats.length > 0 && <li>高原価カテゴリの是正：{topCats.map((x) => `${CM_CAT_JP[x.c]}（原価${x.cell.rate!.toFixed(0)}%・余地${man(x.cell.gain)}）`).join("、")}</li>}
+                                {!dq?.hiddenCost && topCats.length === 0 && <li className="muted">原価未登録・高原価カテゴリの明確な是正余地は検出されていません（売価/原価設定の精査へ）。</li>}
+                              </ul>
+                            </div>
+                            <div className="up-lever">
+                              <div className="up-lever-h"><span className="up-dot warn" />人件費率の打ち手 <b>{s.laborUpside > 0 ? man(s.laborUpside) : "ベンチ到達済み"}</b></div>
+                              <ul className="up-list">
+                                <li>業態上位25%の人件費率（{pct(s.benchLabor)}）に対し自店 {pct(s.laborRate)}。{s.laborUpside > 0 ? "時間帯別人件費・人時配分の最適化で余地。" : "すでに良好水準。"}</li>
+                              </ul>
+                            </div>
+                            <div className="up-acts">
+                              <button className="s360-btn" onClick={() => openStore(s.cd)}><Icon name="Gem" size={12} />店舗360°</button>
+                              <button className="exp-btn" onClick={() => go("catcostmatrix")}>原価率マトリクス ›</button>
+                              <button className="exp-btn" onClick={() => go("dataquality")}>データ品質 ›</button>
+                              <button className="exp-btn" onClick={() => go("labor")}>人件費・FL ›</button>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>

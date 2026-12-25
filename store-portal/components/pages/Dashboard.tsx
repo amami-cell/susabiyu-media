@@ -1,5 +1,5 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useStore } from "@/lib/store";
 import { computeInsights, PROMO_MLABEL } from "@/lib/insights";
 import type { CouponPromo as CP } from "@/lib/types";
@@ -44,6 +44,28 @@ export default function Dashboard() {
     ini.sort((a, b) => b.comp - a.comp);
     return ini;
   }, []);
+  // 担当店（My Stores）: Spotlightの📌ピン（localStorage: spot-pins）を再利用。
+  const scAll = useMemo(() => {
+    const m: Record<string, { comp: number; name: string; ini: boolean }> = {};
+    for (const r of computeScorecard()) m[r.cd] = { comp: composite(r, SC_KEYS), name: r.name, ini: r.ini };
+    return m;
+  }, []);
+  const [pins, setPins] = useState<string[]>([]);
+  useEffect(() => {
+    const read = () => {
+      try {
+        const raw = localStorage.getItem("spot-pins");
+        const arr = raw ? JSON.parse(raw) : [];
+        setPins(Array.isArray(arr) ? arr.filter((x) => typeof x === "string").slice(0, 12) : []);
+      } catch { setPins([]); }
+    };
+    read();
+    const onStorage = (e: StorageEvent) => { if (e.key === "spot-pins") read(); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  const scTier = (c: number) => (c >= 58 ? "ok" : c <= 44 ? "crit" : "warn");
+
   const scMom = useMemo(() => monthlyScoreMoM(), []);
   const scTop = scoreRows.slice(0, 3);
   const scBottom = scoreRows.slice(-3).reverse();
@@ -102,6 +124,28 @@ export default function Dashboard() {
       </div>
 
       <GlobalSearch />
+
+      {pins.length > 0 && (
+        <div className="card mystores">
+          <h3 style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <span><span className="emoji">📌</span>担当店（{pins.length}）</span>
+            <span className="dins-hint" style={{ fontWeight: 400 }}>Spotlightで📌ピンした店。クリックで店舗360°</span>
+          </h3>
+          <div className="ms-grid">
+            {pins.map((cd) => {
+              const e = scAll[cd];
+              const name = e?.name ?? cd;
+              const comp = e?.comp ?? null;
+              return (
+                <button key={cd} className="ms-chip" onClick={() => openStore(cd)} title="店舗360°を開く">
+                  <span className="ms-nm">{name}{e?.ini && <i className="ms-ini">ｲﾆ</i>}</span>
+                  {comp != null && <span className={`ms-sc ${scTier(comp)}`}>{comp.toFixed(0)}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {insightGroups.length > 0 && (
         <div className="card dins">

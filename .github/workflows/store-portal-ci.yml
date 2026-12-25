@@ -24,7 +24,9 @@ jobs:
           cache: npm
           cache-dependency-path: store-portal/package-lock.json
       - run: npm ci
-      - name: Build (型チェック・Lint を含む)
+      - name: Typecheck (tsc --noEmit)
+        run: npm run typecheck
+      - name: Build (Lint を含む)
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"

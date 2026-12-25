@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 import { buildActionBoard, type AbLever } from "@/lib/actionBoard";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -65,7 +66,7 @@ export default function ActionBoard() {
               {rows.map((s, i) => (
                 <tr key={s.cd + s.lever}>
                   <td className="rowh num" style={{ textAlign: "left" }}>{i + 1}</td>
-                  <td style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                  <td style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num"><span className="roi-pill" style={{ color: LV_COLOR[s.lever], borderColor: LV_COLOR[s.lever] }}>{s.lever}</span></td>
                   <td className="num roi-final" style={{ color: "var(--ok)" }}>＋{man(s.amount)}</td>
                   <td style={{ textAlign: "left", fontSize: 12, color: "var(--muted)" }}>{s.owner}</td>

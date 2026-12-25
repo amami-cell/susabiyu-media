@@ -65,6 +65,11 @@ export default function GlobalSearch() {
     }
   };
 
+  // 指標・しきい値・前年割れなどの分析系クエリは Spotlight（横断分析検索）へ引き継ぐ
+  const toSpotlight = () => {
+    try { window.dispatchEvent(new CustomEvent("spotlight:query", { detail: q.trim() })); } catch { /* no-op */ }
+  };
+
   return (
     <div className="card gsearch">
       <div className="search">
@@ -79,15 +84,29 @@ export default function GlobalSearch() {
       {q.trim() && (
         <div className="gsearch-res">
           {results.length === 0 ? (
-            <div className="dt-empty">該当する項目がありません</div>
-          ) : (
-            results.map((r) => (
-              <button className="gsearch-item" key={r.id} onClick={() => go(r.page)}>
-                <span className="gi-label">{r.label}</span>
-                <span className="gi-sub">{r.sub}</span>
+            <div className="dt-empty" style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
+              <span>マスタ（店舗・取引先・ID/PW・タスク等）に該当なし。</span>
+              <button className="gsearch-item" onClick={toSpotlight} style={{ width: "100%" }}>
+                <span className="gi-label">「{q.trim()}」を分析横断検索（Spotlight）で探す</span>
+                <span className="gi-sub">指標・しきい値・前年割れ・偏差値・AND/OR に対応</span>
                 <Icon name="ChevronsRight" size={14} />
               </button>
-            ))
+            </div>
+          ) : (
+            <>
+              {results.map((r) => (
+                <button className="gsearch-item" key={r.id} onClick={() => go(r.page)}>
+                  <span className="gi-label">{r.label}</span>
+                  <span className="gi-sub">{r.sub}</span>
+                  <Icon name="ChevronsRight" size={14} />
+                </button>
+              ))}
+              <button className="gsearch-item" onClick={toSpotlight}>
+                <span className="gi-label">この語で分析横断検索（Spotlight）も開く</span>
+                <span className="gi-sub">指標・しきい値・前年割れ・偏差値・AND/OR に対応</span>
+                <Icon name="ChevronsRight" size={14} />
+              </button>
+            </>
           )}
         </div>
       )}

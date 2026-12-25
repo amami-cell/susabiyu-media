@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 import { buildProfitRecovery } from "@/lib/profitRecovery";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -65,7 +66,7 @@ export default function ProfitRecovery() {
                 const w = (v: number) => `${(v / maxTotal) * 100}%`;
                 return (
                   <tr key={s.cd}>
-                    <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                    <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                     <td className="num"><span className="roi-pill" style={{ color: LEV_COLOR[s.topLever] }}>{s.topLever}</span></td>
                     <td>
                       <span style={{ display: "flex", height: 13, background: "var(--surface2)", borderRadius: 3, overflow: "hidden", minWidth: 100 }} title={`原価${man(s.costSave)}/人件費${man(s.laborSave)}/売上${man(s.salesSave)}`}>

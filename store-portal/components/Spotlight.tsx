@@ -16,6 +16,7 @@ import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, monthlyScoreMo
 import { computeYoyRows, yoyType, YOY_TYPE_LABEL, type YoyRow } from "@/lib/yoyBreak";
 import { computeCatMix, CM_CATS, CM_CAT_JP, CM_TYPES, type CmStore, type CmType } from "@/lib/catmix";
 import { buildSuggestions, type Suggestion } from "@/lib/heatmap";
+import { buildRealFl } from "@/lib/realFl";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 
 // ===== 全分析の横断インデックス（モジュール初期化時に1回） =====
@@ -27,6 +28,9 @@ const SERIES_BY_CD = monthlyScoreSeries();
 const YOY_BY_CD: Record<string, YoyRow> = Object.fromEntries(computeYoyRows({ activeOnly: true }).map((r) => [r.cd, r]));
 const CAT_BY_CD: Record<string, CmStore> = Object.fromEntries(computeCatMix().filter((c) => c.cd).map((c) => [c.cd as string, c]));
 const SUGG_BY_CD: Record<string, Suggestion> = Object.fromEntries(buildSuggestions().map((s) => [s.cd, s]));
+// 実FL（実原価率＋人件費率。原価は飲放の酒類仕入を含むぶん高めに出る目安値）
+const REALFL_BY_CD: Record<string, { realFl: number; gapFl: number; actualCostRate: number; laborRate: number }> =
+  Object.fromEntries(buildRealFl().rows.map((r) => [r.cd, { realFl: r.realFl, gapFl: r.gapFl, actualCostRate: r.actualCostRate, laborRate: r.laborRate }]));
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const man = (n: number) => "¥" + Math.round(n).toLocaleString();
@@ -154,6 +158,10 @@ function editDist(a: string, b: string): number {
 }
 
 const STORE_IDX = FW_STORES.map((s) => ({ cd: s.cd, name: s.name, ini: s.ini, snap: FW_SNAPSHOTS[s.cd] ?? null, key: norm(s.name) }));
+// 稼働店（売上・客数が実在する店）だけをランキング対象に。休止・区画・前年データ無（売上¥0）を除外して、
+// 「前年割れ」「客単価低い順」などのランキングが死に店で埋まるのを防ぐ（店舗カルテと同じ salesPretax>0 の考え方）。
+const ACTIVE_CD = new Set(STORE_IDX.filter((s) => s.snap && s.snap.salesTaxIncl > 0 && s.snap.kyaku > 0).map((s) => s.cd));
+const isActive = (cd: string) => ACTIVE_CD.has(cd);
 const PROMO_MONTH = latestPromoMonth();
 const PROMO_MLABEL = parseInt(PROMO_MONTH.slice(5), 10) + "月";
 
@@ -235,23 +243,26 @@ export default function Spotlight() {
   // ⌘K / Ctrl+K・「/」で開閉、外部イベントでも開く（特定店を開く spotlight:store にも対応）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => { if (!o) setDetail(null); return !o; }); return; }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen((o) => { if (!o) { setDetail(null); setQ(""); } return !o; }); return; }
       if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const t = e.target as HTMLElement | null;
         const typing = !!t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
-        if (!typing) { e.preventDefault(); setDetail(null); setOpen(true); }
+        if (!typing) { e.preventDefault(); setDetail(null); setQ(""); setOpen(true); }
       }
     };
-    const onOpen = () => { setDetail(null); setOpen(true); };
+    const onOpen = () => { setDetail(null); setQ(""); setOpen(true); };
+    // 他の検索UI（ダッシュボードの横断検索など）から条件を引き継いで開く
+    const onQuery = (e: Event) => { const s = (e as CustomEvent<string>).detail; setDetail(null); setQ(typeof s === "string" ? s : ""); setOpen(true); };
     const onStore = (e: Event) => { const cd = (e as CustomEvent<string>).detail; if (cd) { openStore(cd); setOpen(true); } };
     window.addEventListener("keydown", onKey);
     window.addEventListener("spotlight:open", onOpen);
+    window.addEventListener("spotlight:query", onQuery as EventListener);
     window.addEventListener("spotlight:store", onStore as EventListener);
-    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("spotlight:open", onOpen); window.removeEventListener("spotlight:store", onStore as EventListener); };
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("spotlight:open", onOpen); window.removeEventListener("spotlight:query", onQuery as EventListener); window.removeEventListener("spotlight:store", onStore as EventListener); };
   }, []);
 
   useEffect(() => {
-    if (open) { setQ(""); setSel(0); setTimeout(() => inputRef.current?.focus(), 30); }
+    if (open) { setSel(0); setTimeout(() => inputRef.current?.focus(), 30); }
   }, [open]);
 
   const go = (k: string, cd?: string) => {
@@ -295,7 +306,7 @@ export default function Spotlight() {
       const sm = sortCond?.m ?? null;
       const dir = orderOverride ?? sm?.dir ?? "high";
       // いずれかのグループ（OR）の全条件（AND）を満たす
-      const list = STORE_IDX.filter((s) => validGroups.some((g) => g.every((c) => condPass(c, s.cd))))
+      const list = STORE_IDX.filter((s) => isActive(s.cd) && validGroups.some((g) => g.every((c) => condPass(c, s.cd))))
         .map((s) => ({ s, v: sm ? sm.val(s.cd) : (SCORE_BY_CD[s.cd]?.comp ?? null) }))
         .filter((x) => !sm || x.v != null)
         .sort((a, b) => { const av = a.v ?? -Infinity, bv = b.v ?? -Infinity; return dir === "low" ? av - bv : bv - av; })
@@ -314,6 +325,7 @@ export default function Spotlight() {
     } else if (metricDef) {
       const md = metricDef;
       let ranked = STORE_IDX
+        .filter((s) => isActive(s.cd))
         .map((s) => ({ s, v: md.val(s.cd) }))
         .filter((x): x is { s: typeof STORE_IDX[number]; v: number } => x.v != null);
       if (thr) ranked = ranked.filter((x) => passThreshold(x.v, thr));
@@ -408,7 +420,7 @@ export default function Spotlight() {
 
   if (!open) {
     return (
-      <button className="spot-launch" onClick={() => setOpen(true)} aria-label="横断検索を開く" title="横断検索（⌘K）">
+      <button className="spot-launch" onClick={() => { setQ(""); setOpen(true); }} aria-label="横断検索を開く" title="横断検索（⌘K）">
         <Icon name="Search" size={15} /><span className="spot-launch-t">検索</span><kbd>⌘K</kbd>
       </button>
     );
@@ -543,8 +555,8 @@ export default function Spotlight() {
                   <div className="spot-kpi"><div className="k">前年比（客数）</div><div className="v" style={{ color: snap.yoyKyaku != null ? (snap.yoyKyaku >= 100 ? "var(--ok)" : "var(--crit)") : undefined }}>{snap.yoyKyaku != null ? snap.yoyKyaku.toFixed(1) + "%" : "—"}</div></div>
                 </div>
                 {(() => {
-                  const sc = SCORE_BY_CD[detail!]; const yo = YOY_BY_CD[detail!]; const ct = CAT_BY_CD[detail!]; const sg = SUGG_BY_CD[detail!]; const mo = MOM_BY_CD[detail!]; const ser = SERIES_BY_CD[detail!];
-                  if (!sc && !yo && !ct && !sg) return null;
+                  const sc = SCORE_BY_CD[detail!]; const yo = YOY_BY_CD[detail!]; const ct = CAT_BY_CD[detail!]; const sg = SUGG_BY_CD[detail!]; const mo = MOM_BY_CD[detail!]; const ser = SERIES_BY_CD[detail!]; const rf = REALFL_BY_CD[detail!];
+                  if (!sc && !yo && !ct && !sg && !rf) return null;
                   return (
                     <>
                       <div className="spot-d-sec">分析ダイジェスト</div>
@@ -570,6 +582,12 @@ export default function Spotlight() {
                           <div className="spot-meta-k">弱い曜日</div>
                           <div className="spot-meta-v" style={{ color: sg.ratio <= 0.85 ? "var(--crit)" : undefined }}>{sg.worstJp}曜</div>
                           <div className="spot-meta-s">店平均比 {Math.round(sg.ratio * 100)}%{sg.thinBand ? `・薄い帯あり` : ""}</div>
+                        </div>}
+                        {rf && <div className="spot-meta-c">
+                          <div className="spot-meta-k">実FL（目安）</div>
+                          <div className="spot-meta-v" style={{ color: rf.realFl >= 65 ? "var(--crit)" : rf.realFl >= 60 ? "var(--warn)" : undefined }}>{rf.realFl.toFixed(1)}%</div>
+                          <div className="spot-meta-s">実原価 {rf.actualCostRate.toFixed(1)}%＋人件費 {rf.laborRate.toFixed(1)}%</div>
+                          <div className="spot-meta-s">理論比 {rf.gapFl >= 0 ? "+" : "−"}{Math.abs(rf.gapFl).toFixed(1)}pt<small style={{ opacity: 0.7 }}>・飲放の酒類仕入含む上振れ込み</small></div>
                         </div>}
                       </div>
                     </>

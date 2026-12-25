@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 import { buildProfitBridge, type PbStep } from "@/lib/profitBridge";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -87,7 +88,7 @@ export default function ProfitBridge() {
             <div style={{ fontWeight: 700, color: "var(--ok)", marginBottom: 6 }}>利益を伸ばした店 TOP10</div>
             {r.movers.filter((m) => m.delta > 0).slice(0, 10).map((m) => (
               <div key={m.cd} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "2px 0" }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}{m.ini ? <span className="roi-badge" style={{ marginLeft: 4 }}>ini</span> : null}</span>
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><StoreName cd={m.cd} name={m.name} ini={m.ini} /></span>
                 <span className="num" style={{ color: "var(--ok)", whiteSpace: "nowrap", marginLeft: 8 }}>+{man(m.delta)}</span>
               </div>
             ))}
@@ -96,7 +97,7 @@ export default function ProfitBridge() {
             <div style={{ fontWeight: 700, color: "var(--crit)", marginBottom: 6 }}>利益を落とした店 TOP10</div>
             {r.movers.filter((m) => m.delta < 0).sort((a, b) => a.delta - b.delta).slice(0, 10).map((m) => (
               <div key={m.cd} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "2px 0" }}>
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}{m.ini ? <span className="roi-badge" style={{ marginLeft: 4 }}>ini</span> : null}</span>
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><StoreName cd={m.cd} name={m.name} ini={m.ini} /></span>
                 <span className="num" style={{ color: "var(--crit)", whiteSpace: "nowrap", marginLeft: 8 }}>{man(m.delta)}</span>
               </div>
             ))}

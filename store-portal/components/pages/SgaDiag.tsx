@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 import { buildSgaDiag } from "@/lib/sgaDiag";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -53,7 +54,7 @@ export default function SgaDiag() {
                 const up = s.deltaYen >= 0;
                 return (
                   <tr key={s.cd}>
-                    <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                    <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                     <td className="num muted">{s.rate25}%</td>
                     <td className="num" style={{ color: s.rateGap > 0 ? "var(--crit)" : "var(--ok)" }}>{s.rate26}%</td>
                     <td className="num" style={{ color: s.rateGap > 2 ? "var(--crit)" : s.rateGap > 0 ? "var(--warn)" : "var(--ok)" }}>{(s.rateGap >= 0 ? "+" : "") + s.rateGap}</td>

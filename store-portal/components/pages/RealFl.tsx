@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 import { buildRealFl } from "@/lib/realFl";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -36,7 +37,7 @@ export default function RealFl() {
         <div className="roi-sum">
           <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: flColor(r.avgRealFl) }}>{r.avgRealFl}%</div><div className="roi-sum-k">全社 実FL率(加重)</div></div>
           <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--blue)" }}>{r.avgTheoFl}%</div><div className="roi-sum-k">全社 理論FL率</div></div>
-          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--crit)" }}>+{(r.avgRealFl - r.avgTheoFl).toFixed(1)}pt</div><div className="roi-sum-k">実−理論の差</div></div>
+          <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--warn)" }}>+{(r.avgRealFl - r.avgTheoFl).toFixed(1)}pt</div><div className="roi-sum-k">実−理論の差※純ロスでない</div></div>
           <div className="roi-sum-c"><div className="roi-sum-v">{r.rows.filter((s) => s.realFl >= 65).length}</div><div className="roi-sum-k">実FL65%超の店</div></div>
         </div>
         <div className="roi-note" style={{ marginTop: 8 }}>
@@ -57,7 +58,7 @@ export default function RealFl() {
             <tbody>
               {r.rows.map((s) => (
                 <tr key={s.cd}>
-                  <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                  <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num muted">{man(s.sales)}</td>
                   <td className="num" style={{ color: "var(--warn)" }}>{s.actualCostRate}%</td>
                   <td className="num" style={{ color: "var(--purple)" }}>{s.laborRate}%</td>

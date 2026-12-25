@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 import { buildGrossRecovery } from "@/lib/grossRecovery";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -76,7 +77,7 @@ export default function GrossRecovery() {
               <tbody>
                 {perStore.map((s) => (
                   <tr key={s.cd}>
-                    <td className="rowh" style={{ textAlign: "left" }}>{s.name}{s.ini ? <span className="roi-badge" style={{ marginLeft: 5 }}>ini</span> : null}</td>
+                    <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                     <td className="num muted">{man(s.sales26)}</td>
                     <td className="num muted">{s.gm25}%</td>
                     <td className="num" style={{ color: s.gmGap < 0 ? "var(--crit)" : "var(--ok)" }}>{s.gm26}%</td>

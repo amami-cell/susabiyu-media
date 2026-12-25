@@ -1,6 +1,7 @@
 "use client";
 import { useMemo } from "react";
 import { Icon } from "../Icon";
+import { StoreName } from "../StoreName";
 import { buildRampUp } from "@/lib/rampUp";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -42,7 +43,7 @@ export default function RampUp() {
               return (
                 <div key={s.cd} style={{ borderTop: "1px solid var(--card-bd)", paddingTop: 10 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-                    <b>{s.name}</b>{s.ini ? <span className="roi-badge">ini</span> : null}
+                    <StoreName cd={s.cd} name={s.name} ini={s.ini} />
                     {s.isNew2026 ? <span className="roi-pill" style={{ color: "var(--blue)" }}>新店(前年なし)</span> : <span className="roi-pill" style={{ color: "var(--muted)" }}>{s.openMonth}月〜</span>}
                     <span style={{ fontSize: 12, color: "var(--muted)" }}>稼働{s.monthsOpen}ヶ月</span>
                     <span style={{ marginLeft: "auto", display: "flex", gap: 14, fontSize: 12 }}>

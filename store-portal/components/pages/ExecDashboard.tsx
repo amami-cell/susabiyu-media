@@ -57,9 +57,9 @@ export default function ExecDashboard() {
             <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>理論FL {rf.avgTheoFl}%・65%超 {rf.rows.filter((s) => s.realFl >= 65).length}店</div>
           </button>
           <button className="sp-card" onClick={() => go("recovery")} style={{ textAlign: "left", cursor: "pointer", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label="利益リカバリー余地">
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>利益リカバリー余地</div>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>利益リカバリー余地<span style={{ fontSize: 10 }}>※上限</span></div>
             <div style={{ fontSize: 24, fontWeight: 800, color: "var(--ok)", lineHeight: 1.15, marginTop: 2 }}>＋{(pr.totAll / 1e8).toFixed(2)}億</div>
-            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>原価{man(pr.totCost)}／人件費{man(pr.totLabor)}／売上{man(pr.totSales)}</div>
+            <div style={{ fontSize: 11, color: "var(--muted)", marginTop: 2 }}>原価{man(pr.totCost)}／人件費{man(pr.totLabor)}／売上{man(pr.totSales)}（同時達成は非現実的）</div>
           </button>
           <button className="sp-card" onClick={() => go("purchasecost")} style={{ textAlign: "left", cursor: "pointer", border: "1px solid var(--card-bd)", background: "var(--surface2)", borderRadius: 8, padding: "12px 14px" }} aria-label="実原価と理論原価の差額">
             <div style={{ fontSize: 12, color: "var(--muted)" }}>実−理論 差額（年間）</div>

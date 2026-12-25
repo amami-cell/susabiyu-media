@@ -70,8 +70,9 @@ export default function PurchaseCost() {
         <h2>実原価 vs 理論原価</h2>
         <span className="sp">
           Infomart受発注の<b>実仕入額</b>（分類別金額表・{r.periodLabel}）と、FW ABC分析の<b>理論原価</b>（売上×原価率）を店舗別に突き合わせ、
-          その差＝<b>棚卸ロス・歩留まり・値入れ差</b>を可視化。理論よりも仕入が多い店ほど、レシピ通りに原価が落ちていない（ロス・過剰仕入の疑い）ことを示します。
-          （実仕入が理論原価の両方を持つ<b>イニシエート{r.rows.filter((s) => s.ini).length}店</b>で比較）
+          その差を<b>原価管理の目安</b>として可視化（棚卸ロス・歩留まり・値入れ差・過剰仕入の<b>点検対象</b>を早期に見つけるため）。
+          ただし差は飲み放題／お通し等（原価率0計上）向けの酒類仕入が分子に入るぶん構造的に大きく出るため、<b>純粋なロス額ではありません</b>（全売上を分母に取り直すと実≒理論）。
+          （実仕入と理論原価の両方を持つ<b>イニシエート{r.rows.filter((s) => s.ini).length}店</b>で比較）
         </span>
         <span className="exp-bar" style={{ marginLeft: "auto" }}>
           <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
@@ -81,8 +82,8 @@ export default function PurchaseCost() {
 
       <div className="card roi-card">
         <div style={{ textAlign: "center", padding: "2px 0 10px" }}>
-          <div style={{ fontSize: 13, color: "var(--muted)" }}>全社 実仕入 − 理論原価（{r.periodLabel}・{t.stores}店・税抜）</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: t.gapYen > 0 ? "var(--crit)" : "var(--ok)", lineHeight: 1.1 }}>{signMan(t.gapYen)}円</div>
+          <div style={{ fontSize: 13, color: "var(--muted)" }}>全社 実仕入 − 理論原価（{r.periodLabel}・{t.stores}店・税抜）<span style={{ fontSize: 11 }}>※原価管理の目安・純ロスではない</span></div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: t.gapYen > 0 ? "var(--warn)" : "var(--ok)", lineHeight: 1.1 }}>{signMan(t.gapYen)}円</div>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>売上比 {signPt(t.gapRate)}（実原価率 {t.actualRate}% − 理論原価率 {t.theoRate}%）・理論超過 {overStores}店</div>
         </div>
         <div className="roi-sum">
@@ -173,7 +174,7 @@ export default function PurchaseCost() {
         </div>
         <div className="roi-note">
           ※ 原価率比較バー＝上段<span style={{ color: "var(--blue)" }}>理論原価率</span>／下段<span style={{ color: "var(--crit)" }}>実原価率</span>。
-          差(pt)が<b style={{ color: "var(--crit)" }}>赤（+2pt超）</b>の店は、理論より実仕入が売上比で大きく上振れ＝<b>棚卸ロス・歩留まり悪化・過剰仕入</b>の可能性が高く、棚卸・発注・レシピ原価の点検が優先。
+          差(pt)が<b style={{ color: "var(--warn)" }}>大きい（+2pt超）</b>の店は、理論より実仕入が売上比で上振れ＝<b>棚卸ロス・歩留まり悪化・過剰仕入</b>の<b>点検対象</b>（ただし飲放の酒類仕入でも上振れるため、純ロスと決めつけず要確認）。棚卸・発注・レシピ原価の点検を。
           マイナス（▲）は理論を下回る＝期末在庫増や期ズレ、またはInfomart外仕入の可能性。
         </div>
       </div>

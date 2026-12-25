@@ -31,7 +31,7 @@ export default function BoardFinanceSummary() {
           {tile("理論原価率", `${pc.totals.theoRate}%`, "var(--blue)")}
           {tile("全社 実FL率", `${rf.avgRealFl}%`, rf.avgRealFl >= 60 ? "var(--warn)" : "var(--ok)")}
           {tile("実−理論 差額(年)", `${pc.totals.gapYen >= 0 ? "+" : "▲"}${man(Math.abs(pc.totals.gapYen))}`, pc.totals.gapYen > 0 ? "var(--warn)" : "var(--ok)")}
-          {tile("利益リカバリー余地", `＋${oku(pr.totAll)}`, "var(--ok)")}
+          {tile("利益リカバリー余地※上限・同時達成は非現実的", `＋${oku(pr.totAll)}`, "var(--ok)")}
         </div>
         <div className="roi-note" style={{ marginTop: 8 }}>
           ※ イニシエート{pc.totals.stores}店ベース（下の利益ブリッジ{pb.storeCount}店とは母集団が異なり同一視不可）。

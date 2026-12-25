@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 import { buildRealFl } from "@/lib/realFl";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -9,6 +10,10 @@ const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 
 export default function RealFl() {
   const r = useMemo(() => buildRealFl(), []);
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (s) => s.name, sales: (s) => s.sales, actualCostRate: (s) => s.actualCostRate,
+    laborRate: (s) => s.laborRate, realFl: (s) => s.realFl, theoFl: (s) => s.theoFl, gapFl: (s) => s.gapFl,
+  }, { text: (s) => s.name, initialKey: "realFl", initialDir: -1 });
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "税抜売上", "実原価率%", "人件費率%", "実FL%", "理論FL%", "差pt(実-理論)"];
@@ -47,16 +52,23 @@ export default function RealFl() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🔥</span>店舗別 実FL率（高い＝危険順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 実FL率（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>税抜売上</th><th>実原価率</th><th>人件費率</th><th style={{ minWidth: 160 }}>実FL（原価+人件費）</th><th>実FL%</th><th>理論FL%</th><th>差pt</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="税抜売上" k="sales" sort={sort} toggle={toggle} />
+                <ThSort label="実原価率" k="actualCostRate" sort={sort} toggle={toggle} />
+                <ThSort label="人件費率" k="laborRate" sort={sort} toggle={toggle} />
+                <th style={{ minWidth: 160 }}>実FL（原価+人件費）</th>
+                <ThSort label="実FL%" k="realFl" sort={sort} toggle={toggle} />
+                <ThSort label="理論FL%" k="theoFl" sort={sort} toggle={toggle} />
+                <ThSort label="差pt" k="gapFl" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num muted">{man(s.sales)}</td>

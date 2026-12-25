@@ -63,6 +63,7 @@ export const collections: Collections = {
     { id: "c3", store: "お初天神GOLD", field: "営業時間", to: "17:00-24:00", applicant: "特販部 中村", status: "差戻し", date: "10/20" },
     { id: "c4", store: "すさび湯 烏丸店", field: "改装予定", to: "2026/11 着工", applicant: "第三営業部 森", status: "申請中", date: "10/19" },
   ],
+  storeNotes: [],
   tasks: [
     { id: "t1", title: "三条店の賃貸契約書アップロード", assignee: "第三営業部 森", due: "10/28", status: "進行中", priority: "高" },
     { id: "t2", title: "烏丸店 改装見積の取得（3社）", assignee: "本部 天野", due: "10/31", status: "未着手", priority: "高" },

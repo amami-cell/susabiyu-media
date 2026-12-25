@@ -56,6 +56,8 @@ export interface Campaign {
   media: string;        // 媒体（HPG／ぐるなび／食べログ／SNS 等）
   status: "計画" | "実施中" | "終了";
   memo: string;
+  budget?: number;      // 販促予算（任意・円）
+  goal?: string;        // 想定効果・ねらい（任意）
 }
 
 
@@ -67,6 +69,19 @@ export interface ChangeRequest {
   applicant: string;
   status: "申請中" | "承認" | "差戻し";
   date: string;
+}
+
+// 店舗メモ・申し送り（本部⇄店舗の共有欄）
+export interface StoreNote {
+  id: string;
+  cd: string;          // 店舗tenpoCd
+  store: string;       // 店名（表示用）
+  text: string;
+  author: string;
+  date: string;        // ISO日時
+  kind?: "メモ" | "申し送り" | "依頼";
+  pinned?: boolean;
+  done?: boolean;      // 対応済み
 }
 
 export interface Task {
@@ -231,6 +246,7 @@ export interface Collections {
   couponPromo: CouponPromo[];
   campaigns: Campaign[];
   changes: ChangeRequest[];
+  storeNotes: StoreNote[];
   tasks: Task[];
   alerts: Alert[];
   vendors: Vendor[];

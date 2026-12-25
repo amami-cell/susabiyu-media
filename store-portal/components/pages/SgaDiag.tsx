@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 import { buildSgaDiag } from "@/lib/sgaDiag";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -9,6 +10,9 @@ const man = (n: number) => (n < 0 ? "▲" : "") + Math.abs(Math.round(n / 1e4)).
 
 export default function SgaDiag() {
   const r = useMemo(() => buildSgaDiag(), []);
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (s) => s.name, rate25: (s) => s.rate25, rate26: (s) => s.rate26, rateGap: (s) => s.rateGap, deltaYen: (s) => s.deltaYen,
+  }, { text: (s) => s.name, initialKey: "deltaYen", initialDir: -1 });
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "前年売上", "今年売上", "前年SGA", "今年SGA", "前年SGA率%", "今年SGA率%", "差pt", "SGA増減額"];
@@ -44,13 +48,21 @@ export default function SgaDiag() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別 SGA増減（利益押し下げ順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="SGA増減ランキング（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
-              <tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>前年SGA率</th><th>今年SGA率</th><th>差pt</th><th style={{ minWidth: 150 }}>SGA増減額</th><th>金額</th></tr>
+              <tr>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="前年SGA率" k="rate25" sort={sort} toggle={toggle} />
+                <ThSort label="今年SGA率" k="rate26" sort={sort} toggle={toggle} />
+                <ThSort label="差pt" k="rateGap" sort={sort} toggle={toggle} />
+                <th style={{ minWidth: 150 }}>SGA増減額</th>
+                <ThSort label="金額" k="deltaYen" sort={sort} toggle={toggle} />
+              </tr>
             </thead>
             <tbody>
-              {r.rows.map((s) => {
+              {view.map((s) => {
                 const up = s.deltaYen >= 0;
                 return (
                   <tr key={s.cd}>

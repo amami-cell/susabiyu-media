@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 import { buildGrossRecovery } from "@/lib/grossRecovery";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -19,6 +20,9 @@ export default function GrossRecovery() {
       .sort((a, b) => b.uplift - a.uplift)
   , [r.rows, target]);
   const totalUplift = perStore.reduce((a, s) => a + s.uplift, 0);
+  const { q, setQ, sort, toggle, view } = useTableSort(perStore, {
+    name: (s) => s.name, sales26: (s) => s.sales26, gm25: (s) => s.gm25, gm26: (s) => s.gm26, gmGap: (s) => s.gmGap, uplift: (s) => s.uplift,
+  }, { text: (s) => s.name, initialKey: "uplift", initialDir: -1 });
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "今年売上", "前年粗利率%", "今年粗利率%", `目標${target}%までの利益回復`];
@@ -69,13 +73,23 @@ export default function GrossRecovery() {
         {perStore.length === 0 ? (
           <div className="roi-note">今年粗利率が目標{target.toFixed(1)}%を上回っている店のみで、回復対象はありません。目標を上げてください。</div>
         ) : (
+          <>
+          <TableFilter q={q} setQ={setQ} count={view.length} total={perStore.length} />
           <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="粗利率リカバリー（横スクロール可）" style={{ overflowX: "auto" }}>
             <table className="roi-tbl">
               <thead>
-                <tr><th className="rowh" style={{ textAlign: "left" }}>店舗</th><th>今年売上</th><th>前年粗利率</th><th>今年粗利率</th><th>差pt</th><th style={{ minWidth: 150 }}>回復額</th><th>金額</th></tr>
+                <tr>
+                  <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                  <ThSort label="今年売上" k="sales26" sort={sort} toggle={toggle} />
+                  <ThSort label="前年粗利率" k="gm25" sort={sort} toggle={toggle} />
+                  <ThSort label="今年粗利率" k="gm26" sort={sort} toggle={toggle} />
+                  <ThSort label="差pt" k="gmGap" sort={sort} toggle={toggle} />
+                  <th style={{ minWidth: 150 }}>回復額</th>
+                  <ThSort label="金額" k="uplift" sort={sort} toggle={toggle} />
+                </tr>
               </thead>
               <tbody>
-                {perStore.map((s) => (
+                {view.map((s) => (
                   <tr key={s.cd}>
                     <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                     <td className="num muted">{man(s.sales26)}</td>
@@ -93,6 +107,7 @@ export default function GrossRecovery() {
               </tbody>
             </table>
           </div>
+          </>
         )}
         <div className="roi-note">回復額＝(目標粗利率−今年粗利率)×今年売上。今年粗利率が目標未満の店のみ計上。粗利率が大きく落ちた×売上規模の大きい店ほどインパクト大。</div>
       </div>

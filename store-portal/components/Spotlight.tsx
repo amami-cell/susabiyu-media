@@ -17,6 +17,7 @@ import { computeYoyRows, yoyType, YOY_TYPE_LABEL, type YoyRow } from "@/lib/yoyB
 import { computeCatMix, CM_CATS, CM_CAT_JP, CM_TYPES, type CmStore, type CmType } from "@/lib/catmix";
 import { buildSuggestions, type Suggestion } from "@/lib/heatmap";
 import { buildRealFl } from "@/lib/realFl";
+import { StoreNotesPanel } from "./StoreNotesPanel";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
 
 // ===== 全分析の横断インデックス（モジュール初期化時に1回） =====
@@ -643,6 +644,8 @@ export default function Spotlight() {
             ) : (
               <div className="spot-empty">この店舗のFW詳細データはありません。下のページで確認できます。</div>
             )}
+            <div className="spot-d-sec">メモ・申し送り</div>
+            <StoreNotesPanel cd={detail} compact />
             <div className="spot-d-sec">このまま各ページへ（店舗を引き継ぎ）</div>
             <div className="spot-jumps">
               {JUMPS.map((j) => <button key={j.k} className="spot-jump" onClick={() => go(j.k, detail)}><Icon name={j.icon} size={15} />{j.t}</button>)}

@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 import { buildCostImpact } from "@/lib/costImpact";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -10,6 +11,10 @@ const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 
 export default function CostImpact() {
   const r = useMemo(() => buildCostImpact(), []);
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (s) => s.name, sales: (s) => s.sales, actualRate: (s) => s.actualRate, theoRate: (s) => s.theoRate,
+    bestRate: (s) => s.bestRate, saveBest: (s) => s.saveBest, saveTheo: (s) => s.saveTheo,
+  }, { text: (s) => s.name, initialKey: "saveBest", initialDir: -1 });
 
   const exportCsv = () => {
     const head = ["店舗", "イニ", "税抜売上", "実原価率%", "理論原価率%", "目標(ベスト)%", "利益インパクト_ベスト水準", "利益インパクト_理論まで"];
@@ -55,16 +60,23 @@ export default function CostImpact() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">💰</span>店舗別 改善インパクト（ベスト水準まで寄せた時の利益押し上げ・大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 原価改善インパクト（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>税抜売上</th><th>実原価率</th><th>理論原価率</th><th>目標(ベスト)</th><th style={{ minWidth: 120 }}>インパクト</th><th>ベスト水準で</th><th>理論まで</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <ThSort label="税抜売上" k="sales" sort={sort} toggle={toggle} />
+                <ThSort label="実原価率" k="actualRate" sort={sort} toggle={toggle} />
+                <ThSort label="理論原価率" k="theoRate" sort={sort} toggle={toggle} />
+                <ThSort label="目標(ベスト)" k="bestRate" sort={sort} toggle={toggle} />
+                <th style={{ minWidth: 120 }}>インパクト</th>
+                <ThSort label="ベスト水準で" k="saveBest" sort={sort} toggle={toggle} />
+                <ThSort label="理論まで" k="saveTheo" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((s) => (
+              {view.map((s) => (
                 <tr key={s.cd}>
                   <td className="rowh" style={{ textAlign: "left" }}><StoreName cd={s.cd} name={s.name} ini={s.ini} /></td>
                   <td className="num muted">{man(s.sales)}</td>

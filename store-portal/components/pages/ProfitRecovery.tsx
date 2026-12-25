@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { Icon } from "../Icon";
 import { StoreName } from "../StoreName";
+import { useTableSort, TableFilter, ThSort } from "../TableControls";
 import { buildProfitRecovery } from "@/lib/profitRecovery";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 
@@ -19,6 +20,9 @@ export default function ProfitRecovery() {
   };
 
   const maxTotal = Math.max(1, ...r.rows.map((s) => s.total));
+  const { q, setQ, sort, toggle, view } = useTableSort(r.rows, {
+    name: (s) => s.name, costSave: (s) => s.costSave, laborSave: (s) => s.laborSave, salesSave: (s) => s.salesSave, total: (s) => s.total,
+  }, { text: (s) => s.name, initialKey: "total", initialDir: -1 });
 
   return (
     <div className="pg">
@@ -53,16 +57,21 @@ export default function ProfitRecovery() {
 
       <div className="card">
         <h3 style={{ marginTop: 2 }}><span className="emoji">🛟</span>店舗別 リカバリー余地と主打ち手（合計の大きい順）</h3>
+        <TableFilter q={q} setQ={setQ} count={view.length} total={r.rows.length} />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別 利益リカバリー（横スクロール可）" style={{ overflowX: "auto" }}>
           <table className="roi-tbl">
             <thead>
               <tr>
-                <th className="rowh" style={{ textAlign: "left" }}>店舗</th>
-                <th>主打ち手</th><th style={{ minWidth: 160 }}>構成（原価/人件費/売上）</th><th>① 原価</th><th>② 人件費</th><th>③ 売上</th><th>合計</th>
+                <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
+                <th>主打ち手</th><th style={{ minWidth: 160 }}>構成（原価/人件費/売上）</th>
+                <ThSort label="① 原価" k="costSave" sort={sort} toggle={toggle} />
+                <ThSort label="② 人件費" k="laborSave" sort={sort} toggle={toggle} />
+                <ThSort label="③ 売上" k="salesSave" sort={sort} toggle={toggle} />
+                <ThSort label="合計" k="total" sort={sort} toggle={toggle} />
               </tr>
             </thead>
             <tbody>
-              {r.rows.map((s) => {
+              {view.map((s) => {
                 const w = (v: number) => `${(v / maxTotal) * 100}%`;
                 return (
                   <tr key={s.cd}>

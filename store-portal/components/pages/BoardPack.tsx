@@ -2,6 +2,7 @@
 import MonthlyReport from "./MonthlyReport";
 import ActionSheet from "./ActionSheet";
 import BoardFinanceSummary from "./BoardFinanceSummary";
+import WeekAgenda from "./WeekAgenda";
 import { printPage } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
 
@@ -24,11 +25,14 @@ export default function BoardPack() {
       <div className="bp-sec no-print"><Icon name="Scale" size={14} />② 実仕入ベース 原価・FL／全社利益ブリッジ</div>
       <div className="bp-break"><BoardFinanceSummary /></div>
 
-      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />③ 店舗別アクションシート（全店・1店1ページ）</div>
+      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />③ 今週やること（会議議題・決めること／担当／期限 記入欄つき）</div>
+      <div className="bp-break"><WeekAgenda embedded /></div>
+
+      <div className="bp-sec no-print"><Icon name="ClipboardCheck" size={14} />④ 店舗別アクションシート（全店・1店1ページ）</div>
       <ActionSheet embedded defaultMode="all" />
 
       <div className="card no-print" style={{ background: "transparent", border: "1px dashed var(--card-bd)" }}>
-        <div className="tr-note" style={{ marginTop: 0 }}>※ 上から順に、月次経営レポート1枚 → 全イニシ店のアクションシート（1店1ページ）が続きます。「一括印刷／PDF」で会議配布用に通し印刷できます（画面の操作UIは印刷されません）。数値は<b>確定実績（P&L・Infomart実仕入）と試算（改善余地）</b>を含みます。余地・リカバリー系は上限の目安で、ページ間で算定基準が異なるため合算できません。</div>
+        <div className="tr-note" style={{ marginTop: 0 }}>※ 上から順に、①月次経営レポート → ②実仕入ベース原価・FL／利益ブリッジ → ③今週の会議議題（記入欄つき）→ ④全イニシ店のアクションシート（1店1ページ）が続きます。「一括印刷／PDF」で会議配布用に通し印刷できます（画面の操作UIは印刷されません）。数値は<b>確定実績（P&L・Infomart実仕入）と試算（改善余地）</b>を含みます。余地・リカバリー系は上限の目安で、ページ間で算定基準が異なるため合算できません。</div>
       </div>
     </div>
   );

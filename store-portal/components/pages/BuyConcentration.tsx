@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildBuyConcentration } from "@/lib/buyConcentration";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { useTableSort, TableFilter, ThSort } from "../TableControls";
+import { Store360Button } from "../Store360";
 
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
 const LV: Record<string, { c: string; t: string }> = { high: { c: "var(--crit)", t: "高集中" }, mid: { c: "var(--warn)", t: "中集中" }, low: { c: "var(--ok)", t: "分散" } };
@@ -81,7 +82,7 @@ export default function BuyConcentration() {
 
       {sel && (
         <div className="card">
-          <h3 style={{ marginTop: 2 }}><span className="emoji">📦</span>{sel.name} の分類内訳（実仕入 {man(sel.purchase)}・HHI {sel.hhi}）</h3>
+          <h3 style={{ marginTop: 2, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}><span><span className="emoji">📦</span>{sel.name} の分類内訳（実仕入 {man(sel.purchase)}・HHI {sel.hhi}）</span><Store360Button cd={selCd} /></h3>
           <div className="roi-tblwrap" tabIndex={0} role="group" aria-label={`${sel.name} 分類内訳`} style={{ overflowX: "auto" }}>
             <table className="roi-tbl">
               <thead><tr><th className="rowh" style={{ textAlign: "left" }}>分類</th><th>金額</th><th style={{ minWidth: 140 }}>構成比</th><th>全店中央値</th><th>偏り</th></tr></thead>

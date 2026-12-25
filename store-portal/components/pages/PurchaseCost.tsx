@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildPurchaseCost, type PcMonth } from "@/lib/purchaseCost";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { useTableSort, TableFilter, ThSort } from "../TableControls";
+import { Store360Button } from "../Store360";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => Math.round(n / 1e4).toLocaleString() + "万";
@@ -214,6 +215,7 @@ export default function PurchaseCost() {
                     ))}
                   </select>
                 </span>
+                <Store360Button cd={selCd} />
                 <button className="exp-btn" onClick={exportStoreCsv}><Icon name="Download" size={12} />CSV</button>
               </span>
             </div>

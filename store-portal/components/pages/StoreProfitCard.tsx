@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { storeCardList, buildStoreCard } from "@/lib/storeProfitCard";
 import { printPage } from "@/lib/exportUtil";
+import { Store360Button } from "../Store360";
 
 const oku = (n: number) => (n / 1e8).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "億";
 const man = (n: number) => (n < 0 ? "▲" : "") + Math.round(Math.abs(n) / 1e4).toLocaleString() + "万";
@@ -45,6 +46,7 @@ export default function StoreProfitCard() {
             {list.map((s) => <option key={s.cd} value={s.cd}>{s.name}{s.ini ? "（ini）" : ""}</option>)}
           </select>
         </label>
+        <Store360Button cd={cd} />
       </div>
 
       <div className="card roi-card">

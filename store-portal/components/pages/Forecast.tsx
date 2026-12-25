@@ -12,6 +12,7 @@ import { useStore } from "@/lib/store";
 import { useCreate } from "@/lib/useMutate";
 import type { Task } from "@/lib/types";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 const nmx = (s: string) => s.replace(/[\s　]/g, " ");
 
@@ -221,6 +222,7 @@ export default function Forecast() {
               {FC_STORES.map((s) => <option key={s.cd} value={s.cd}>{s.name.replace(/[\s　]/g, " ")}</option>)}
             </select>
           </label>
+          <Store360Button cd={cd} />
           <span className="exp-bar" style={{ marginLeft: "auto" }}>
             <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>
             <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>

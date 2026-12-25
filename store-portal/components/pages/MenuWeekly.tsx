@@ -4,6 +4,7 @@ import { seriesFor, MW_STORES, MW_WEEKS, MW_STRAT, type ItemSeries } from "@/lib
 import { prevItem, prevItemAllStores, PREV_WEEKS, anyPrevMenu, MENU_PREV_PERIOD } from "@/lib/menuPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const num = (n: number) => Math.round(n).toLocaleString();
@@ -59,6 +60,7 @@ export default function MenuWeekly() {
               {MW_STORES.map((s) => <option key={s.cd} value={s.cd}>{nm(s.name)}</option>)}
             </select>
           </label>
+          <Store360Button cd={cd} />
           <span className="muted" style={{ fontSize: 12 }}>{scopeName}・直近{MW_WEEKS.length}週（{MW_WEEKS[0]}〜{MW_WEEKS[MW_WEEKS.length - 1]}）</span>
           <span className="exp-bar" style={{ marginLeft: "auto" }}>
             <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>

@@ -4,6 +4,7 @@ import { GENDER_STORES, genderAgg, manPct, womanPct, coverage, total, usable, MO
 import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const BANDS = [
@@ -56,6 +57,7 @@ export default function Gender() {
               {stores.map((s) => <option key={s.cd} value={s.cd}>{nm(s.name)}</option>)}
             </select>
           </label>
+          <Store360Button cd={cd} />
           <span className="muted" style={{ fontSize: 12 }}>客層入力のある{stores.length}店・2026年1〜11月（カバー率 {(coverage(cur) * 100).toFixed(0)}%）</span>
           <span className="exp-bar" style={{ marginLeft: "auto" }}>
             <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>

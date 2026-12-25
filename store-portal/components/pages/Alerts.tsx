@@ -5,6 +5,7 @@ import { Icon } from "../Icon";
 import FilterChips from "../FilterChips";
 import { zeroCostAlerts } from "@/lib/hodaiCalc";
 import { downloadCsv, todayTag } from "@/lib/exportUtil";
+import { Store360Button } from "../Store360";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 
@@ -82,12 +83,15 @@ export default function Alerts() {
         ) : (
           zero.map((z) => (
             <div key={z.cd} className="zc-store">
-              <button className="zc-head" onClick={() => setOpen(open === z.cd ? null : z.cd)} aria-expanded={open === z.cd}>
-                <span className="zc-name">{z.name}</span>
-                <span className="zc-cnt"><b>{z.count.toLocaleString()}</b>件</span>
-                <span className="zc-sum muted">{yen(z.sum)}</span>
-                <Icon name={open === z.cd ? "ChevronDown" : "ChevronRight"} size={14} />
-              </button>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <button className="zc-head" style={{ flex: 1 }} onClick={() => setOpen(open === z.cd ? null : z.cd)} aria-expanded={open === z.cd}>
+                  <span className="zc-name">{z.name}</span>
+                  <span className="zc-cnt"><b>{z.count.toLocaleString()}</b>件</span>
+                  <span className="zc-sum muted">{yen(z.sum)}</span>
+                  <Icon name={open === z.cd ? "ChevronDown" : "ChevronRight"} size={14} />
+                </button>
+                <Store360Button cd={z.cd} label="360°" />
+              </div>
               {open === z.cd && (
                 <div className="zc-items">
                   {z.items.map((it, i) => (

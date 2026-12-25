@@ -4,6 +4,7 @@ import { menuStores, menuPeriod } from "@/lib/menuMatrix";
 import { simulate, simulateAll, DEFAULT_PARAMS, type ReformParams, type ReformResult } from "@/lib/menuReform";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 const nm = (s: string) => s.replace(/[\s　]/g, " ");
 const yen = (v: number) => {
@@ -69,6 +70,7 @@ export default function MenuReform() {
               {STORES.map((s) => <option key={s.cd} value={s.cd}>{nm(s.name)}</option>)}
             </select>
           </label>
+          <Store360Button cd={cd} />
           <span className="muted" style={{ fontSize: 12 }}>{cd === "all" ? "ABC実測の全店合算" : menuPeriod(cd)}</span>
           <span className="exp-bar" style={{ marginLeft: "auto" }}>
             <button className="exp-btn" onClick={reset} disabled={!active}><Icon name="RotateCcw" size={12} />リセット</button>

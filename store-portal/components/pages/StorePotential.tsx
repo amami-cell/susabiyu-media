@@ -4,6 +4,7 @@ import { Icon } from "../Icon";
 import { buildPotentialHub, type PotRow } from "@/lib/potentialHub";
 import { useStore } from "@/lib/store";
 import { printPage } from "@/lib/exportUtil";
+import { Store360Button } from "../Store360";
 
 const man = (n: number) => (Math.abs(n) >= 1e8 ? (n / 1e8).toFixed(2) + "億" : "¥" + Math.round(n / 1e4).toLocaleString() + "万");
 const norm = (s: string) => s.replace(/[\s　]/g, "");
@@ -46,6 +47,7 @@ export default function StorePotential() {
             {r.rows.map((x) => <option key={x.cd} value={x.cd}>{x.name}（コア総余地 {man(x.total)}）</option>)}
           </select>
         </label>
+        <Store360Button cd={cd} />
         <span className="exp-bar"><button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button></span>
       </div>
 

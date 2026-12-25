@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { buildStoreBridge, type SbRow } from "@/lib/storeBridge";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { Store360Button } from "../Store360";
 
 const man = (n: number) => (n < 0 ? "▲" : "") + Math.abs(Math.round(n / 1e4)).toLocaleString() + "万";
 const KIND_COLOR: Record<string, string> = { base: "var(--blue)", up: "var(--ok)", down: "var(--crit)", total: "var(--purple)" };
@@ -86,6 +87,7 @@ export default function StoreBridge() {
               ))}
             </select>
           </span>
+          <Store360Button cd={selCd} />
         </div>
         <div className="roi-sum">
           <div className="roi-sum-c"><div className="roi-sum-v" style={{ color: "var(--blue)" }}>{man(sel.profit25)}</div><div className="roi-sum-k">前年 営業利益</div></div>

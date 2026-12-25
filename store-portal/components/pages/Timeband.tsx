@@ -8,6 +8,7 @@ import {
 import { genderAgg, hasGender, usable as gUsable, manPct, womanPct, total as gTotal, coverage as gCoverage } from "@/lib/gender";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const num = (n: number) => Math.round(n).toLocaleString();
@@ -105,6 +106,7 @@ export default function Timeband() {
               {TB_STORES.map((s) => <option key={s.cd} value={s.cd}>{s.name.replace(/[\s　]/g, " ")}</option>)}
             </select>
           </label>
+          <Store360Button cd={cd} />
           <label className="abc-field"><span>年</span>
             <select value={year} onChange={(e) => { setYear(e.target.value); const a = monthsWithData(cd, e.target.value); const l = a[a.length - 1] ?? 1; setMFrom(l); setMTo(l); }}>
               {TB_YEARS.map((y) => <option key={y} value={y}>{y}年</option>)}

@@ -7,6 +7,7 @@ import {
 } from "@/lib/dowtime";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 function useAppTheme() {
   const [t, setT] = useState<"ai" | "ai-dark">("ai-dark");
@@ -103,6 +104,7 @@ export default function DowTime() {
               {DT_STORES.map((s) => <option key={s.cd} value={s.cd}>{s.name.replace(/[\s　]/g, " ")}</option>)}
             </select>
           </label>
+          <Store360Button cd={cd} />
           <label className="abc-field"><span>年</span>
             <select value={year} onChange={(e) => setYear(e.target.value)}>{DT_YEARS.map((y) => <option key={y} value={y}>{y}年</option>)}</select>
           </label>

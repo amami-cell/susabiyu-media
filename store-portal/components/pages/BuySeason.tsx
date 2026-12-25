@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { Icon } from "../Icon";
 import { buildBuySeason, type BsMonth } from "@/lib/buySeason";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { Store360Button } from "../Store360";
 
 // 売上指数(青) vs 仕入指数(紫) を月ごとに重ね、ズレ(仕入−売上)を表示
 function SeasonChart({ months }: { months: BsMonth[] }) {
@@ -78,6 +79,7 @@ export default function BuySeason() {
               ))}
             </select>
           </span>
+          <Store360Button cd={selCd} />
         </div>
         {sel && (
           <>

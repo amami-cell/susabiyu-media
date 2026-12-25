@@ -6,6 +6,7 @@ import { FW_SNAPSHOTS, type FwSnapshot } from "@/lib/fwSnapshots";
 import { useStore } from "@/lib/store";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 // 近隣比較：対象店（イニシエート）× 近隣店（FW全社ディレクトリから手動複数選択）を比較。
 // データは FWオンデマンド収集（scripts/fw-collect.mjs → lib/fwSnapshots）を正とする。
@@ -173,6 +174,7 @@ export default function NeighborCompare() {
             ))}
           </select>
         </label>
+        <Store360Button cd={cdOf(target)} />
         <span className="abc-hint">近隣店を下から<b>複数チェック</b>（グループ会社を含むFW全社）</span>
       </div>
 

@@ -5,6 +5,7 @@ import { prevItem, hasPrevMenu, yoy, MENU_PREV_PERIOD } from "@/lib/menuPrev";
 import { ABC_PREV_YEAR } from "@/lib/abcPrev";
 import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
 import { Icon } from "../Icon";
+import { Store360Button } from "../Store360";
 
 const yen = (n: number) => "¥" + Math.round(n).toLocaleString();
 const yoyCls = (p: number) => (p >= 103 ? "fc-up" : p <= 97 ? "fc-down" : "");
@@ -59,6 +60,7 @@ export default function MenuMatrix() {
               {STORES.map((s) => <option key={s.cd} value={s.cd}>{s.name.replace(/[\s　]/g, " ")}</option>)}
             </select>
           </label>
+          <Store360Button cd={cd} />
           <label className="yb-toggle"><input type="checkbox" checked={exOtoshi} onChange={(e) => setExOtoshi(e.target.checked)} />お通し・席料を除外</label>
           {!noData && <span className="exp-bar" style={{ marginLeft: "auto" }}>
             <button className="exp-btn" onClick={exportCsv}><Icon name="Download" size={12} />CSV</button>

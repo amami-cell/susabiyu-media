@@ -669,8 +669,12 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .fresh-age { font-size:11px; color:var(--muted); margin-top:1px; }
 @media (max-width:640px){ .fresh-grid { grid-template-columns:1fr 1fr; } }
 .ms-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
-.ms-chip { display:inline-flex; align-items:center; gap:8px; border:1px solid var(--card-bd); background:var(--surface2); border-radius:999px; padding:6px 12px; cursor:pointer; font-size:13px; font-weight:600; color:var(--fg); }
-.ms-chip:hover { background:var(--card); border-color:var(--blue); }
+.ms-chip { display:inline-flex; align-items:center; border:1px solid var(--card-bd); background:var(--surface2); border-radius:999px; overflow:hidden; }
+.ms-chip:hover { border-color:var(--blue); }
+.ms-open { display:inline-flex; align-items:center; gap:8px; background:transparent; border:none; padding:6px 10px 6px 12px; cursor:pointer; font-size:13px; font-weight:600; color:var(--fg); }
+.ms-open:hover { background:var(--card); }
+.ms-unpin { background:transparent; border:none; border-left:1px solid var(--card-bd); color:var(--muted); cursor:pointer; font-size:11px; line-height:1; padding:0 9px; align-self:stretch; }
+.ms-unpin:hover { color:var(--crit); background:var(--crit-bg); }
 .ms-nm { display:inline-flex; align-items:center; gap:4px; }
 .ms-ini { font-style:normal; font-size:9.5px; font-weight:700; color:var(--blue); background:var(--blue-bg); border-radius:4px; padding:1px 4px; }
 .ms-sc { font-variant-numeric:tabular-nums; font-weight:800; font-size:13px; min-width:22px; text-align:center; }
@@ -688,6 +692,11 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .up-list li { margin:1px 0; }
 .up-acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; flex:1 1 100%; margin-top:2px; }
 @media (max-width:640px){ .up-lever { flex-basis:100%; } }
+/* キーボード操作時のフォーカス可視化（マウスクリックでは出さない） */
+.ms-open:focus-visible, .ms-unpin:focus-visible, .up-tgl:focus-visible, .s360-btn:focus-visible,
+.roi-store:focus-visible, .exp-btn:focus-visible, .fresh-cell:focus-visible {
+  outline:2px solid var(--blue); outline-offset:1px; border-radius:6px;
+}
 @media print {
   .sb, .main-toggle, .mobile-close, .exp-bar, .cp-toolbar, .cp-jump, .cp-edit, .cp-save, .np-clear,
   .abc-toolbar select, .abc-toolbar input, .cp-rank-name, button, .no-print { display:none !important; }

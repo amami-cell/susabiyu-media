@@ -39,8 +39,21 @@ export default function UpsidePotential() {
   );
 
   const exportCsv = () => {
-    const head = ["店舗", "業態", "売上", "営業利益率%", "業態上位25%", "ギャップpt", "営業利益伸びしろ", "うち原価率", "うち人件費率"];
-    const body = r.stores.map((s) => [s.name, s.type, s.sales, s.opRate, s.benchOp, s.opGapPt, s.upsideOp, s.costUpside, s.laborUpside]);
+    const head = ["店舗", "業態", "売上", "営業利益率%", "業態上位25%", "ギャップpt", "営業利益伸びしろ", "うち原価率", "うち人件費率", "原価未登録是正", "高原価カテゴリ(上位)"];
+    const body = r.stores.map((s) => {
+      const dq = dqByCd[s.cd];
+      const cc = ccByCd[s.cd];
+      const topCats = cc
+        ? (Object.keys(cc.cells) as CmCat[])
+            .map((c) => ({ c, cell: cc.cells[c] }))
+            .filter((x) => x.cell.gain > 0 && x.cell.rate != null)
+            .sort((a, b) => b.cell.gain - a.cell.gain)
+            .slice(0, 3)
+            .map((x) => `${CM_CAT_JP[x.c]}(原価${x.cell.rate!.toFixed(0)}%/余地${Math.round(x.cell.gain / 1e4)}万)`)
+            .join(" ")
+        : "";
+      return [s.name, s.type, s.sales, s.opRate, s.benchOp, s.opGapPt, s.upsideOp, s.costUpside, s.laborUpside, dq?.hiddenCost ?? 0, topCats];
+    });
     downloadCsv(`全社利益伸びしろ_${todayTag()}`, [head, ...body]);
   };
 

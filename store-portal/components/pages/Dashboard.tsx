@@ -13,6 +13,7 @@ import { computeScorecard, composite, strengthWeak, SC_METRIC_BY, monthlyScoreMo
 import { computeYoyRows, yoyTotals } from "@/lib/yoyBreak";
 import { groupDowSummary, buildSuggestions } from "@/lib/heatmap";
 import { computeCatMix, groupCatStats, CM_CATS, CM_CAT_JP, CM_CAT_CLS } from "@/lib/catmix";
+import { overallFreshness } from "@/lib/freshness";
 
 const SC_KEYS: ScMetricKey[] = ["sales", "yoyS", "yoyK", "cost", "tanka"];
 // 前年差分解の金額表記（億/万）
@@ -65,6 +66,12 @@ export default function Dashboard() {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
   const scTier = (c: number) => (c >= 58 ? "ok" : c <= 44 ? "crit" : "warn");
+  const fresh = useMemo(() => overallFreshness(), []);
+  const unpin = (cd: string) => setPins((p) => {
+    const next = p.filter((x) => x !== cd);
+    try { localStorage.setItem("spot-pins", JSON.stringify(next)); } catch { /* noop */ }
+    return next;
+  });
 
   const scMom = useMemo(() => monthlyScoreMoM(), []);
   const scTop = scoreRows.slice(0, 3);
@@ -120,6 +127,7 @@ export default function Dashboard() {
         <b>こんにちは、{user?.name?.split(" ")[0] ?? "ゲスト"}さん</b>
         <div className="s">
           稼働 {yoy.n} 店・全社売上前年差 {ybSgn(yoy.dS)}・要フォロー {follow.length} 店
+          {fresh.latest && <span style={{ color: fresh.anyStale ? "var(--warn)" : "var(--muted)" }}>・データ更新 {fresh.latest.slice(0, 10)}{fresh.anyStale && "（一部要更新）"}</span>}
         </div>
       </div>
 
@@ -137,10 +145,13 @@ export default function Dashboard() {
               const name = e?.name ?? cd;
               const comp = e?.comp ?? null;
               return (
-                <button key={cd} className="ms-chip" onClick={() => openStore(cd)} title="店舗360°を開く">
-                  <span className="ms-nm">{name}{e?.ini && <i className="ms-ini">ｲﾆ</i>}</span>
-                  {comp != null && <span className={`ms-sc ${scTier(comp)}`}>{comp.toFixed(0)}</span>}
-                </button>
+                <span key={cd} className="ms-chip">
+                  <button className="ms-open" onClick={() => openStore(cd)} title="店舗360°を開く">
+                    <span className="ms-nm">{name}{e?.ini && <i className="ms-ini">ｲﾆ</i>}</span>
+                    {comp != null && <span className={`ms-sc ${scTier(comp)}`}>{comp.toFixed(0)}</span>}
+                  </button>
+                  <button className="ms-unpin" onClick={() => unpin(cd)} title="担当店から外す" aria-label={`${name} を担当店から外す`}>✕</button>
+                </span>
               );
             })}
           </div>

@@ -721,6 +721,11 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .app[data-apptheme="ai-dark"] .abc-table tr.sub td { background:#fafbfd !important; }
   .app[data-apptheme="ai-dark"] .bar-track { background:#eef2f7 !important; }
   tbody tr:hover, .app[data-apptheme="ai-dark"] .tbl-wrap tbody tr:hover { background:transparent !important; }
+  /* テーブルヘッダ・小計（ダークはハードコードの濃色）も印刷では明色＋濃文字へ */
+  .app[data-apptheme="ai-dark"] thead th { background:#f8fafc !important; color:#5c6a7d !important; }
+  .app[data-apptheme="ai-dark"] .abc-table thead th, .app[data-apptheme="ai-dark"] .abc-table thead .rowh { background:#f1f5f9 !important; color:#5c6a7d !important; }
+  .app[data-apptheme="ai-dark"] .abc-table .rowh { background:#ffffff !important; }
+  .app[data-apptheme="ai-dark"] .abc-table .tot { background:#f8fafc !important; }
   .only-print { display: table-cell !important; }
   .print-only { display: block !important; }
   .wa-fill { border:1px solid #bbb !important; }

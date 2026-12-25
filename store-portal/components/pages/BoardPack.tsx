@@ -10,8 +10,13 @@ import { Icon } from "../Icon";
 // 経営会議パック：月次経営レポート（経営要点＋最重要トップ5込み）＋全店アクションシートを
 // 1ページに束ね、1クリックで印刷/PDF。各埋め込みコンポーネントは印刷対象だけを描画。
 export default function BoardPack() {
+  const dateStr = new Date().toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" });
   return (
     <div className="pg">
+      {/* 印刷時のみ各ページ上下に出るランニングヘッダー／フッター */}
+      <div className="bp-runhdr print-only" aria-hidden="true"><span>経営会議パック</span><span>イニシエート（HASSIN グループ）</span></div>
+      <div className="bp-runftr print-only" aria-hidden="true"><span>作成日 {dateStr}　｜　数値は確定実績と試算（上限の目安）を含む</span><span>ページ番号はブラウザの印刷設定「ヘッダーとフッター」で付与できます</span></div>
+
       <div className="page-head no-print">
         <h2>経営会議パック</h2>
         <span className="sp">月次経営レポート（経営要点・最重要トップ5込み）＋全社利益伸びしろ＋全店アクションシートを1つに束ねて<b>一括印刷／PDF</b>。会議資料に。</span>

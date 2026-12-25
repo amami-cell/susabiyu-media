@@ -2631,3 +2631,16 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .bp-sec { display: flex; align-items: center; gap: 7px; margin: 18px 0 10px; font-weight: 800; font-size: 14px; color: var(--fg); padding-bottom: 7px; border-bottom: 2px solid var(--card-bd); }
 .bp-sec:first-of-type { margin-top: 4px; }
 @media print { .bp-break { break-after: page; page-break-after: always; } }
+/* 会議パックの印刷ランニングヘッダー／フッター（各ページ上下に反復） */
+.bp-runhdr, .bp-runftr { display: none; }
+@media print {
+  /* 上下に余白帯を確保し、用紙端基準の固定ヘッダー／フッターをそこへ収める */
+  @page { margin: 13mm 9mm 13mm; }
+  .bp-runhdr, .bp-runftr {
+    display: flex !important; position: fixed; left: 9mm; right: 9mm;
+    justify-content: space-between; align-items: center; gap: 10px;
+    font-size: 8px; color: #666 !important; background: #fff; z-index: 2147483647;
+  }
+  .bp-runhdr { top: 0; height: 10mm; padding-top: 4mm; border-bottom: 1px solid #ddd; font-weight: 700; color: #334155 !important; }
+  .bp-runftr { bottom: 0; height: 10mm; padding-bottom: 3mm; border-top: 1px solid #ddd; }
+}

@@ -1039,6 +1039,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
   display: flex; align-items: flex-start; justify-content: center; padding: 10vh 16px 16px; }
 .spot { width: 100%; max-width: 640px; max-height: 76vh; display: flex; flex-direction: column; overflow: hidden;
   background: var(--card); border: 1px solid var(--card-bd); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.spot:focus { outline: none; }
 .spot-in { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
 .spot-in input { flex: 1; min-width: 0; border: none; background: none; outline: none; font-size: 15px; color: var(--fg); }
 .spot-in input::placeholder { color: var(--faint); }

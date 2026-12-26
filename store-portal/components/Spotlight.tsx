@@ -220,6 +220,8 @@ export default function Spotlight() {
   const [showCompare, setShowCompare] = useState(false);
   const coupons = useStore((s) => s.collections.couponPromo) as CP[] | undefined;
   const inputRef = useRef<HTMLInputElement>(null);
+  const spotRef = useRef<HTMLDivElement>(null);     // ダイアログ本体（詳細ビューでは入力欄が無いのでここへフォーカス）
+  const restoreRef = useRef<HTMLElement | null>(null); // 開く直前のフォーカス要素（閉じたら戻す）
   const MAX_CMP = 4;
 
   useEffect(() => {
@@ -234,10 +236,12 @@ export default function Spotlight() {
   const toggleCompare = (cd: string) => setCompare((p) => { const next = p.includes(cd) ? p.filter((x) => x !== cd) : (p.length >= MAX_CMP ? p : [...p, cd]); persist("spot-compare", next); return next; });
   const clearCompare = () => { setCompare([]); persist("spot-compare", []); setShowCompare(false); };
 
-  // 店舗を開く＝最近見た店に記録＋詳細表示
-  const openStore = (cd: string) => {
+  // 店舗を開く＝最近見た店に記録＋詳細表示。direct=店名クリック等で一覧を介さず直接開いた場合（Escで即閉じる）
+  const directRef = useRef(false);
+  const openStore = (cd: string, direct = false) => {
     setRecent((prev) => { const next = [cd, ...prev.filter((x) => x !== cd)].slice(0, 8); persist("spot-recent", next); return next; });
     setShowCompare(false);
+    directRef.current = direct;
     setDetail(cd);
   };
 
@@ -254,7 +258,7 @@ export default function Spotlight() {
     const onOpen = () => { setDetail(null); setQ(""); setOpen(true); };
     // 他の検索UI（ダッシュボードの横断検索など）から条件を引き継いで開く
     const onQuery = (e: Event) => { const s = (e as CustomEvent<string>).detail; setDetail(null); setQ(typeof s === "string" ? s : ""); setOpen(true); };
-    const onStore = (e: Event) => { const cd = (e as CustomEvent<string>).detail; if (cd) { openStore(cd); setOpen(true); } };
+    const onStore = (e: Event) => { const cd = (e as CustomEvent<string>).detail; if (cd) { openStore(cd, true); setOpen(true); } };
     window.addEventListener("keydown", onKey);
     window.addEventListener("spotlight:open", onOpen);
     window.addEventListener("spotlight:query", onQuery as EventListener);
@@ -262,9 +266,34 @@ export default function Spotlight() {
     return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("spotlight:open", onOpen); window.removeEventListener("spotlight:query", onQuery as EventListener); window.removeEventListener("spotlight:store", onStore as EventListener); };
   }, []);
 
+  // フォーカス制御：開いたらダイアログへフォーカスを移し（Escが要素onKeyDownに届くように）、
+  // 閉じたら開く直前の要素（店名ボタン等）へ復帰。アクセシビリティ（キーボード操作）の要。
   useEffect(() => {
-    if (open) { setSel(0); setTimeout(() => inputRef.current?.focus(), 30); }
+    if (open) {
+      setSel(0);
+      if (!restoreRef.current) {
+        const ae = document.activeElement as HTMLElement | null;
+        restoreRef.current = ae && ae !== document.body ? ae : null;
+      }
+      const t = setTimeout(() => {
+        if (inputRef.current) inputRef.current.focus();
+        else spotRef.current?.focus();
+      }, 30);
+      return () => clearTimeout(t);
+    }
+    const el = restoreRef.current; restoreRef.current = null;
+    if (el && typeof el.focus === "function") { const t = setTimeout(() => el.focus(), 0); return () => clearTimeout(t); }
   }, [open]);
+
+  // ビュー切替（一覧⇄詳細⇄比較）でも、入力欄が無い側ではダイアログ本体へフォーカスを移す
+  useEffect(() => {
+    if (!open) return;
+    const t = setTimeout(() => {
+      if (inputRef.current) inputRef.current.focus();
+      else spotRef.current?.focus();
+    }, 30);
+    return () => clearTimeout(t);
+  }, [detail, showCompare, open]);
 
   const go = (k: string, cd?: string) => {
     if (cd) { const s = FW_STORE_BY_CD[cd]; if (s) useStore.getState().setFocusStore(s.name); }
@@ -428,7 +457,19 @@ export default function Spotlight() {
   }
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") { e.preventDefault(); if (showCompare) setShowCompare(false); else if (detail) setDetail(null); else setOpen(false); return; }
+    if (e.key === "Escape") { e.preventDefault(); if (showCompare) setShowCompare(false); else if (detail && !directRef.current) setDetail(null); else setOpen(false); return; }
+    // フォーカストラップ：Tab がダイアログ外へ出ないよう端で巡回させる
+    if (e.key === "Tab") {
+      const root = spotRef.current; if (!root) return;
+      const f = Array.from(root.querySelectorAll<HTMLElement>(
+        'a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])'
+      )).filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1], act = document.activeElement as HTMLElement;
+      if (e.shiftKey && (act === first || act === root)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && act === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
     if (detail || showCompare) return;
     if (e.key === "ArrowDown") { e.preventDefault(); setSel((i) => Math.min(i + 1, rows.length - 1)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setSel((i) => Math.max(i - 1, 0)); }
@@ -449,7 +490,7 @@ export default function Spotlight() {
 
   return (
     <div className="spot-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
-      <div className="spot" role="dialog" aria-modal="true" onKeyDown={onKeyDown}>
+      <div className="spot" role="dialog" aria-modal="true" aria-label="店舗360°・横断検索" tabIndex={-1} ref={spotRef} onKeyDown={onKeyDown}>
         {!detail && !showCompare && (
           <>
             <div className="spot-in">

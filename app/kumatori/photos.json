@@ -1,0 +1,189 @@
+{
+ "store": "kumatori",
+ "cats": {
+  "料理": [
+   {
+    "name": "とろろ素麺",
+    "thumb": "f_2255249a59.thumb.webp",
+    "full": "f_2255249a59.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏の照り焼き",
+    "thumb": "f_6da6b6924a.thumb.webp",
+    "full": "f_6da6b6924a.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏の照り焼き定食",
+    "thumb": "f_e575b510db.thumb.webp",
+    "full": "f_e575b510db.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏すき焼き",
+    "thumb": "f_70fab9a3a2.thumb.webp",
+    "full": "f_70fab9a3a2.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏すき小鉢",
+    "thumb": "f_3ed44119a6.thumb.webp",
+    "full": "f_3ed44119a6.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏つくねハンバーグ",
+    "thumb": "f_644dbf7757.thumb.webp",
+    "full": "f_644dbf7757.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "つくねハンバーグ定食",
+    "thumb": "f_246ef07d67.thumb.webp",
+    "full": "f_246ef07d67.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏南蛮（タルタル）",
+    "thumb": "f_b4afab6dc8.thumb.webp",
+    "full": "f_b4afab6dc8.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏唐揚げ定食",
+    "thumb": "f_7bdac3b143.thumb.webp",
+    "full": "f_7bdac3b143.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏の生姜焼き",
+    "thumb": "f_6f2daa6544.thumb.webp",
+    "full": "f_6f2daa6544.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "手羽先の唐揚げ",
+    "thumb": "f_5c0169ff63.thumb.webp",
+    "full": "f_5c0169ff63.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "炭火で、香ばしく。",
+    "thumb": "f_99c54ed1df.thumb.webp",
+    "full": "f_99c54ed1df.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "炭火の鶏を、心ゆくまで。",
+    "thumb": "f_b413b3c3b4.thumb.webp",
+    "full": "f_b413b3c3b4.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏づくしの贅沢盛り。",
+    "thumb": "f_e7f1c85eda.thumb.webp",
+    "full": "f_e7f1c85eda.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "仲間と、鶏を囲んで。",
+    "thumb": "f_b3582c5ce3.thumb.webp",
+    "full": "f_b3582c5ce3.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏づくし、勢ぞろい。",
+    "thumb": "f_d1369b526c.thumb.webp",
+    "full": "f_d1369b526c.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "今日は鶏で一献。",
+    "thumb": "f_4cbf62f85f.thumb.webp",
+    "full": "f_4cbf62f85f.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "自家製ポテトサラダ",
+    "thumb": "f_fcb6febef7.thumb.webp",
+    "full": "f_fcb6febef7.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "ポテトサラダ盛り",
+    "thumb": "f_0908a6d94f.thumb.webp",
+    "full": "f_0908a6d94f.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏とアボカド",
+    "thumb": "f_a204842926.thumb.webp",
+    "full": "f_a204842926.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏とニラ炒め",
+    "thumb": "f_cfc6ed4164.thumb.webp",
+    "full": "f_cfc6ed4164.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏もも焼",
+    "thumb": "f_8657813b8f.thumb.webp",
+    "full": "f_8657813b8f.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏むね焼",
+    "thumb": "f_d0ec63dbbf.thumb.webp",
+    "full": "f_d0ec63dbbf.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏せせり焼",
+    "thumb": "f_fabe517bb7.thumb.webp",
+    "full": "f_fabe517bb7.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "int_06.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_05.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_04.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_03.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_02.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_01.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "store": "taishusushi",
+ "cats": {
+  "料理": [
+   {
+    "name": "ちくわの磯部揚げ",
+    "thumb": "f_19b6086981.thumb.webp",
+    "full": "f_19b6086981.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "キス天",
+    "thumb": "f_e65b85fcf4.thumb.webp",
+    "full": "f_e65b85fcf4.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "寿司たこ",
+    "thumb": "f_d7d3c46758.thumb.webp",
+    "full": "f_d7d3c46758.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "寿司盛りひかりもの三昧",
+    "thumb": "f_2a2561b697.thumb.webp",
+    "full": "f_2a2561b697.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "寿司盛り極みまぐろ三昧",
+    "thumb": "f_ba9858feb9.thumb.webp",
+    "full": "f_ba9858feb9.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "寿司盛り白身三昧",
+    "thumb": "f_1363e78991.thumb.webp",
+    "full": "f_1363e78991.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "寿司馬肉にんにく",
+    "thumb": "f_78c3bc48d1.thumb.webp",
+    "full": "f_78c3bc48d1.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "寿司鯛",
+    "thumb": "f_24242de88d.thumb.webp",
+    "full": "f_24242de88d.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "int_06.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_05.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_04.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_03.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_02.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_01.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}

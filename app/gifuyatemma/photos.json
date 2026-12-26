@@ -1,0 +1,105 @@
+{
+ "store": "gifuya",
+ "cats": {
+  "料理": [
+   {
+    "name": "おでん盛り合わせ",
+    "thumb": "f_f37bf388d7.thumb.webp",
+    "full": "f_f37bf388d7.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "とろろ（自然薯）",
+    "thumb": "f_eab58dfbf3.thumb.webp",
+    "full": "f_eab58dfbf3.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "ミックスフライ定食",
+    "thumb": "f_0f0e2521b2.thumb.webp",
+    "full": "f_0f0e2521b2.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "串カツ（海老・豚）",
+    "thumb": "f_ef6e82113b.thumb.webp",
+    "full": "f_ef6e82113b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "味噌カツ",
+    "thumb": "f_e38a5bbd1e.thumb.webp",
+    "full": "f_e38a5bbd1e.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "味噌カツ定食",
+    "thumb": "f_fad3e7a068.thumb.webp",
+    "full": "f_fad3e7a068.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "味噌ロースカツ",
+    "thumb": "f_05875a3f5b.thumb.webp",
+    "full": "f_05875a3f5b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "大海老フライ定食",
+    "thumb": "f_847e6f98b6.thumb.webp",
+    "full": "f_847e6f98b6.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "海老フライ",
+    "thumb": "f_ae121433da.thumb.webp",
+    "full": "f_ae121433da.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "炙り鶏そば",
+    "thumb": "f_5232afcca8.thumb.webp",
+    "full": "f_5232afcca8.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "int_06.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_05.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_04.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_03.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_02.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_01.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}

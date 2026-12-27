@@ -14,12 +14,15 @@ export type TeResult = {
   worstHour: { h: number; laborRate: number } | null;
 };
 
+// 帯定義は timeband.ts と統一（昼11-13 / アイドル14-16 / ディナー17-22 / 深夜23-翌10）。
+// 収集済みの byBand（旧定義: 昼10-13/夜17-21/深夜22-）は使わず、byHour から正準帯で再集計する。
 const BANDS = [
-  { key: "lunch", lab: "ランチ (10-13時)" },
+  { key: "lunch", lab: "ランチ (11-13時)" },
   { key: "idle", lab: "アイドル (14-16時)" },
-  { key: "dinner", lab: "ディナー (17-21時)" },
-  { key: "late", lab: "深夜・早朝 (22-9時)" },
+  { key: "dinner", lab: "ディナー (17-22時)" },
+  { key: "late", lab: "深夜 (23-翌10時)" },
 ];
+const bandOfHour = (h: number): string => { const hh = ((h % 24) + 24) % 24; return hh >= 11 && hh <= 13 ? "lunch" : hh >= 14 && hh <= 16 ? "idle" : hh >= 17 && hh <= 22 ? "dinner" : "late"; };
 
 let _cache: TeResult | null = null;
 
@@ -32,14 +35,12 @@ export function buildTimeExpense(): TeResult {
   const bandAgg: Record<string, Cell> = { lunch: { sales: 0, expense: 0, people: 0 }, idle: { sales: 0, expense: 0, people: 0 }, dinner: { sales: 0, expense: 0, people: 0 }, late: { sales: 0, expense: 0, people: 0 } };
   const hourAgg: Record<number, Cell> = {};
   for (const s of raw.stores || []) {
-    for (const [k, v] of Object.entries(s.byBand || {})) {
-      const c = v as Cell; const b = bandAgg[k]; if (!b) continue;
-      b.sales += c.sales; b.expense += c.expense; b.people += c.people;
-    }
     for (const [hh, v] of Object.entries(s.byHour || {})) {
       const c = v as Cell; const h = +hh;
       (hourAgg[h] ||= { sales: 0, expense: 0, people: 0 });
       hourAgg[h].sales += c.sales; hourAgg[h].expense += c.expense; hourAgg[h].people += c.people;
+      const b = bandAgg[bandOfHour(h)];
+      b.sales += c.sales; b.expense += c.expense; b.people += c.people;
     }
   }
 

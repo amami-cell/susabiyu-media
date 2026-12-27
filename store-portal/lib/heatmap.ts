@@ -1,8 +1,8 @@
 // 稼働ヒートマップ（時間帯・曜日）の共有ロジック。
-// 注意：曜日別＝dowData（1日平均・売上実データ）、時間帯別＝menuTimebandData（出数ベース）。
+// 注意：曜日別＝dowData（1日平均・売上実データ）、時間帯別＝menuHourlyData（出数・時刻別→正準4帯）。
 // 「時間帯×曜日」のクロス実データは存在しないため、両軸を別々の実データヒートマップとして扱う（推計しない）。
 import dowData from "@/lib/dowData.json";
-import timebandData from "@/lib/menuTimebandData.json";
+import menuHourly from "@/lib/menuHourlyData.json";
 import { FW_STORE_BY_CD } from "@/lib/fwStores";
 
 export const WD = dowData.wd as string[]; // ["mon",..,"sun"]
@@ -26,21 +26,27 @@ export const DOW_METRICS: { key: DowMetric; label: string; cell: (v: number) => 
 ];
 
 // ===== 時間帯（出数） =====
-export const BAND_KEYS = ["lunch", "dinner", "late"] as const;
+// 帯定義は timeband.ts と統一（昼11-13 / アイドル14-16 / ディナー17-22 / 深夜23-翌10）。
+// 出数の時刻別(menuHourlyData.hourlyTotal 0-23時)から正準4帯で再集計する
+// （旧 menuTimebandData の3帯 ランチ10-17=アイドル内包 を是正。再収集なしで時刻別から直接算出）。
+export const BAND_KEYS = ["lunch", "idle", "dinner", "late"] as const;
 export type BandKey = (typeof BAND_KEYS)[number];
-export const BAND_LAB = timebandData.bandLab as Record<string, string>;
+export const BAND_LAB: Record<BandKey, string> = { lunch: "ランチ(11-13)", idle: "アイドル(14-16)", dinner: "ディナー(17-22)", late: "深夜(23-10)" };
+const bandOfHour = (h: number): BandKey => { const hh = ((h % 24) + 24) % 24; return hh >= 11 && hh <= 13 ? "lunch" : hh >= 14 && hh <= 16 ? "idle" : hh >= 17 && hh <= 22 ? "dinner" : "late"; };
 export type BandStore = { cd: string; nm: string; ini: boolean; total: number; share: Record<BandKey, number>; count: Record<BandKey, number> };
-export const BAND_STORES: BandStore[] = (timebandData.stores as { cd: string; nm: string; bandTotal: Record<BandKey, number> }[]).map((s) => {
-  const bt = s.bandTotal;
-  const tot = (bt.lunch || 0) + (bt.dinner || 0) + (bt.late || 0);
+export const BAND_STORES: BandStore[] = (menuHourly.stores as { cd: string; nm: string; hourlyTotal: number[] }[]).map((s) => {
+  const cnt: Record<BandKey, number> = { lunch: 0, idle: 0, dinner: 0, late: 0 };
+  (s.hourlyTotal || []).forEach((v, h) => { cnt[bandOfHour(h)] += v || 0; });
+  const tot = cnt.lunch + cnt.idle + cnt.dinner + cnt.late;
+  const sh = (v: number) => (tot ? (v / tot) * 100 : 0);
   return {
     cd: s.cd, nm: s.nm, ini: FW_STORE_BY_CD[s.cd]?.ini ?? true, total: tot,
-    share: { lunch: tot ? (bt.lunch / tot) * 100 : 0, dinner: tot ? (bt.dinner / tot) * 100 : 0, late: tot ? (bt.late / tot) * 100 : 0 },
-    count: { lunch: bt.lunch || 0, dinner: bt.dinner || 0, late: bt.late || 0 },
+    share: { lunch: sh(cnt.lunch), idle: sh(cnt.idle), dinner: sh(cnt.dinner), late: sh(cnt.late) },
+    count: cnt,
   };
 });
-export const BAND_PERIOD = timebandData.period as string;
-export const BAND_NOTE = timebandData.note as string;
+export const BAND_PERIOD = menuHourly.period as string;
+export const BAND_NOTE = menuHourly.note as string;
 
 // ===== 全社 曜日プロファイル =====
 export function groupDowSummary() {

@@ -665,8 +665,8 @@ export default function CouponPromo() {
                     <button className="cp-break-t" onClick={() => setExpandId(open ? null : r.id)}>
                       <Icon name={open ? "ChevronsLeft" : "Search"} size={12} />各クーポンの内訳（{cl.length + hl.length}種）{open ? " ▲" : " ▼"}
                     </button>
-                    {open && (
-                      <div className="cp-break-body">
+                    {(
+                      <div className={`cp-break-body${open ? " is-open" : ""}`}>
                         {cl.length > 0 && <>
                           <div className="cp-break-h">クーポン（{mLabel(month)}・各クーポンの関与）</div>
                           <div className="cp-break-row cp-break-hd"><span>クーポン名</span><span>件数</span><span>関与売上</span><span>実売上</span></div>

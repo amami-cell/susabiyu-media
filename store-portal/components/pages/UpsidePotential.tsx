@@ -178,7 +178,8 @@ export default function UpsidePotential() {
                               <div className="up-lever-h"><span className="up-dot crit" />原価率の打ち手 <b>{s.costUpside > 0 ? man(s.costUpside) : "ベンチ到達済み"}</b></div>
                               <ul className="up-list">
                                 {dq && dq.hiddenCost > 0 && <li>原価未登録の是正：<b>{man(dq.hiddenCost)}</b>（{dq.zeroCount.toLocaleString()}品目が原価0・売上あり）</li>}
-                                {topCats.length > 0 && <li>高原価カテゴリの是正：{topCats.map((x) => `${CM_CAT_JP[x.c]}（原価${x.cell.rate!.toFixed(0)}%・余地${man(x.cell.gain)}）`).join("、")}</li>}
+                                {topCats.length > 0 && <li>高原価カテゴリの是正：</li>}
+                                {topCats.map((x, i) => <li key={i} className="up-subli">{CM_CAT_JP[x.c]}（原価{x.cell.rate!.toFixed(0)}%・余地{man(x.cell.gain)}）</li>)}
                                 {!dq?.hiddenCost && topCats.length === 0 && <li className="muted">原価未登録・高原価カテゴリの明確な是正余地は検出されていません（売価/原価設定の精査へ）。</li>}
                               </ul>
                             </div>

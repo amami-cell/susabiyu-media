@@ -122,7 +122,7 @@ export default function Stores({ onOpen }: { onOpen: (s: Store) => void }) {
           </thead>
           <tbody className={compact ? "compact" : ""}>
             {rows.map((s) => (
-              <tr key={s.id} onClick={() => onOpen(s)}>
+              <tr key={s.id} onClick={() => onOpen(s)} tabIndex={0} role="button" aria-label={`${s.name} の詳細を開く`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(s); } }}>
                 <td>
                   <div className="stname">
                     <span className="stline" style={{ background: DEPT_COLOR[s.dept] ?? "#cbd5e1" }} />
@@ -147,7 +147,7 @@ export default function Stores({ onOpen }: { onOpen: (s: Store) => void }) {
         {/* モバイル: 店舗カードリスト（仕様書 4-5） */}
         <div className="card-list">
           {rows.map((s) => (
-            <div className="cl-card" key={s.id} onClick={() => onOpen(s)}>
+            <div className="cl-card" key={s.id} onClick={() => onOpen(s)} tabIndex={0} role="button" aria-label={`${s.name} の詳細を開く`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(s); } }}>
               <div className="cl-head">
                 <span className="stline" style={{ background: DEPT_COLOR[s.dept] ?? "#cbd5e1", height: 16 }} />
                 <span style={{ flex: 1 }}>{s.name}</span>

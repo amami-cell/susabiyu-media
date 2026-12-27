@@ -681,6 +681,8 @@ body:has(.app[data-apptheme="ai-dark"]) {
 .ms-sc.ok { color:var(--ok); } .ms-sc.warn { color:var(--warn); } .ms-sc.crit { color:var(--crit); }
 .up-tgl { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-right:4px; vertical-align:middle; border:1px solid var(--card-bd); border-radius:5px; background:var(--surface2); color:var(--muted); cursor:pointer; }
 .up-tgl:hover { color:var(--blue); border-color:var(--blue); }
+.up-detail-row { display:none; }
+.up-detail-row.is-open { display:table-row; }
 .up-detail-row > td { background:var(--surface2); padding:0; }
 .up-detail { display:flex; flex-wrap:wrap; gap:16px; padding:12px 14px; align-items:flex-start; }
 .up-lever { flex:1 1 300px; min-width:260px; }
@@ -726,6 +728,18 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .app[data-apptheme="ai-dark"] .abc-table thead th, .app[data-apptheme="ai-dark"] .abc-table thead .rowh { background:#f1f5f9 !important; color:#5c6a7d !important; }
   .app[data-apptheme="ai-dark"] .abc-table .rowh { background:#ffffff !important; }
   .app[data-apptheme="ai-dark"] .abc-table .tot { background:#f8fafc !important; }
+  /* 伸びしろ：印刷では全店の打ち手ドリルダウンを展開表示（操作ボタン・開閉ノブは隠す） */
+  .up-detail-row { display: table-row !important; }
+  .up-detail-row > td { background: #fafbfd !important; break-inside: avoid; }
+  .up-tgl, .up-acts { display: none !important; }
+  /* 伸びしろランキングは9列で横に広いので印刷では縮小してA4に収める */
+  .up-rank { font-size: 9px !important; width: 100% !important; table-layout: fixed; }
+  .up-rank th, .up-rank td { padding: 4px 5px !important; white-space: normal !important; overflow: hidden; }
+  .up-rank .up-detail { font-size: 10px; gap: 7px; padding: 9px 10px; flex-direction: column; flex-wrap: nowrap; text-align: left; }
+  .up-rank .up-detail, .up-rank .up-detail-h, .up-rank .up-lever, .up-rank .up-lever-h, .up-rank .up-list, .up-rank .up-list li { text-align: left !important; }
+  .up-rank .up-lever { flex: 1 1 auto; min-width: 0; width: 100%; }
+  .up-rank .up-list { word-break: break-word; }
+  .up-rank .up-detail-row > td { overflow: visible !important; }
   .only-print { display: table-cell !important; }
   .print-only { display: block !important; }
   .wa-fill { border:1px solid #bbb !important; }

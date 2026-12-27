@@ -126,7 +126,7 @@ export default function UpsidePotential() {
         <h3 style={{ marginTop: 2 }}><span className="emoji">🏢</span>店舗別 伸びしろ（営業利益率ギャップ順）</h3>
         <TableFilter q={q} setQ={setQ} count={view.length} total={r.stores.length} placeholder="店名・業態で絞り込み" />
         <div className="roi-tblwrap" tabIndex={0} role="group" aria-label="店舗別伸びしろ（横スクロール可）" style={{ overflowX: "auto" }}>
-          <table className="roi-tbl">
+          <table className="roi-tbl up-rank">
             <thead>
               <tr>
                 <ThSort label="店舗" k="name" sort={sort} toggle={toggle} className="rowh" style={{ textAlign: "left" }} />
@@ -170,8 +170,8 @@ export default function UpsidePotential() {
                       <td className="num muted" title={s.costUpside > 0 ? yenFull(s.costUpside) : undefined}>{s.costUpside > 0 ? man(s.costUpside) : "—"}</td>
                       <td className="num muted" title={s.laborUpside > 0 ? yenFull(s.laborUpside) : undefined}>{s.laborUpside > 0 ? man(s.laborUpside) : "—"}</td>
                     </tr>
-                    {isOpen && (
-                      <tr className="up-detail-row">
+                    {(
+                      <tr className={`up-detail-row${isOpen ? " is-open" : ""}`}>
                         <td colSpan={9}>
                           <div className="up-detail">
                             <div className="up-lever">

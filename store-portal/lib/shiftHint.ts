@@ -18,10 +18,12 @@ const DAYC = dayCountsByWeekCd();
 export type ShSlot = { weekCd: string; weekLabel: string; hour: number; hourLabel: string; kyaku: number; net: number; index: number };
 export type ShBand = { key: string; label: string; kyaku: number; share: number };
 
+// 帯定義は timeband.ts と統一（昼11-13 / アイドル14-16 / ディナー17-22 / 深夜23-翌10）。
 const BANDS: { key: string; label: string; test: (h: number) => boolean }[] = [
-  { key: "lunch", label: "ランチ (11-16時)", test: (h) => h >= 11 && h <= 16 },
+  { key: "lunch", label: "ランチ (11-13時)", test: (h) => h >= 11 && h <= 13 },
+  { key: "idle", label: "アイドル (14-16時)", test: (h) => h >= 14 && h <= 16 },
   { key: "dinner", label: "ディナー (17-22時)", test: (h) => h >= 17 && h <= 22 },
-  { key: "late", label: "深夜 (23-10時)", test: (h) => h >= 23 || h <= 10 },
+  { key: "late", label: "深夜 (23-翌10時)", test: (h) => h >= 23 || h <= 10 },
 ];
 
 export type ShResult = {

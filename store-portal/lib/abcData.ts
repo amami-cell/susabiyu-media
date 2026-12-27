@@ -180,7 +180,9 @@ export function summarizeYear(rows: CatMonth[], key: MetricKey): number {
     const d = rows.reduce((s, r) => s + r.days, 0);
     return d ? Math.round(k / d) : 0;
   }
-  // uriageKosei 年平均
-  const vals = rows.map((r) => r.uriageKosei);
-  return Math.round((vals.reduce((s, v) => s + v, 0) / (vals.length || 1)) * 10) / 10;
+  // uriageKosei 年間（売上加重平均）。月次構成比の単純平均だと季節偏重カテゴリがズレるため、
+  // Σカテゴリ売上 / Σ月次総売上 で算出（月次総売上はカテゴリ売上÷月次構成比で復元）。原価率と同じ加重方式に統一。
+  let cu = 0, tu = 0;
+  for (const r of rows) { cu += r.uriage; if (r.uriageKosei > 0) tu += r.uriage / (r.uriageKosei / 100); }
+  return tu > 0 ? Math.round((cu / tu) * 1000) / 10 : 0;
 }

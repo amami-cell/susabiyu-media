@@ -14,11 +14,13 @@ export type BandTankaResult = {
   totalKyaku: number;
 };
 
+// 帯定義は timeband.ts と統一（昼11-13 / アイドル14-16 / ディナー17-22 / 深夜23-翌10）。
+// ページ間で同じ帯名の数字が一致するよう正準に揃える（旧版は22時を深夜に算入していた）。
 const BANDS: { key: string; lab: string; hrs: number[] }[] = [
-  { key: "lunch", lab: "ランチ (11-14時)", hrs: [11, 12, 13, 14] },
-  { key: "idle", lab: "アイドル (15-16時)", hrs: [15, 16] },
-  { key: "dinner", lab: "ディナー (17-21時)", hrs: [17, 18, 19, 20, 21] },
-  { key: "late", lab: "深夜 (22-翌10時)", hrs: [22, 23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+  { key: "lunch", lab: "ランチ (11-13時)", hrs: [11, 12, 13] },
+  { key: "idle", lab: "アイドル (14-16時)", hrs: [14, 15, 16] },
+  { key: "dinner", lab: "ディナー (17-22時)", hrs: [17, 18, 19, 20, 21, 22] },
+  { key: "late", lab: "深夜 (23-翌10時)", hrs: [23, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
 ];
 
 let _cache: BandTankaResult | null = null;

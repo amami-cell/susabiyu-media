@@ -83,21 +83,23 @@ export function groupDowSummary() {
 }
 
 // ===== 時間帯バンド（客数ベース） =====
-export const BAND_KEYS = ["lunch", "dinner", "late"] as const;
+// 帯定義は timeband.ts と統一（昼11-13 / アイドル14-16 / ディナー17-22 / 深夜23-翌10）。
+export const BAND_KEYS = ["lunch", "idle", "dinner", "late"] as const;
 export type BandKey = (typeof BAND_KEYS)[number];
-export const BAND_LAB: Record<BandKey, string> = { lunch: "ランチ(11-16)", dinner: "ディナー(17-22)", late: "深夜(23-10)" };
-const bandOf = (h: number): BandKey => { const hh = ((h % 24) + 24) % 24; return hh >= 11 && hh <= 16 ? "lunch" : hh >= 17 && hh <= 22 ? "dinner" : "late"; };
+export const BAND_LAB: Record<BandKey, string> = { lunch: "ランチ(11-13)", idle: "アイドル(14-16)", dinner: "ディナー(17-22)", late: "深夜(23-10)" };
+const bandOf = (h: number): BandKey => { const hh = ((h % 24) + 24) % 24; return hh >= 11 && hh <= 13 ? "lunch" : hh >= 14 && hh <= 16 ? "idle" : hh >= 17 && hh <= 22 ? "dinner" : "late"; };
 function bandCount(rows: Rows): Record<BandKey, number> {
-  const c: Record<BandKey, number> = { lunch: 0, dinner: 0, late: 0 };
+  const c: Record<BandKey, number> = { lunch: 0, idle: 0, dinner: 0, late: 0 };
   for (const w of WD) for (const r of rows(WCD[w])) c[bandOf(r.h)] += r.kyaku;
   return c;
 }
 export type BandStore = { cd: string; nm: string; ini: boolean; total: number; share: Record<BandKey, number>; count: Record<BandKey, number>; sharePrev: Record<BandKey, number> | null };
+const bandTot = (c: Record<BandKey, number>) => c.lunch + c.idle + c.dinner + c.late;
 export const BAND_STORES: BandStore[] = DOW_STORES.map((s) => {
-  const cnt = bandCount(curRows(s.cd)); const tot = cnt.lunch + cnt.dinner + cnt.late;
-  const share = (c: Record<BandKey, number>, t: number) => ({ lunch: t ? (c.lunch / t) * 100 : 0, dinner: t ? (c.dinner / t) * 100 : 0, late: t ? (c.late / t) * 100 : 0 });
+  const cnt = bandCount(curRows(s.cd)); const tot = bandTot(cnt);
+  const share = (c: Record<BandKey, number>, t: number) => ({ lunch: t ? (c.lunch / t) * 100 : 0, idle: t ? (c.idle / t) * 100 : 0, dinner: t ? (c.dinner / t) * 100 : 0, late: t ? (c.late / t) * 100 : 0 });
   let sharePrev: Record<BandKey, number> | null = null;
-  if (s.byDowPrev) { const pc = bandCount(prevRows(s.cd)); const pt = pc.lunch + pc.dinner + pc.late; if (pt > 0) sharePrev = share(pc, pt); }
+  if (s.byDowPrev) { const pc = bandCount(prevRows(s.cd)); const pt = bandTot(pc); if (pt > 0) sharePrev = share(pc, pt); }
   return { cd: s.cd, nm: s.nm, ini: s.ini, total: tot, share: share(cnt, tot), count: cnt, sharePrev };
 });
 export const BAND_PERIOD = "2026年1〜11月・客数ベース";

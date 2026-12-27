@@ -32,7 +32,11 @@ export function computeCatMix(): CmStore[] {
       const arr = sy[c] ?? [];
       uriage[c] = arr.reduce((s, r) => s + (r.uriage || 0), 0);
       kyaku[c] = arr.reduce((s, r) => s + (r.kyakusu || 0), 0);
-      cost[c] = arr.reduce((s, r) => s + (r.uriage || 0) * ((r.genkaritsu || 0) / 100), 0);
+      // 原価率0計上月（飲み放題/ドリンクを¥0原価で計上する既知アーチファクト）は、
+      // 原価率0月を除いた blended 原価率を全売上に適用して原価を推計（¥0月で原価率が過小表示されるのを是正）。
+      let vu = 0, vc = 0;
+      for (const r of arr) { if ((r.uriage || 0) > 0 && (r.genkaritsu || 0) > 0.1) { vu += r.uriage; vc += r.uriage * (r.genkaritsu / 100); } }
+      cost[c] = uriage[c] * (vu > 0 ? vc / vu : 0);
     }
     const total = CM_CATS.reduce((a, c) => a + uriage[c], 0);
     const share = {} as Record<CmCat, number>;

@@ -44,8 +44,9 @@ export function buildDataQuality(): DataQualityResult {
     const zeroCount = mc.zeroCostCount ?? 0;
     const zeroSum = mc.zeroCostSum ?? 0;
     if (zeroCount === 0 && zeroSum === 0) continue;
-    const zeroShare = salesPretax > 0 ? (zeroSum / 1.1 / salesPretax) * 100 : null; // zeroSumは税込→税抜換算で対売上
-    const hiddenCost = (zeroSum / 1.1) * (avgCostRate / 100);
+    // zeroSum（原価未登録品の売上）はABC(fn28)由来で税抜。salesPretaxも税抜なので割り戻し不要。
+    const zeroShare = salesPretax > 0 ? (zeroSum / salesPretax) * 100 : null;
+    const hiddenCost = zeroSum * (avgCostRate / 100);
     // スコア：隠れ原価（万円）＋件数の重み＋対売上比
     const score = hiddenCost / 1e4 + zeroCount * 0.5 + (zeroShare ?? 0) * 8;
     rows.push({

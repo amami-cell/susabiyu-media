@@ -65,7 +65,7 @@ export function buildSuggestions(): Suggestion[] {
       const cand = BAND_KEYS.filter((k) => b.share[k] > 3 && b.share[k] < 28).sort((x, y) => b.share[x] - b.share[y]);
       if (cand.length) { thinBand = cand[0]; thinShare = b.share[cand[0]]; }
     }
-    return { cd: st.cd, nm: st.nm, ini: st.ini, worstJp: WJ[WD[mi]], ratio: vals[mi] / avg, bestJp: WJ[st.best], worstSales: vals[mi], thinBand, thinShare };
+    return { cd: st.cd, nm: st.nm, ini: st.ini, worstJp: WJ[WD[mi]], ratio: avg > 0 ? vals[mi] / avg : 1, bestJp: WJ[st.best], worstSales: vals[mi], thinBand, thinShare };
   }).sort((a, b) => a.ratio - b.ratio);
 }
 

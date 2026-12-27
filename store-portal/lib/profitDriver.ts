@@ -46,13 +46,14 @@ export function buildProfitDriver(): PdResult {
     const costImpact = s.costRate > medCost ? ((s.costRate - medCost) / 100) * s.sales : 0;
     const laborImpact = s.laborRate > medLabor ? ((s.laborRate - medLabor) / 100) * s.sales : 0;
     // 客単価アップは非現実的に大きくならないよう、売上増を現売上の15%までにクリップ
+    // ※ tanka/medTanka は税込客単価。売上(s.sales)・margin は税抜基準のため /1.1 で税抜に揃える。
     const tankaImpact = tanka > 0 && tanka < medTanka && kyaku > 0
-      ? Math.min((medTanka - tanka) * kyaku, s.sales * 0.15) * margin : 0;
+      ? Math.min(((medTanka - tanka) * kyaku) / 1.1, s.sales * 0.15) * margin : 0;
     // 前年割れ店のみ：前年並み客数に戻した場合の利益増（上限は現売上の30%相当でクリップ）
     let kyakuImpact = 0;
     if (yoy != null && yoy > 40 && yoy < 100 && kyaku > 0 && tanka > 0) {
       const deficit = kyaku / (yoy / 100) - kyaku;
-      kyakuImpact = Math.min(deficit * tanka * margin, s.sales * 0.3 * margin);
+      kyakuImpact = Math.min((deficit * tanka / 1.1) * margin, s.sales * 0.3 * margin);
     }
     const drivers: Driver[] = ([
       { key: "cost", lab: DLAB.cost, impact: Math.round(costImpact), action: `原価率を全社中央値(${medCost}%)まで改善：レシピ見直し・歩留り・仕入・ロス削減` },

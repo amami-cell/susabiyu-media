@@ -41,9 +41,14 @@ function aggMonths(year: Year, months: Set<number>): PeriodAgg {
     let s = 0, g = 0, k = 0, ru = 0, rg = 0;
     for (const r of arr) {
       if (!months.has(r.month)) continue;
-      s += r.uriage; g += r.uriage * (1 - r.genkaritsu / 100); k += r.kyakusu;
+      s += r.uriage; k += r.kyakusu;
       if (r.uriage > 0 && r.genkaritsu > 0.1) { ru += r.uriage; rg += (r.uriage * r.genkaritsu) / 100; }
     }
+    // 原価率0計上月（飲み放題/ドリンクを¥0原価で計上する既知アーチファクト）は、
+    // 原価率0月を除いた blended 原価率を適用して粗利を推計（100%粗利での過大計上を是正）。
+    // これにより粗利=売上×(1−原価率) と表示原価率が整合する。原価シグナルが全く無いカテゴリ(ru=0)のみ従来どおり。
+    const cr = ru > 0 ? rg / ru : 0;
+    g = s * (1 - cr);
     byCat[cat] = { sales: s, gp: g, kyakusu: k, rateU: ru, rateG: rg };
     sales += s; gp += g; rateU += ru; rateG += rg;
   }

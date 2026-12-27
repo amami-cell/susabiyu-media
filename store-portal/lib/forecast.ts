@@ -115,7 +115,9 @@ export const groupForecast = (): GroupFc => {
   let curNet = 0, prevFullNet = 0, prevSameNet = 0, fcNet = 0, fcNetWd = 0, dayPaceNet = 0;
   for (const f of FC_STORES) {
     curNet += f.curNet; prevFullNet += f.prevFullNet; prevSameNet += f.prevSameNet;
-    fcNet += f.fcNet ?? f.curNet; fcNetWd += f.fcNetWd ?? f.fcNet ?? f.curNet; dayPaceNet += f.dayPaceNet ?? f.curNet;
+    // 前年ゼロの新店は fcNet/fcNetWd が null。各店着地 fcMain と同じく日割り着地へフォールバックし、
+    // 全社着地が「各店着地の合計」と一致するようにする（curNet=月途中実績への誤フォールバックを是正）。
+    fcNet += f.fcNet ?? f.dayPaceNet ?? f.curNet; fcNetWd += f.fcNetWd ?? f.fcNet ?? f.dayPaceNet ?? f.curNet; dayPaceNet += f.dayPaceNet ?? f.curNet;
   }
   const yoyPct = prevFullNet > 0 ? (fcNetWd / prevFullNet) * 100 : null;
   const yoyPctDate = prevFullNet > 0 ? (fcNet / prevFullNet) * 100 : null;

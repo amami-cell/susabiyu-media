@@ -92,8 +92,8 @@ export default function Alerts() {
                 </button>
                 <Store360Button cd={z.cd} label="360°" />
               </div>
-              {open === z.cd && (
-                <div className="zc-items">
+              {(
+                <div className={`zc-items${open === z.cd ? " is-open" : ""}`}>
                   {z.items.map((it, i) => (
                     <div key={i} className="zc-item"><span className="nm">{it.nm}</span><span className="muted">{it.q.toLocaleString()}点{it.dept ? "・" + it.dept : ""}</span><b>{yen(it.u)}</b></div>
                   ))}

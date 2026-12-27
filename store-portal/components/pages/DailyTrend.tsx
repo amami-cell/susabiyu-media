@@ -106,13 +106,13 @@ export default function DailyTrend() {
                   <td className="num roi-final" style={{ color: s.lowCount >= 15 ? "var(--crit)" : s.lowCount >= 8 ? "var(--warn)" : "var(--fg)" }}>{s.lowCount}</td>
                   <td className="num muted">{s.highCount}</td>
                   <td className="num" style={{ color: s.closedCount > 0 ? "var(--warn)" : "var(--muted)" }}>{s.closedCount}</td>
-                  <td className="num" style={{ color: yoyCol(s.yoy) }}>{s.yoy != null ? s.yoy + "%" : "–"}</td>
+                  <td className="num" style={{ color: s.yoy != null && s.yoy <= 300 ? yoyCol(s.yoy) : "var(--muted)" }} title={s.yoy != null && s.yoy > 300 ? "前年同期の売上が僅少（新店・改装明け等）のため前年比は参考外" : undefined}>{s.yoy == null ? "–" : s.yoy <= 300 ? s.yoy + "%" : "新店*"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="roi-note">※ 急落日が多い店は売上が不安定（曜日依存が強い／特定日に落ちる）。前年比と併せ、底上げの打ち手を「曜日別 底上げ機会」「販促カレンダー」で検討できます。</div>
+        <div className="roi-note">※ 急落日が多い店は売上が不安定（曜日依存が強い／特定日に落ちる）。前年比と併せ、底上げの打ち手を「曜日別 底上げ機会」「販促カレンダー」で検討できます。<br />＊「新店*」＝前年同期の売上が僅少（新店・改装明け等）で前年比が参考外の店（CSVには実測値を出力）。</div>
       </div>
     </div>
   );

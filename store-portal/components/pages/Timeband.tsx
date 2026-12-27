@@ -270,7 +270,7 @@ export default function Timeband() {
                   <div key={b.key} className="tb-comp-row">
                     <span className="tb-comp-lab"><i className={`tb-dot ${b.cls}`} />{b.label}<em>{b.range}</em></span>
                     <span className="tb-comp-bar"><i className={b.cls} style={{ width: `${(a.net / bandNetMax) * 100}%` }} /></span>
-                    <span className="tb-comp-v">{yen(a.net)}<em>{shN.toFixed(0)}%</em></span>
+                    <span className="tb-comp-v">{yen(a.net)}<em>{" "}構成{shN.toFixed(0)}%</em></span>
                     <span className="tb-comp-kt">客単{a.kyaku ? yen(a.gross / a.kyaku) : "—"}</span>
                     <span className="tb-comp-yoy"><Yoy cur={a.net} prev={py_b.net} label={prevYear + "比"} /></span>
                   </div>

@@ -711,6 +711,7 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .app, .app[data-apptheme="ai-dark"] {
     color-scheme: light !important;
     --page-bg:#ffffff !important; --fg:#1e293b !important; --muted:#5c6a7d !important; --faint:#5f6b7d !important;
+    --primary:#1e4b7a !important; --primary-700:#173c63 !important;
     --card:#ffffff !important; --card-bd:#cccccc !important; --card-sh:none !important;
     --slate800:#1e293b !important;
     --ok:#15803d !important; --ok-bg:#dcfce7 !important; --warn:#b45309 !important; --warn-bg:#fef3c7 !important;
@@ -744,6 +745,8 @@ body:has(.app[data-apptheme="ai-dark"]) {
   .up-rank .up-list, .up-rank .up-list li { word-break: break-word; overflow-wrap: anywhere; white-space: normal; }
   .up-rank .up-detail-row > td { overflow: visible !important; }
   /* 要対応アラート：印刷では全店の未登録品目ドリルダウンを展開（開閉ノブは隠す） */
+  /* 店名ヘッダ（zc-head）はボタンだが、印刷では店名・件数・金額を残す（button一括非表示の例外） */
+  .zc-head { display: flex !important; cursor: default !important; padding: 4px 2px !important; }
   .zc-items { display: flex !important; }
   .zc-head svg { display: none !important; }
   /* クーポン実績：印刷では各クーポンの内訳を全店展開（開閉ノブは隠す） */

@@ -222,6 +222,7 @@ export default function Spotlight() {
   const inputRef = useRef<HTMLInputElement>(null);
   const spotRef = useRef<HTMLDivElement>(null);     // ダイアログ本体（詳細ビューでは入力欄が無いのでここへフォーカス）
   const restoreRef = useRef<HTMLElement | null>(null); // 開く直前のフォーカス要素（閉じたら戻す）
+  const launchRef = useRef<HTMLButtonElement | null>(null); // 検索ボタン（開くと自身がアンマウントされるため、閉じたらここへ復帰）
   const MAX_CMP = 4;
 
   useEffect(() => {
@@ -281,7 +282,8 @@ export default function Spotlight() {
       }, 30);
       return () => clearTimeout(t);
     }
-    const el = restoreRef.current; restoreRef.current = null;
+    // 復帰先：開く直前の要素。検索ボタン起動時は自身がアンマウントされ捕捉できないため、再表示された検索ボタンへ戻す
+    const el = restoreRef.current || launchRef.current; restoreRef.current = null;
     if (el && typeof el.focus === "function") { const t = setTimeout(() => el.focus(), 0); return () => clearTimeout(t); }
   }, [open]);
 
@@ -450,7 +452,7 @@ export default function Spotlight() {
 
   if (!open) {
     return (
-      <button className="spot-launch" onClick={() => { setQ(""); setOpen(true); }} aria-label="横断検索を開く" title="横断検索（⌘K）">
+      <button ref={launchRef} className="spot-launch" onClick={() => { setQ(""); setOpen(true); }} aria-label="横断検索を開く" title="横断検索（⌘K）">
         <Icon name="Search" size={15} /><span className="spot-launch-t">検索</span><kbd>⌘K</kbd>
       </button>
     );

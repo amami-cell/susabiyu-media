@@ -122,7 +122,7 @@ export default function Stores({ onOpen }: { onOpen: (s: Store) => void }) {
           </thead>
           <tbody className={compact ? "compact" : ""}>
             {rows.map((s) => (
-              <tr key={s.id} onClick={() => onOpen(s)} tabIndex={0} role="button" aria-label={`${s.name} の詳細を開く`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(s); } }}>
+              <tr key={s.id} onClick={() => onOpen(s)} tabIndex={0} aria-label={`${s.name} の詳細を開く`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(s); } }}>
                 <td>
                   <div className="stname">
                     <span className="stline" style={{ background: DEPT_COLOR[s.dept] ?? "#cbd5e1" }} />

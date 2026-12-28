@@ -1,28 +1,7 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { NAV, type NavEntry } from "@/lib/nav";
+import { NAV } from "@/lib/nav";
 import { Icon } from "./Icon";
 import { useStore } from "@/lib/store";
-
-type NavItem = Extract<NavEntry, { k: string }>;
-type Group = { sec: string | null; items: NavItem[] };
-
-// NAV（フラット）をセクション単位にまとめる。最初の sec より前（ホーム）は見出し無しグループ。
-function groupNav(): Group[] {
-  const groups: Group[] = [];
-  let cur: Group = { sec: null, items: [] };
-  for (const n of NAV) {
-    if ("sec" in n) { groups.push(cur); cur = { sec: n.sec, items: [] }; }
-    else if ("line" in n) { /* skip */ }
-    else cur.items.push(n);
-  }
-  groups.push(cur);
-  return groups.filter((g) => g.items.length > 0);
-}
-
-function loadCollapsedSecs(): Record<string, boolean> {
-  try { return JSON.parse(localStorage.getItem("nav-secs-collapsed") || "{}"); } catch { return {}; }
-}
 
 interface Props {
   page: string;
@@ -43,44 +22,12 @@ export default function Sidebar({
   const pageAccess = useStore((s) => s.collections.pageAccess) ?? {};
   const alerts = useStore((s) => s.collections.alerts);
 
-  const groups = useMemo(() => groupNav(), []);
-  const [secCollapsed, setSecCollapsed] = useState<Record<string, boolean>>({});
-  // クライアントマウント後に localStorage から復元
-  useEffect(() => { setSecCollapsed(loadCollapsedSecs()); }, []);
-  const toggleSec = (sec: string) =>
-    setSecCollapsed((prev) => {
-      const next = { ...prev, [sec]: !prev[sec] };
-      try { localStorage.setItem("nav-secs-collapsed", JSON.stringify(next)); } catch {}
-      return next;
-    });
-
-  const renderItem = (n: NavItem) => {
-    if (pageAccess[n.k] === false) return null;
-    const cnt = n.k === "alerts" && alerts ? alerts.length : n.cnt;
-    return (
-      <button
-        key={n.k}
-        className={`sb-item${page === n.k ? " active" : ""}`}
-        title={n.t}
-        onClick={() => onNavigate(n.k)}
-      >
-        <span className="bar" />
-        <span className="ic">{n.emoji ? <span className="emj">{n.emoji}</span> : <Icon name={n.icon} />}</span>
-        <span className="lbl">{n.t}</span>
-        {n.g && <span className="gicon">G</span>}
-        {cnt != null && cnt > 0 && <span className="cnt">{cnt}</span>}
-        {n.ext && <span className="extic"><Icon name="ExternalLink" size={14} /></span>}
-        {n.soon && <span className="soon">（準備中）</span>}
-      </button>
-    );
-  };
-
   return (
     <aside className="sb">
       <div className="sb-brand">
         <div className="txt">
-          <div className="sub">八銭グループ</div>
-          <div className="ttl">販促ベース</div>
+          <div className="sub">NEXUS GROUP</div>
+          <div className="ttl">店舗情報管理</div>
         </div>
         <div className="sb-logo">N</div>
         <button className="sb-collapse main-toggle" onClick={onToggleCollapse} aria-label={collapsed ? "メニューを開く" : "メニューを畳む"}>
@@ -98,24 +45,28 @@ export default function Sidebar({
       </div>
 
       <nav className="sb-nav">
-        {groups.map((g, gi) => {
-          if (!g.sec) return <div key={gi} className="sb-grp">{g.items.map(renderItem)}</div>;
-          const isCollapsed = !!secCollapsed[g.sec];
-          // このセクション内に「現在表示中のページ」があるときは畳んでいても開く
-          const hasActive = g.items.some((n) => n.k === page && pageAccess[n.k] !== false);
-          const show = !isCollapsed || hasActive;
+        {NAV.map((n, i) => {
+          if ("sec" in n) return <div key={i} className="sb-sec">{n.sec}</div>;
+          if ("line" in n) return <div key={i} className="sb-line" />;
+          // pageAccess（仕様書 6）で明示的に false の項目は非表示
+          if (pageAccess[n.k] === false) return null;
+          // 件数バッジは許可・アラートの総件数（仕様書 2-2 の例「8」）。0件なら非表示。
+          const cnt = n.k === "alerts" && alerts ? alerts.length : n.cnt;
           return (
-            <div key={gi} className="sb-grp">
-              <button
-                className={`sb-sec sb-sec-btn${isCollapsed ? " collapsed" : ""}`}
-                onClick={() => toggleSec(g.sec!)}
-                aria-expanded={show}
-              >
-                <span>{g.sec}</span>
-                <Icon name={show ? "ChevronDown" : "ChevronRight"} size={13} />
-              </button>
-              {show && g.items.map(renderItem)}
-            </div>
+            <button
+              key={n.k}
+              className={`sb-item${page === n.k ? " active" : ""}`}
+              title={n.t}
+              onClick={() => onNavigate(n.k)}
+            >
+              <span className="bar" />
+              <span className="ic">{n.emoji ? <span className="emj">{n.emoji}</span> : <Icon name={n.icon} />}</span>
+              <span className="lbl">{n.t}</span>
+              {n.g && <span className="gicon">G</span>}
+              {cnt != null && cnt > 0 && <span className="cnt">{cnt}</span>}
+              {n.ext && <span className="extic"><Icon name="ExternalLink" size={14} /></span>}
+              {n.soon && <span className="soon">（準備中）</span>}
+            </button>
           );
         })}
       </nav>
@@ -128,7 +79,7 @@ export default function Sidebar({
           <button className={appTheme === "ai" ? "on" : ""} onClick={() => onSetTheme("ai")}>ライト</button>
         </div>
         <div className="sb-build">
-          {build.builtAt && <span className="full">最終更新 {build.builtAt} · </span>}v <span className="v">{build.commit}</span>
+          <span className="full">最終更新 {build.builtAt} · </span>v <span className="v">{build.commit}</span>
         </div>
       </div>
     </aside>

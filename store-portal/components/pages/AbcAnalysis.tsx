@@ -1,295 +1,317 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Icon } from "@/components/Icon";
-import { InsightBar } from "@/components/InsightBar";
-import ExportCsv from "@/components/ExportCsv";
+import { useStore } from "@/lib/store";
 import {
-  ABC_STORES, ABC_PERIOD, ABC_CATS, CAT_LABEL, getStoreDetail, getBlankDeptAlerts, yen,
-  type AbcRow, type Rank, type CatKey,
-} from "@/lib/abcDetail";
+  CATEGORIES,
+  METRIC_LABELS,
+  getStoreYear,
+  fmtMetric,
+  summarizeYear,
+  type MetricKey,
+} from "@/lib/abcData";
+import { ABC_STORES, ABC_PERIOD, ABC_MONTHS_WITH_DATA, ABC_PERIOD_LABELS } from "@/lib/abcReal";
+import { hasPrev, prevMonth, yoyPct, ABC_PREV_YEAR } from "@/lib/abcPrev";
+import { downloadCsv, printPage, todayTag } from "@/lib/exportUtil";
+import { Icon } from "@/components/Icon";
+import AbcTrendChart, { type TrendCat } from "@/components/AbcTrendChart";
+import AbcCostRateChart from "@/components/AbcCostRateChart";
+import AbcStoreCompare from "@/components/AbcStoreCompare";
+import AbcScatter from "@/components/AbcScatter";
+import AbcHeatmap from "@/components/AbcHeatmap";
+import AbcHeatmapCorrected from "@/components/AbcHeatmapCorrected";
+import AbcNomiTest from "@/components/AbcNomiTest";
 
-const RANK_COLOR: Record<Rank, string> = { A: "#257de0", B: "#f2a600", C: "#9aa4b2" };
-const CAT_COLOR: Record<CatKey, string> = {
-  nomi: "#ee7fac", tabe: "#f2a600", lunch: "#f47230", course: "#00b894", drink: "#257de0", ala: "#6b7482", none: "#c4cad3",
+// 業態別の固定配色（dataviz検証済みカテゴリパレット・固定順）
+const CAT_COLORS: Record<string, string> = {
+  arakaruto: "#257de0", // blue
+  lunch: "#f47230",     // orange
+  enkai: "#00b894",     // aqua
+  tabehodai: "#f2a600", // yellow
+  nomihodai: "#ee7fac", // magenta
 };
-type SortKey = "sales" | "qty" | "cost" | "kosei";
+
+const YEAR = 2026;
+const CURRENT_MONTH = ABC_MONTHS_WITH_DATA; // 実データの最終月（2026年10月）
 
 export default function AbcAnalysis() {
-  const [store, setStore] = useState(ABC_STORES[0]);
-  const [rank, setRank] = useState<"all" | Rank>("all");
-  const [cat, setCat] = useState<"all" | CatKey>("all");
-  const [dept, setDept] = useState<"all" | string>("all");
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState<SortKey>("sales");
-  const [alertOpen, setAlertOpen] = useState(true);
+  // イニシエート実データのある店舗を優先。無ければアプリ内の店舗一覧にフォールバック。
+  const stores = useStore((s) => s.collections.stores) ?? [];
+  const storeNames = ABC_STORES.length ? ABC_STORES : (stores.length ? stores.map((s) => s.name) : []);
 
-  const detail = useMemo(() => getStoreDetail(store), [store]);
-  const blankAlerts = useMemo(() => getBlankDeptAlerts(), []);
-  const blankTotal = blankAlerts.reduce((s, a) => s + a.count, 0);
+  // 他ページ（媒体クーポン等）から引き継いだ注目店舗があれば初期選択にする
+  const [store, setStore] = useState(() => {
+    const f = useStore.getState().takeFocusStore();
+    return f && storeNames.includes(f) ? f : storeNames[0];
+  });
+  const [month, setMonth] = useState(CURRENT_MONTH);
+  const [activeCat, setActiveCat] = useState(CATEGORIES[0].key);
+  // 期間（開始月〜終了月）：明細テーブルと合計/平均の集計範囲（既定＝全期間）
+  const [fromM, setFromM] = useState(1);
+  const [toM, setToM] = useState(ABC_MONTHS_WITH_DATA);
+  const lo = Math.min(fromM, toM), hi = Math.max(fromM, toM);
 
-  const rows = useMemo(() => {
-    if (!detail) return [];
-    let r: AbcRow[] = detail.rows;
-    if (rank !== "all") r = r.filter((x) => x.rank === rank);
-    if (cat !== "all") r = r.filter((x) => x.cat === cat);
-    if (dept !== "all") r = r.filter((x) => x.dept === dept);
-    const kw = q.trim().toLowerCase();
-    if (kw) r = r.filter((x) => x.menu.toLowerCase().includes(kw));
-    const key = sort;
-    return [...r].sort((a, b) => (b[key] as number) - (a[key] as number));
-  }, [detail, rank, cat, dept, q, sort]);
+  const year = useMemo(() => getStoreYear(store, YEAR), [store]);
+  const mi = month - 1;
 
-  // 選択カテゴリ内の部門別内訳（売上降順）
-  const deptBreak = useMemo(() => {
-    if (!detail || cat === "all") return [];
-    const m = new Map<string, { count: number; sales: number; cost: number }>();
-    for (const x of detail.rows) {
-      if (x.cat !== cat) continue;
-      const e = m.get(x.dept) ?? { count: 0, sales: 0, cost: 0 };
-      e.count += 1; e.sales += x.sales; e.cost += x.sales * x.cost;
-      m.set(x.dept, e);
-    }
-    return [...m.entries()]
-      .map(([name, e]) => ({ name, count: e.count, sales: e.sales, cost: e.sales ? e.cost / e.sales : 0 }))
-      .sort((a, b) => b.sales - a.sales);
-  }, [detail, cat]);
-
-  if (!detail) return <div className="pg"><div className="page-head"><h2>ABC分析</h2></div><div className="card" style={{ padding: 20 }}>データがありません。</div></div>;
-
-  // 当店に存在するカテゴリのみ（売上降順）
-  const presentCats = ABC_CATS.filter((c) => (detail.cats[c.key]?.count ?? 0) > 0)
-    .sort((a, b) => detail.cats[b.key].sales - detail.cats[a.key].sales);
-
-  const ranks: Rank[] = ["A", "B", "C"];
-  const sortBtn = (k: SortKey, label: string) => (
-    <th onClick={() => setSort(k)} style={{ cursor: "pointer", textAlign: "right", whiteSpace: "nowrap", userSelect: "none" }} title="クリックで並べ替え">
-      {label}{sort === k ? " ▾" : ""}
-    </th>
-  );
+  const cat = CATEGORIES.find((c) => c.key === activeCat) ?? CATEGORIES[0];
+  const rows = (year[cat.key] ?? []).slice(0, ABC_MONTHS_WITH_DATA); // 実データのある期間（グラフ・タイル用）
+  const months = ABC_PERIOD_LABELS;
+  // 明細テーブル用：選択期間でスライス
+  const tblRows = rows.slice(lo - 1, hi);
+  const tblMonths = months.slice(lo - 1, hi);
+  const tblMi = month - lo; // スライス内での対象月インデックス（範囲外なら負＝ハイライトなし）
+  const multiPeriod = months.length > 1;
+  const trendCats: TrendCat[] = CATEGORIES.map((c) => ({ key: c.key, label: c.label, color: CAT_COLORS[c.key] ?? "#999" }));
 
   return (
     <div className="pg">
       <div className="page-head">
-        <h2>ABC分析（メニュー別）</h2>
-        <span className="sp">{ABC_PERIOD} · FW実データ(税抜) · イニシエート{ABC_STORES.length}店 · 商品単位のA/B/Cランク＋カテゴリ区分</span>
+        <h2>ABC分析（店舗別・カテゴリ別）</h2>
+        <span className="sp">{ABC_PERIOD} · イニシエート{storeNames.length}店 · メニューカテゴリ別の売上・原価・構成比</span>
       </div>
 
-      {detail.total > 0 && (
-        <InsightBar>
-          「{store}」は上位 <b>A品 {detail.abc.A}品</b>（全{detail.count}品中）で売上の <b>{Math.round((detail.abcSales.A / detail.total) * 100)}%</b> を占めます。
-          売れ筋に集中しており、A品の欠品・値付けが売上を大きく左右します。
-        </InsightBar>
-      )}
-
-      {/* 分析用コード未入力アラート（全店横断） */}
-      {blankAlerts.length > 0 && (
-        <div style={{ marginBottom: 14, border: "1px solid #f0c67a", background: "rgba(242,166,0,.08)", borderRadius: 10, overflow: "hidden" }}>
-          <button
-            onClick={() => setAlertOpen((v) => !v)}
-            style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", background: "transparent", border: 0, cursor: "pointer", textAlign: "left", color: "var(--ink,#1a2230)" }}
-          >
-            <Icon name="TriangleAlert" size={17} />
-            <span style={{ fontSize: 13.5, fontWeight: 700 }}>分析用コード未入力アラート</span>
-            <span style={{ fontSize: 12, color: "var(--ink2,#5b6472)" }}>{blankAlerts.length}店 · 合計{blankTotal.toLocaleString()}品がFWで分析用コード(部門)未入力・要設定</span>
-            <span style={{ marginLeft: "auto" }}><Icon name={alertOpen ? "ChevronUp" : "ChevronDown"} size={16} /></span>
-          </button>
-          {alertOpen && (
-            <div style={{ padding: "0 14px 12px" }}>
-              <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)", marginBottom: 8 }}>
-                FWで分析用コード（部門）が未入力の品目がある店舗です。該当品目は部門で割り振れず「分析コード未入力」に集約されます。店舗名クリックで該当店の品目一覧へ移動します（FW側で部門コードを設定すると解消します）。
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(230px,1fr))", gap: 8 }}>
-                {blankAlerts.map((a) => (
-                  <button
-                    key={a.store}
-                    onClick={() => { setStore(a.store); setCat("none"); setDept("all"); setRank("all"); }}
-                    style={{ textAlign: "left", padding: "8px 10px", borderRadius: 8, cursor: "pointer", border: "1px solid #f0c67a", background: "var(--surface,#fff)", color: "var(--ink,#1a2230)" }}
-                  >
-                    <div style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.store}</div>
-                    <div style={{ fontSize: 12, fontWeight: 700, marginTop: 2 }}>
-                      {a.count.toLocaleString()}<span style={{ fontSize: 10, fontWeight: 400 }}>品</span>
-                      <span style={{ fontSize: 11, fontWeight: 400, color: a.rate >= 50 ? "#d9822b" : "var(--ink2,#5b6472)" }}> / {a.total}品中 {a.rate.toFixed(0)}%</span>
-                    </div>
-                    <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)" }}>売上 {yen(a.sales)}（{a.share.toFixed(1)}%）</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ツールバー */}
-      <div className="card" style={{ padding: "12px 14px", marginBottom: 14, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: 3, fontSize: 11, color: "var(--ink2,#5b6472)" }}>
-          店舗
-          <select value={store} onChange={(e) => { setStore(e.target.value); setCat("all"); setDept("all"); setRank("all"); }} style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid var(--line,#e3e7ee)", background: "var(--surface,#fff)", color: "var(--ink,#1a2230)", minWidth: 220 }}>
-            {ABC_STORES.map((s) => <option key={s} value={s}>{s}</option>)}
+      <div className="card abc-toolbar">
+        <label className="abc-field">
+          <span>店舗</span>
+          <select value={store} onChange={(e) => setStore(e.target.value)}>
+            {storeNames.map((n) => (
+              <option key={n} value={n}>{n}</option>
+            ))}
           </select>
         </label>
-        <div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
-          {(["all", "A", "B", "C"] as const).map((r) => (
-            <button key={r} onClick={() => setRank(r)} style={{
-              padding: "6px 12px", borderRadius: 8, fontSize: 13, cursor: "pointer", fontWeight: rank === r ? 700 : 500,
-              border: "1px solid " + (rank === r ? "transparent" : "var(--line,#e3e7ee)"),
-              background: rank === r ? (r === "all" ? "var(--accent,#1f5fa6)" : RANK_COLOR[r]) : "transparent",
-              color: rank === r ? "#fff" : "var(--ink2,#5b6472)",
-            }}>{r === "all" ? "全ランク" : r}</button>
-          ))}
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: "auto", border: "1px solid var(--line,#e3e7ee)", borderRadius: 8, padding: "5px 10px" }}>
-          <Icon name="Search" size={15} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="メニュー名で絞り込み" style={{ border: 0, outline: 0, background: "transparent", fontSize: 13, color: "var(--ink,#1a2230)", width: 160 }} />
-        </div>
+        {multiPeriod && (
+          <label className="abc-field">
+            <span>対象月</span>
+            <select value={month} onChange={(e) => setMonth(Number(e.target.value))}>
+              {months.map((m, i) => (
+                <option key={m} value={i + 1}>{m}{i + 1 === CURRENT_MONTH ? "（最新）" : ""}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!multiPeriod && (
+          <label className="abc-field">
+            <span>期間</span>
+            <span style={{ fontWeight: 700 }}>{ABC_PERIOD_LABELS[0]}</span>
+          </label>
+        )}
+        {multiPeriod && (
+          <label className="abc-field">
+            <span>集計期間（明細表）</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <select value={lo} onChange={(e) => setFromM(Number(e.target.value))}>
+                {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+              </select>
+              <span className="muted">〜</span>
+              <select value={hi} onChange={(e) => setToM(Number(e.target.value))}>
+                {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+              </select>
+            </span>
+          </label>
+        )}
+        <span className="abc-hint">カテゴリを選ぶと、下に業態別の内訳が出ます</span>
+        <span className="exp-bar">
+          <button className="exp-btn" onClick={() => {
+            const head = ["指標", ...months];
+            const body: (string | number)[][] = cat.metrics.map((mk) => [METRIC_LABELS[mk].label, ...rows.map((r) => r[mk as MetricKey])]);
+            body.push(["税抜売上", ...rows.map((r) => r.uriage)]);
+            downloadCsv(`ABC分析_${store}_${cat.label}_${todayTag()}`, [["店舗", store], ["カテゴリ", cat.label], [], head, ...body]);
+          }}><Icon name="Download" size={12} />CSV</button>
+          <button className="exp-btn" onClick={printPage}><Icon name="Printer" size={12} />印刷</button>
+        </span>
       </div>
 
-      {/* ランク別サマリ */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10, marginBottom: 14 }}>
-        <div className="card" style={{ padding: "12px 14px" }}>
-          <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)" }}>合計売上(税抜)</div>
-          <div style={{ fontSize: 20, fontWeight: 700, marginTop: 2 }}>{yen(detail.total)}</div>
-          <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)", marginTop: 2 }}>全{detail.count}品目</div>
-        </div>
-        {ranks.map((r) => {
-          const share = detail.total ? (detail.abcSales[r] / detail.total) * 100 : 0;
+      {/* カテゴリ別ボタン（選択月の内訳） */}
+      <div className="abc-cats">
+        {CATEGORIES.map((c) => {
+          const r = year[c.key][mi];
+          const on = c.key === activeCat;
           return (
-            <div key={r} className="card" style={{ padding: "12px 14px", borderLeft: `4px solid ${RANK_COLOR[r]}` }}>
-              <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)" }}>{r}ランク</div>
-              <div style={{ fontSize: 20, fontWeight: 700, marginTop: 2 }}>{detail.abc[r]}<span style={{ fontSize: 12, fontWeight: 400 }}>品</span></div>
-              <div style={{ fontSize: 11, color: "var(--ink2,#5b6472)", marginTop: 2 }}>{yen(detail.abcSales[r])}・売上比{share.toFixed(1)}%</div>
-            </div>
+            <button key={c.key} className={`abc-cat${on ? " active" : ""}`} onClick={() => setActiveCat(c.key)} aria-pressed={on}>
+              <h4>{c.label}</h4>
+              <div className="abc-metrics">
+                {c.metrics.map((mk) => (
+                  <div className="abc-metric" key={mk}>
+                    <span className="mk">{METRIC_LABELS[mk].label}</span>
+                    <span className="mv">{fmtMetric(r[mk as MetricKey], METRIC_LABELS[mk].kind)}</span>
+                  </div>
+                ))}
+              </div>
+              <span className="abc-cat-foot">{ABC_PERIOD_LABELS[mi]} 実績 ›</span>
+            </button>
           );
         })}
       </div>
 
-      {/* カテゴリ別内訳 */}
-      <div className="card" style={{ padding: "12px 14px", marginBottom: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", marginBottom: 10 }}>
-          <div style={{ fontSize: 13, fontWeight: 700 }}>カテゴリ別内訳（出品数・売上・構成比・平均原価率）</div>
-          <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--muted,#8a93a0)" }}>区分はFW部門名より自動分類</span>
+      {/* 年間（月別）詳細テーブル */}
+      <div className="card abc-detail">
+        <h3>
+          <span className="emoji">📊</span>{cat.label}｜2026年 {tblMonths[0]}〜{tblMonths[tblMonths.length - 1]}（税抜）
+          <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>{store}{lo === 1 && hi === ABC_MONTHS_WITH_DATA ? "" : "・期間指定中"}</span>
+        </h3>
+        <div className="tbl-wrap" tabIndex={0} role="group" aria-label="月別詳細テーブル（横スクロール可）">
+          <table className="abc-table">
+            <thead>
+              <tr>
+                <th className="rowh">指標</th>
+                {tblMonths.map((m, i) => (
+                  <th key={m} className={i === tblMi ? "cur" : ""}>{m}</th>
+                ))}
+                {multiPeriod && <th className="tot">合計／平均</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {cat.metrics.map((mk) => (
+                <tr key={mk}>
+                  <td className="rowh">{METRIC_LABELS[mk].label}<span className="unit">（{METRIC_LABELS[mk].unit}）</span></td>
+                  {tblRows.map((r, i) => (
+                    <td key={i} className={i === tblMi ? "cur" : ""}>{fmtMetric(r[mk as MetricKey], METRIC_LABELS[mk].kind)}</td>
+                  ))}
+                  {multiPeriod && <td className="tot">{fmtMetric(summarizeYear(tblRows, mk as MetricKey), METRIC_LABELS[mk].kind)}</td>}
+                </tr>
+              ))}
+              <tr className="sub">
+                <td className="rowh">税抜売上</td>
+                {tblRows.map((r, i) => (
+                  <td key={i} className={i === tblMi ? "cur" : ""}>¥{Math.round(r.uriage / 1000).toLocaleString()}k</td>
+                ))}
+                {multiPeriod && <td className="tot">¥{Math.round(tblRows.reduce((s, r) => s + r.uriage, 0) / 1000).toLocaleString()}k</td>}
+              </tr>
+              {hasPrev(store) && (
+                <tr className="sub">
+                  <td className="rowh">前年税抜売上<span className="unit">（{ABC_PREV_YEAR}）</span></td>
+                  {tblRows.map((_, i) => {
+                    const pm = prevMonth(store, cat.key, lo + i);
+                    return <td key={i} className={i === tblMi ? "cur" : ""}>{pm && pm.uriage > 0 ? `¥${Math.round(pm.uriage / 1000).toLocaleString()}k` : "—"}</td>;
+                  })}
+                  {multiPeriod && <td className="tot">{(() => { let s = 0; for (let i = 0; i < tblRows.length; i++) { const pm = prevMonth(store, cat.key, lo + i); if (pm) s += pm.uriage; } return s > 0 ? `¥${Math.round(s / 1000).toLocaleString()}k` : "—"; })()}</td>}
+                </tr>
+              )}
+              {hasPrev(store) && (
+                <tr className="sub">
+                  <td className="rowh">前年比<span className="unit">（%）</span></td>
+                  {tblRows.map((r, i) => {
+                    const pm = prevMonth(store, cat.key, lo + i);
+                    const y = yoyPct(r.uriage, pm?.uriage);
+                    return <td key={i} className={i === tblMi ? "cur" : ""}>{y != null ? <b className={y >= 100 ? "fc-up" : "fc-down"}>{y.toFixed(0)}%</b> : "—"}</td>;
+                  })}
+                  {multiPeriod && <td className="tot">{(() => { let c = 0, p = 0; for (let i = 0; i < tblRows.length; i++) { const pm = prevMonth(store, cat.key, lo + i); c += tblRows[i].uriage; if (pm) p += pm.uriage; } const y = yoyPct(c, p); return y != null ? <b className={y >= 100 ? "fc-up" : "fc-down"}>{y.toFixed(0)}%</b> : "—"; })()}</td>}
+                </tr>
+              )}
+            </tbody>
+          </table>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(170px,1fr))", gap: 10 }}>
-          <button
-            onClick={() => { setCat("all"); setDept("all"); }}
-            className="card"
-            style={{ textAlign: "left", padding: "10px 12px", cursor: "pointer", border: cat === "all" ? "2px solid var(--accent,#1f5fa6)" : "1px solid var(--line,#e3e7ee)", background: "transparent" }}
-          >
-            <div style={{ fontSize: 12, fontWeight: 600 }}>全カテゴリ</div>
-            <div style={{ fontSize: 17, fontWeight: 700, marginTop: 3 }}>{detail.count}<span style={{ fontSize: 11, fontWeight: 400 }}>品</span></div>
-            <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)", marginTop: 2 }}>{yen(detail.total)}</div>
-          </button>
-          {presentCats.map((c) => {
-            const s = detail.cats[c.key];
-            const share = detail.total ? (s.sales / detail.total) * 100 : 0;
-            const active = cat === c.key;
-            return (
-              <button
-                key={c.key}
-                onClick={() => { setCat(active ? "all" : c.key); setDept("all"); }}
-                className="card"
-                style={{ textAlign: "left", padding: "10px 12px", cursor: "pointer", borderLeft: `4px solid ${CAT_COLOR[c.key]}`, border: active ? `2px solid ${CAT_COLOR[c.key]}` : undefined, borderLeftWidth: 4, borderLeftColor: CAT_COLOR[c.key], borderLeftStyle: "solid", background: active ? "var(--surface2,#f5f7fa)" : "transparent" }}
-              >
-                <div style={{ fontSize: 12, fontWeight: 600 }}>{c.label}</div>
-                <div style={{ fontSize: 17, fontWeight: 700, marginTop: 3 }}>{s.count}<span style={{ fontSize: 11, fontWeight: 400 }}>品</span></div>
-                <div style={{ fontSize: 11, color: "var(--ink2,#5b6472)", marginTop: 2 }}>{yen(s.sales)}・{share.toFixed(1)}%</div>
-                <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)" }}>平均原価率 {s.cost.toFixed(1)}%</div>
-              </button>
-            );
-          })}
+        <div className="abc-note">
+          ※ FOODING JOURNAL「ABC分析」からの実データ（{ABC_PERIOD}）。金額は税抜。
+          ABCレポートに客数が無いため「販売点数（点）」「商品単価＝売上÷点数」で表示しています（客数・客単価は日報系の別レポートが必要）。
+          「1日平均点数」＝販売点数÷当月暦日数、「売上構成比」＝当月の全カテゴリ売上に占める割合。カテゴリはFW部門名から自動分類。
+          対象月を切り替えると各カテゴリの選択月実績が上部に反映されます。11〜12月は未到来のため0表示。
+          <b>⚠原価超過</b>＝原価率が100%超（原価が売上を上回る）。FW上で放題商品を¥0計上／大幅値引きで提供し原価だけ残る等が要因で、<b>FWの計上ルール見直しが必要なシグナル</b>です。
+          <b>集計期間</b>は上部で開始月〜終了月を指定でき、合計／平均はその範囲で再計算されます（グラフは全期間）。<b>前年比</b>は各カテゴリの税抜売上について{ABC_PREV_YEAR}年同月のABC実データと比較（テーブル下部の「前年税抜売上／前年比」行、イニシエート店のみ）。新店など前年実績が無い月は「—」。
         </div>
       </div>
 
-      {/* 部門別内訳（選択カテゴリ内のドリルダウン） */}
-      {cat !== "all" && deptBreak.length > 0 && (
-        <div className="card" style={{ padding: "12px 14px", marginBottom: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", marginBottom: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 700 }}>
-              部門別内訳：{CAT_LABEL[cat as CatKey]}
-              <span style={{ fontSize: 11, fontWeight: 400, color: "var(--muted,#8a93a0)", marginLeft: 6 }}>{deptBreak.length}部門</span>
-            </div>
-            <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--muted,#8a93a0)" }}>FWの部門名でさらに細分化</span>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 8 }}>
-            <button
-              onClick={() => setDept("all")}
-              style={{ textAlign: "left", padding: "8px 10px", borderRadius: 8, cursor: "pointer", border: dept === "all" ? "2px solid var(--accent,#1f5fa6)" : "1px solid var(--line,#e3e7ee)", background: "transparent", color: "var(--ink,#1a2230)" }}
-            >
-              <div style={{ fontSize: 12, fontWeight: 600 }}>全部門</div>
-              <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)", marginTop: 2 }}>{detail.cats[cat as CatKey].count}品 · {yen(detail.cats[cat as CatKey].sales)}</div>
-            </button>
-            {deptBreak.map((d) => {
-              const active = dept === d.name;
-              return (
-                <button
-                  key={d.name}
-                  onClick={() => setDept(active ? "all" : d.name)}
-                  style={{ textAlign: "left", padding: "8px 10px", borderRadius: 8, cursor: "pointer", border: active ? `2px solid ${CAT_COLOR[cat as CatKey]}` : "1px solid var(--line,#e3e7ee)", background: active ? "var(--surface2,#f5f7fa)" : "transparent", color: "var(--ink,#1a2230)" }}
-                >
-                  <div style={{ fontSize: 12, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{d.name}</div>
-                  <div style={{ fontSize: 11, color: "var(--ink2,#5b6472)", marginTop: 2 }}>{d.count}品 · {yen(d.sales)}</div>
-                  <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)" }}>平均原価率 {d.cost.toFixed(1)}%</div>
-                </button>
-              );
-            })}
+      {/* 月別 売上推移（業態別スタック） */}
+      {multiPeriod && (
+        <div className="card abc-detail">
+          <h3>
+            <span className="emoji">📈</span>月別 売上推移（業態別・税抜）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>{store}</span>
+          </h3>
+          <AbcTrendChart year={year} cats={trendCats} months={months} selected={mi} onSelect={(m) => setMonth(m + 1)} />
+          <div className="abc-note">
+            ※ 各月の税抜売上を業態別に積み上げ。バーをクリック（またはホバー）すると対象月・内訳が確認できます。選択中の月は枠線で強調。
           </div>
         </div>
       )}
 
-      {/* 明細テーブル */}
-      <div style={{ display: "flex", justifyContent: "flex-end", margin: "0 0 8px" }}>
-        <ExportCsv
-          filename={`ABC分析_${store}`}
-          rows={() => [
-            ["メニュー", "カテゴリ", "部門", "販売数", "売上(税抜)", "原価率(%)", "構成比(%)", "累計構成比(%)", "ランク"],
-            ...rows.map((x) => [x.menu, CAT_LABEL[x.cat], x.dept, x.qty, x.sales, x.cost, x.kosei, x.cum, x.rank]),
-          ]}
-        />
-      </div>
-      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-        <div style={{ overflowX: "auto", maxHeight: "58vh" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
-            <thead>
-              <tr style={{ background: "var(--surface2,#f5f7fa)", position: "sticky", top: 0 }}>
-                <th style={{ textAlign: "left", padding: "8px 10px", whiteSpace: "nowrap" }}>メニュー</th>
-                <th style={{ textAlign: "left", whiteSpace: "nowrap" }}>カテゴリ</th>
-                <th style={{ textAlign: "left", whiteSpace: "nowrap" }}>部門</th>
-                {sortBtn("qty", "販売数")}
-                {sortBtn("sales", "売上(税抜)")}
-                {sortBtn("cost", "原価率")}
-                {sortBtn("kosei", "構成比")}
-                <th style={{ textAlign: "right", whiteSpace: "nowrap" }}>累計</th>
-                <th style={{ textAlign: "center" }}>ﾗﾝｸ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 ? (
-                <tr><td colSpan={9} style={{ padding: 20, textAlign: "center", color: "var(--muted,#8a93a0)" }}>該当なし</td></tr>
-              ) : rows.map((x, i) => (
-                <tr key={i} style={{ borderBottom: "1px solid var(--line,#eef1f5)" }}>
-                  <td style={{ textAlign: "left", padding: "6px 10px", maxWidth: 240 }}>{x.menu}</td>
-                  <td style={{ textAlign: "left", padding: "6px 10px", whiteSpace: "nowrap" }}>
-                    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, color: "var(--ink2,#5b6472)" }}>
-                      <span style={{ width: 8, height: 8, borderRadius: 2, background: CAT_COLOR[x.cat] }} />{CAT_LABEL[x.cat]}
-                    </span>
-                  </td>
-                  <td style={{ textAlign: "left", padding: "6px 10px", fontSize: 11, color: "var(--ink2,#5b6472)", maxWidth: 130, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={x.dept}>{x.dept}</td>
-                  <td style={{ textAlign: "right", padding: "6px 10px" }}>{x.qty.toLocaleString()}</td>
-                  <td style={{ textAlign: "right", padding: "6px 10px" }}>{yen(x.sales)}</td>
-                  <td style={{ textAlign: "right", padding: "6px 10px" }}>{x.cost.toFixed(1)}%</td>
-                  <td style={{ textAlign: "right", padding: "6px 10px" }}>{x.kosei.toFixed(2)}%</td>
-                  <td style={{ textAlign: "right", padding: "6px 10px", color: "var(--muted,#8a93a0)" }}>{x.cum.toFixed(1)}%</td>
-                  <td style={{ textAlign: "center", padding: "6px 10px" }}>
-                    <span style={{ display: "inline-block", minWidth: 20, padding: "1px 7px", borderRadius: 5, fontWeight: 700, fontSize: 11, color: "#fff", background: RANK_COLOR[x.rank] }}>{x.rank}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {/* 月別 原価率の推移（店舗全体・売上加重） */}
+      {multiPeriod && (
+        <div className="card abc-detail">
+          <h3>
+            <span className="emoji">📉</span>月別 原価率の推移（店舗全体・税抜）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>{store}</span>
+          </h3>
+          <AbcCostRateChart year={year} catKeys={CATEGORIES.map((c) => c.key)} months={months} selected={mi} onSelect={(m) => setMonth(m + 1)} />
+          <div className="abc-note">
+            ※ 店舗全体の月次原価率＝Σ原価÷Σ売上（税抜・全業態加重）。破線は期間平均。マーカーのクリック／ホバーで対象月を切替、売上0の月は線を分断。
+          </div>
         </div>
-        <div style={{ fontSize: 11, color: "var(--muted,#8a93a0)", padding: "8px 12px", borderTop: "1px solid var(--line,#eef1f5)" }}>
-          表示 {rows.length} / {detail.count} 品目{cat !== "all" ? `（${CAT_LABEL[cat as CatKey]}${dept !== "all" ? " / " + dept : ""}）` : ""} · 列見出しクリックで並べ替え · ランクはFWのABC区分
+      )}
+
+      {/* 全店横断 原価率比較 */}
+      {ABC_STORES.length > 1 && (
+        <div className="card abc-detail">
+          <h3>
+            <span className="emoji">🏬</span>全店横断 原価率比較（{ABC_PERIOD}）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>イニシエート{storeNames.length}店・原価率が高い順</span>
+          </h3>
+          <AbcStoreCompare current={store} onSelectStore={(s) => setStore(s)} />
+          <div className="abc-note">
+            ※ 各店の期間原価率＝Σ原価÷Σ売上（税抜・全業態加重）を高い順に並べたもの。破線は全店平均。選択中の店舗は紫で強調。店名バーのクリックでその店舗に切替。
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* 売上規模 × 原価率 散布図 */}
+      {ABC_STORES.length > 1 && (
+        <div className="card abc-detail">
+          <h3>
+            <span className="emoji">🎯</span>売上規模 × 原価率（{ABC_PERIOD}）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>イニシエート{storeNames.length}店・1点＝1店舗</span>
+          </h3>
+          <AbcScatter current={store} onSelectStore={(s) => setStore(s)} />
+          <div className="abc-note">
+            ※ 横軸＝期間売上（税抜）、縦軸＝原価率。破線は全店平均で4象限に分割。右下（高売上・低原価）が優良、左上（低売上・高原価）が要注意ゾーン。点のクリックでその店舗に切替、ホバーで詳細。
+          </div>
+        </div>
+      )}
+
+      {/* 業態別 原価率ヒートマップ */}
+      {ABC_STORES.length > 1 && (
+        <div className="card abc-detail">
+          <h3>
+            <span className="emoji">🌡️</span>業態別 原価率ヒートマップ（{ABC_PERIOD}）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>行＝店舗（売上順）・列＝業態</span>
+          </h3>
+          <AbcHeatmap current={store} onSelectStore={(s) => setStore(s)} />
+          <div className="abc-note">
+            ※ 各セル＝その店舗×業態の期間原価率（税抜）。色が濃い（赤）ほど高原価。「—」は当該業態の取扱なし。行クリックでその店舗に切替、セルのホバーで売上も表示。
+            飲み放題列は一部店舗で高くなります（下の補正版を参照）。
+          </div>
+        </div>
+      )}
+
+      {/* 業態別 原価率ヒートマップ（ドリンク補正版） */}
+      {ABC_STORES.length > 1 && (
+        <div className="card abc-detail">
+          <h3>
+            <span className="emoji">🧪</span>業態別 原価率ヒートマップ（ドリンク補正版）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>全ドリンク部門を統合・アラカルトは食事のみ</span>
+          </h3>
+          <AbcHeatmapCorrected current={store} onSelectStore={(s) => setStore(s)} />
+          <div className="abc-note">
+            ※ 補正版：ビール・サワー・ハイボール・ソフトドリンク・飲み放題パック等の<b>全ドリンク部門を「ドリンク(補正)」に統合</b>して原価率を再計算（アラカルトは食事のみ）。
+            それでも <b>⚠（40%超）</b> の店舗は、飲み放題ドリンクを¥0計上しパック料金を別部門（お通し／コース等）に入れているため原価率が高止まりしています＝<b>FWの計上ルール見直しが必要</b>。部門名が設定されていない店舗は「—」。
+          </div>
+        </div>
+      )}
+
+      {/* 飲み放題パック料金 割り戻し試算 */}
+      {ABC_STORES.length > 1 && (
+        <div className="card abc-detail">
+          <h3>
+            <span className="emoji">🧮</span>飲み放題パック料金 割り戻し試算（⚠店舗）
+            <span className="muted" style={{ fontWeight: 400, fontSize: 12, marginLeft: 8 }}>推定パック売上を加算して原価率を再計算</span>
+          </h3>
+          <AbcNomiTest />
+          <div className="abc-note">
+            ※ ⚠店舗は飲み放題ドリンクを¥0計上しているため、別部門に入っているパック料金を<b>推定で割り戻した試算</b>です。
+            推定パック売上＝<b>お通し客数 × 飲み放題利用率 × 想定パック単価</b>。スライダーで条件を変えられます（既定：単価¥1,650・利用率50%）。
+            お通し部門が未計上の店舗（天満橋・大衆寿司・NagaGutsu）は客数が取れず試算不可。あくまで概算で、正確な値はFW側で飲み放題売上を正しい部門に計上することで得られます。
+          </div>
+        </div>
+      )}
     </div>
   );
 }

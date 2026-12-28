@@ -1,10 +1,13 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { Store } from "@/lib/types";
 import { Icon } from "./Icon";
+import { useDialogFocus } from "@/lib/useDialogFocus";
 
 // 右スライドドロワー（仕様書 4-6 + 改善: slide-in 200ms / Esc 閉じ / 背景スクロールロック）
 export default function Drawer({ store, onClose }: { store: Store | null; onClose: () => void }) {
+  const ref = useRef<HTMLElement>(null);
+  useDialogFocus(ref, !!store);
   useEffect(() => {
     if (store) {
       document.documentElement.style.overflow = "hidden";
@@ -20,7 +23,7 @@ export default function Drawer({ store, onClose }: { store: Store | null; onClos
   return (
     <>
       <div className={`scrim${store ? " show" : ""}`} onClick={onClose} />
-      <aside className={`drawer${store ? " show" : ""}`} aria-hidden={!store}>
+      <aside className={`drawer${store ? " show" : ""}`} aria-hidden={!store} role="dialog" aria-modal="true" aria-label={store ? `${store.name} の詳細` : undefined} tabIndex={-1} ref={ref}>
         {store && (
           <>
             <header>
@@ -48,7 +51,6 @@ export default function Drawer({ store, onClose }: { store: Store | null; onClos
                 <dt>開店日</dt><dd>{store.open}</dd>
                 <dt>電話</dt><dd>{store.tel}</dd>
                 <dt>店舗コード</dt><dd>{store.code}</dd>
-                <dt>媒体</dt><dd>{store.media ?? "—"}</dd>
                 <dt>備考</dt><dd className="muted">{store.note ?? "本部管理。詳細は「詳細を開く」から。"}</dd>
               </dl>
             </div>

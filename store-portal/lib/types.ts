@@ -12,7 +12,6 @@ export interface Store {
   tel: string;
   open: string;
   warn: number;
-  media?: string;
   note?: string;
 }
 
@@ -32,24 +31,35 @@ export interface ScheduleEvent {
   kind: "MS" | "試食" | "会議" | "点検" | "その他";
 }
 
-export interface MediaRow {
-  id: string;
-  store: string;
-  source: "食べログ" | "ぐるなび" | "Google" | "Instagram";
-  rating: number; // 0-5
-  reviews: number;
-  synced: boolean;
+export interface CouponPromo {
+  id: string;          // = cd
+  cd: string;          // FW tenpoCd
+  store: string;       // 店名（ABC分析と同じ表記）
+  kyakutanka: number;  // FW客単価(税込・期間平均)。クーポン関与売上の係数
+  tabelog: string;     // 食べログ クーポン打ち出し
+  gnavi: string;       // ぐるなび クーポン打ち出し
+  hotpepper: string;   // ホットペッパー クーポン打ち出し
+  google: string;      // Google／その他
+  enkaiPlan: string;   // 宴会・コース打ち出し内容
+  sources: string;     // 参照URL・メモ
+  counts: Record<string, number>; // 月(YYYY-MM)→クーポン利用件数(手入力)
+  mediaFees?: Record<string, number>; // 媒体掲載費(円/月)を媒体別に手入力。key=tabelog/gnavi/hotpepper。未設定時はROI試算の既定額を使用
+  updatedAt: string;
 }
 
-export interface Review {
+export interface Campaign {
   id: string;
-  store: string;
-  source: MediaRow["source"];
-  rating: number;
-  date: string;
-  author: string;
-  text: string;
+  name: string;         // 施策名
+  start: string;        // 開始 YYYY-MM-DD
+  end: string;          // 終了 YYYY-MM-DD
+  stores: string;       // 対象店（「全店」またはカンマ区切り）
+  media: string;        // 媒体（HPG／ぐるなび／食べログ／SNS 等）
+  status: "計画" | "実施中" | "終了";
+  memo: string;
+  budget?: number;      // 販促予算（任意・円）
+  goal?: string;        // 想定効果・ねらい（任意）
 }
+
 
 export interface ChangeRequest {
   id: string;
@@ -59,6 +69,19 @@ export interface ChangeRequest {
   applicant: string;
   status: "申請中" | "承認" | "差戻し";
   date: string;
+}
+
+// 店舗メモ・申し送り（本部⇄店舗の共有欄）
+export interface StoreNote {
+  id: string;
+  cd: string;          // 店舗tenpoCd
+  store: string;       // 店名（表示用）
+  text: string;
+  author: string;
+  date: string;        // ISO日時
+  kind?: "メモ" | "申し送り" | "依頼";
+  pinned?: boolean;
+  done?: boolean;      // 対応済み
 }
 
 export interface Task {
@@ -120,6 +143,8 @@ export interface Minute {
   title: string;
   attendees: string;
   summary: string;
+  body?: string[]; // 任意：構造化した本文（箇条書き）
+  tag?: string;    // 任意：種別タグ（例「販促」）
 }
 
 export interface Drawing {
@@ -218,9 +243,10 @@ export interface Collections {
   stores: Store[];
   notices: Notice[];
   schedule: ScheduleEvent[];
-  media: MediaRow[];
-  reviews: Review[];
+  couponPromo: CouponPromo[];
+  campaigns: Campaign[];
   changes: ChangeRequest[];
+  storeNotes: StoreNote[];
   tasks: Task[];
   alerts: Alert[];
   vendors: Vendor[];

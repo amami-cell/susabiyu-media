@@ -1,4 +1,5 @@
 import type { Collections, Versions } from "./types";
+import { COUPON_PROMO_SEED } from "./couponData";
 
 // サーバー側のモックデータ。実アプリでは DB/外部APIに差し替える。
 // 店舗名は susabiyu-media グループの実店舗をデモとして使用。
@@ -12,9 +13,9 @@ export const DEPT_COLOR: Record<string, string> = {
 // ページ権限（仕様書 6: pageAccess でメニュー表示/非表示を制御）。
 // 本部ロールは全画面可視。別ロールはここを false にすると自動で非表示になる。
 const PAGE_ACCESS: Record<string, boolean> = {
-  dashboard: true, schedule: true, stores: true, media: true, reviews: true, idpw: true,
+  dashboard: true, schedule: true, stores: true, idpw: true,
   vendors: true, equipment: true, vehicles: true, drawings: true, capex: true, properties: true,
-  promo: true, minutes: true, tasks: true, alerts: true, ms: true, change: true,
+  promo: true, minutes: true, tasks: true, alerts: true, ms: true, change: true, coupon: true, neighbor: true, abc: true, dossier: true,
   workflow: true, userreq: true, feedback: true, manual: true, corp: true, history: true, instagram: true,
 };
 
@@ -22,44 +23,50 @@ export const collections: Collections = {
   user: { name: "天野 修吾", dept: "本部", initial: "天", role: "本部" },
   pageAccess: PAGE_ACCESS,
   stores: [
-    { id: "0001006", name: "大衆寿司酒場すさび湯", code: "0001006", dept: "—", area: "—", genre: "鮨・和食", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001015", name: "すさび湯 歌舞伎町", code: "0001015", dept: "—", area: "東京・新宿", genre: "鮨・和食", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001069", name: "ひよこ飯店", code: "0001069", dept: "—", area: "—", genre: "中華", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001097", name: "ARATA", code: "0001097", dept: "—", area: "—", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001111", name: "ちゃーちゃん", code: "0001111", dept: "—", area: "—", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001131", name: "CRAFTMAN UMAMI", code: "0001131", dept: "—", area: "—", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001137", name: "料理と酒 たいだい", code: "0001137", dept: "—", area: "—", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001151", name: "NagaGutsu", code: "0001151", dept: "—", area: "—", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001154", name: "熊の鳥焼", code: "0001154", dept: "—", area: "—", genre: "焼鳥", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001160", name: "ルクアLargo", code: "0001160", dept: "—", area: "大阪・梅田", genre: "ビストロ", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001162", name: "味のたぬきや", code: "0001162", dept: "—", area: "—", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001163", name: "フレンチ酒場GOLD", code: "0001163", dept: "—", area: "—", genre: "フレンチ・ビストロ", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001168", name: "GOLD京都ポルタ店", code: "0001168", dept: "—", area: "京都", genre: "フレンチ・ビストロ", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001169", name: "すさび湯三宮店", code: "0001169", dept: "—", area: "兵庫・神戸", genre: "鮨・和食", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001712", name: "すさび湯京都烏丸", code: "0001712", dept: "—", area: "京都", genre: "鮨・和食", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001713", name: "門真Largo", code: "0001713", dept: "—", area: "大阪・門真", genre: "ビストロ", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001728", name: "すさび湯 天満橋店", code: "0001728", dept: "—", area: "大阪・天満橋", genre: "鮨・和食", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001729", name: "フレンチ酒場GOLDお初", code: "0001729", dept: "—", area: "—", genre: "フレンチ・ビストロ", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001739", name: "ぎふや 天満橋店", code: "0001739", dept: "—", area: "大阪・天満橋", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001742", name: "すさび湯 京都三条店", code: "0001742", dept: "—", area: "京都", genre: "鮨・和食", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001743", name: "すさび湯 新宿東口店", code: "0001743", dept: "—", area: "東京・新宿", genre: "鮨・和食", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0001770", name: "フレンチ酒場GOLD 横浜ジョイナス店", code: "0001770", dept: "—", area: "神奈川・横浜", genre: "フレンチ・ビストロ", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
-    { id: "0002004", name: "んだんだ", code: "0002004", dept: "—", area: "—", genre: "—", status: "営業中", statusKey: "g", tel: "—", open: "—", warn: 0 },
+    { id: "1006", name: "すさび湯 梅田本店", code: "1006", dept: "第一営業部", area: "大阪キタ", genre: "和食／鮨", status: "営業中", statusKey: "g", tel: "06-6345-1006", open: "2019/04/12", warn: 0 },
+    { id: "1169", name: "すさび湯 三宮店", code: "1169", dept: "第二営業部", area: "神戸", genre: "和食／鮨", status: "営業中", statusKey: "g", tel: "078-321-1169", open: "2021/07/01", warn: 0 },
+    { id: "1712", name: "すさび湯 烏丸店", code: "1712", dept: "第三営業部", area: "京都", genre: "和食／鮨", status: "改装予定", statusKey: "p", tel: "075-255-1712", open: "2022/11/18", warn: 1 },
+    { id: "1728", name: "すさび湯 天満橋店", code: "1728", dept: "第一営業部", area: "大阪ミナミ", genre: "和食／鮨", status: "営業中", statusKey: "g", tel: "06-6943-1728", open: "2023/03/20", warn: 0 },
+    { id: "1742", name: "すさび湯 三条店", code: "1742", dept: "第三営業部", area: "京都", genre: "和食／鮨", status: "契約待ち", statusKey: "a", tel: "—", open: "—", warn: 2 },
+    { id: "1163", name: "梅田GOLD", code: "1163", dept: "特販部", area: "大阪キタ", genre: "ビストロ", status: "営業中", statusKey: "g", tel: "06-6360-1163", open: "2020/09/05", warn: 0 },
+    { id: "1729", name: "お初天神GOLD", code: "1729", dept: "特販部", area: "大阪キタ", genre: "ビストロ", status: "営業中", statusKey: "g", tel: "06-6360-1729", open: "2023/06/14", warn: 1 },
+    { id: "1097", name: "ARATA", code: "1097", dept: "第二営業部", area: "大阪ミナミ", genre: "イタリアン", status: "営業中", statusKey: "g", tel: "06-6212-1097", open: "2018/12/01", warn: 0 },
+    { id: "1069", name: "ひよこ飯店", code: "1069", dept: "第二営業部", area: "大阪ミナミ", genre: "中華", status: "営業中", statusKey: "g", tel: "06-6484-1069", open: "2017/05/22", warn: 0 },
+    { id: "1154", name: "熊の鳥焼", code: "1154", dept: "第一営業部", area: "大阪キタ", genre: "焼鳥", status: "営業中", statusKey: "g", tel: "06-6377-1154", open: "2021/02/10", warn: 0 },
+    { id: "1162", name: "たぬきや", code: "1162", dept: "第一営業部", area: "大阪ミナミ", genre: "串カツ", status: "営業中", statusKey: "g", tel: "06-6630-1162", open: "2019/08/30", warn: 0 },
+    { id: "1137", name: "たいだい", code: "1137", dept: "第三営業部", area: "京都", genre: "しゃぶしゃぶ", status: "中止", statusKey: "x", tel: "—", open: "—", warn: 0 },
+    { id: "1131", name: "UMAMI 本町", code: "1131", dept: "特販部", area: "大阪ミナミ", genre: "居酒屋", status: "クローズ", statusKey: "r", tel: "—", open: "2016/04/01", warn: 0 },
   ],
-  notices: [],
-  schedule: [],
-  media: [],
-  reviews: [],
+  notices: [
+    { id: "n2", date: "10/21", text: "CAPEX申請フローの承認者設定が変更されました。", tag: "更新" },
+    { id: "n3", date: "10/18", text: "貸与備品管理の棚卸し期限は 11/15 です。", tag: "期限" },
+    { id: "n4", date: "10/15", text: "社用車の保険更新が完了しました。", tag: "完了" },
+  ],
+  schedule: [
+    { id: "e1", date: "10/27", time: "10:00", title: "覆面調査（MS）", store: "すさび湯 梅田本店", kind: "MS" },
+    { id: "e2", date: "10/27", time: "15:00", title: "新メニュー試食会", store: "ARATA", kind: "試食" },
+    { id: "e3", date: "10/28", time: "11:00", title: "エリア定例会議", store: "第三営業部", kind: "会議" },
+    { id: "e4", date: "10/29", time: "09:30", title: "消防設備点検", store: "すさび湯 三宮店", kind: "点検" },
+    { id: "e5", date: "10/30", time: "14:00", title: "改装キックオフ", store: "すさび湯 烏丸店", kind: "会議" },
+    { id: "e6", date: "10/31", time: "18:00", title: "レセプション", store: "お初天神GOLD", kind: "その他" },
+  ],
+  couponPromo: COUPON_PROMO_SEED,
+  // 施策台帳の初期値：実在する販促の骨子（期間・対象・媒体）。予算/実績は本部が入力。
+  campaigns: [
+    { id: "cmp1", name: "忘新年会キャンペーン2026", start: "2026-11-01", end: "2027-01-31", stores: "全店", media: "ホットペッパー／ぐるなび", status: "実施中", memo: "各店の忘年会コース・飲み放題を媒体で一斉訴求。" },
+    { id: "cmp2", name: "門真Largo クリスマスフェア", start: "2026-11-24", end: "2026-12-25", stores: "門真Largo", media: "ホットペッパー", status: "実施中", memo: "クリスマスコース120分食べ飲み放題 全80品2,680円（平日限定）。" },
+    { id: "cmp3", name: "GOLD京都ポルタ 早割・ハッピーアワー", start: "2026-01-01", end: "2026-12-31", stores: "GOLD京都ポルタ店", media: "ぐるなび", status: "実施中", memo: "早割20%OFF・全時間帯ハッピーアワー等 全5枚のクーポン。" },
+  ],
   changes: [
     { id: "c1", store: "ARATA", field: "電話番号", to: "06-6212-1097", applicant: "第二営業部 林", status: "申請中", date: "10/23" },
     { id: "c2", store: "すさび湯 三条店", field: "ステータス", to: "契約待ち", applicant: "第三営業部 森", status: "承認", date: "10/22" },
     { id: "c3", store: "お初天神GOLD", field: "営業時間", to: "17:00-24:00", applicant: "特販部 中村", status: "差戻し", date: "10/20" },
     { id: "c4", store: "すさび湯 烏丸店", field: "改装予定", to: "2026/11 着工", applicant: "第三営業部 森", status: "申請中", date: "10/19" },
   ],
+  storeNotes: [],
   tasks: [
     { id: "t1", title: "三条店の賃貸契約書アップロード", assignee: "第三営業部 森", due: "10/28", status: "進行中", priority: "高" },
     { id: "t2", title: "烏丸店 改装見積の取得（3社）", assignee: "本部 天野", due: "10/31", status: "未着手", priority: "高" },
-    { id: "t3", title: "媒体一覧 Google 連携の再認証", assignee: "本部 情報システム", due: "11/05", status: "未着手", priority: "中" },
     { id: "t4", title: "10月分 MS レポート集計", assignee: "本部 天野", due: "11/02", status: "進行中", priority: "中" },
     { id: "t5", title: "社用車 任意保険の更新確認", assignee: "総務", due: "10/25", status: "完了", priority: "低" },
   ],
@@ -101,7 +108,24 @@ export const collections: Collections = {
     { id: "cr3", service: "ぐるなび 加盟店", store: "ひよこ飯店", loginId: "hiyoko1069", password: "demo-pass-0003", url: "https://pro.gnavi.co.jp" },
     { id: "cr4", service: "Instagram", store: "梅田GOLD", loginId: "umeda_gold_official", password: "demo-pass-0004", url: "https://instagram.com" },
   ],
-  minutes: [],
+  minutes: [
+    {
+      id: "mi-latenight", date: "12/18", tag: "販促", title: "販促会議｜深夜帯 集客施策（たたき台）", attendees: "本部販促・各営業部",
+      summary: "すさび湯 歌舞伎町の深夜帯（粗利構成23%・粗利率71%・稼ぐ指数+0.5＝最も効率的に稼げる帯）を軸に、深夜集客の施策たたき台を共有。着地は前年比96%でやや前年割れ、深夜の集客強化が最も効く回復レバー。",
+      body: [
+        "【実態】深夜帯(23時〜翌11時) 税抜¥1.04億・客数4.2万・客単価税抜¥2,447。深夜1〜2時は客単価¥2,989と高単価。",
+        "【回復余地】曜日別の深夜(23–3時)は土¥1,239万・日¥1,261万が突出。平日(火〜金)¥750〜800万で相対的に弱く、最大の回復余地。",
+        "【施策A 単価維持集客】平日限定『深夜割』クーポンを媒体(食べログ/HP)配信＋深夜限定セット(高粗利ドリンク＋締め一品)。土日は原則クーポンなし。",
+        "【施策B 媒体・導線】『朝まで営業』をHP/Googleビジネスで訴求。近隣の一次会業態・カラオケと二次会相互送客。SNSで深夜の空席速報・タイムセール。",
+        "【施策C 平日テコ入れ】火〜木の深夜限定イベント・リピーター特典で平日深夜を底上げ。",
+        "【施策D データ整備】客層ボタンの運用を開始し男女比データを取得→以降の深夜施策の精度を上げる。",
+        "【KPI・検証】深夜帯の客数・客単価・粗利の前年比を『時間帯別売上』『着地予測』で追跡。『施策効果測定』でBefore/After。平日深夜の客数前年比+5〜10ptを目安。",
+        "【横展開】深夜が大きいのは歌舞伎町が突出。他店は深夜が小さいため、各自の最効率帯(多くはディナー)を優先。",
+      ],
+    },
+    { id: "mi1", date: "10/24", title: "第三営業部 定例会議", attendees: "森・天野 ほか 4名", summary: "烏丸店の改装スケジュールと三条店の契約進捗を共有。次回までに見積3社。" },
+    { id: "mi3", date: "10/10", title: "本部 月次会議", attendees: "各営業部長・本部", summary: "9月実績レビュー。未入力項目の削減目標を 164→50 に設定。" },
+  ],
   drawings: [
     { id: "d1", store: "すさび湯 烏丸店", kind: "見積", title: "客席改装 A工事", amount: 8650000, date: "10/23", status: "確認待ち" },
     { id: "d2", store: "すさび湯 烏丸店", kind: "図面", title: "1F レイアウト図 rev.3", amount: null, date: "10/22", status: "作成中" },
@@ -135,7 +159,6 @@ export const collections: Collections = {
   ],
   feedback: [
     { id: "f1", author: "第三営業部 森", category: "店舗一覧", text: "一覧にエリア別の集計行がほしい。", votes: 12, status: "対応中" },
-    { id: "f2", author: "本部 天野", category: "媒体一覧", text: "口コミ評価の推移グラフを出したい。", votes: 9, status: "受付" },
     { id: "f3", author: "第一営業部 高橋", category: "タスク", text: "期限が近い順の既定ソートがほしい。", votes: 7, status: "完了" },
     { id: "f4", author: "特販部 中村", category: "全般", text: "ダークモードの文字コントラストを上げたい。", votes: 3, status: "見送り" },
   ],

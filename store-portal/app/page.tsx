@@ -1,16 +1,12 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { useSync } from "@/lib/useSync";
-import { useNavMem, useNavMemHydrate } from "@/lib/ui";
 import { PAGE_TITLES, NAV } from "@/lib/nav";
 import Sidebar from "@/components/Sidebar";
 import Drawer from "@/components/Drawer";
 import Login from "@/components/Login";
 import Dashboard from "@/components/pages/Dashboard";
 import Stores from "@/components/pages/Stores";
-import StoreCard from "@/components/pages/StoreCard";
-import Compare from "@/components/pages/Compare";
-import RelatedLinks from "@/components/RelatedLinks";
 import Schedule from "@/components/pages/Schedule";
 import Changes from "@/components/pages/Changes";
 import Tasks from "@/components/pages/Tasks";
@@ -21,25 +17,119 @@ import Vehicles from "@/components/pages/Vehicles";
 import Credentials from "@/components/pages/Credentials";
 import Minutes from "@/components/pages/Minutes";
 import AbcAnalysis from "@/components/pages/AbcAnalysis";
-import Pop from "@/components/pages/Pop";
+import NeighborCompare from "@/components/pages/NeighborCompare";
+import PortfolioMap from "@/components/pages/PortfolioMap";
+import TrendPage from "@/components/pages/TrendPage";
+import YoyBreakdown from "@/components/pages/YoyBreakdown";
+import Heatmap from "@/components/pages/Heatmap";
 import Timeband from "@/components/pages/Timeband";
-import TimebandAbc from "@/components/pages/TimebandAbc";
-import MenuHourly from "@/components/pages/MenuHourly";
-import Budget from "@/components/pages/Budget";
-import Dept from "@/components/pages/Dept";
 import DowTime from "@/components/pages/DowTime";
-import UnitPrice from "@/components/pages/UnitPrice";
-import DrinkAttach from "@/components/pages/DrinkAttach";
-import Benchmark from "@/components/pages/Benchmark";
-import Course from "@/components/pages/Course";
-import BandMix from "@/components/pages/BandMix";
-import CatMap from "@/components/pages/CatMap";
-import Positioning from "@/components/pages/Positioning";
-import DeadStock from "@/components/pages/DeadStock";
-import Holiday from "@/components/pages/Holiday";
-import Weather from "@/components/pages/Weather";
-import NewMenu from "@/components/pages/NewMenu";
-import Promo from "@/components/pages/Promo";
+import MenuMatrix from "@/components/pages/MenuMatrix";
+import MenuReform from "@/components/pages/MenuReform";
+import ProfitScenario from "@/components/pages/ProfitScenario";
+import MonthlyReport from "@/components/pages/MonthlyReport";
+import BudgetActual from "@/components/pages/BudgetActual";
+import DiscountLoss from "@/components/pages/DiscountLoss";
+import Momentum from "@/components/pages/Momentum";
+import Gender from "@/components/pages/Gender";
+import ShiftHint from "@/components/pages/ShiftHint";
+import PricePoint from "@/components/pages/PricePoint";
+import PriceRollup from "@/components/pages/PriceRollup";
+import MenuCrossRank from "@/components/pages/MenuCrossRank";
+import LimitedMenu from "@/components/pages/LimitedMenu";
+import TargetSim from "@/components/pages/TargetSim";
+import TypeBench from "@/components/pages/TypeBench";
+import DataQuality from "@/components/pages/DataQuality";
+import SeasonCurve from "@/components/pages/SeasonCurve";
+import EnkaiPotential from "@/components/pages/EnkaiPotential";
+import PriceElasticity from "@/components/pages/PriceElasticity";
+import BestPractice from "@/components/pages/BestPractice";
+import WeekdayUplift from "@/components/pages/WeekdayUplift";
+import Concentration from "@/components/pages/Concentration";
+import MenuLifecycle from "@/components/pages/MenuLifecycle";
+import CatCostMatrix from "@/components/pages/CatCostMatrix";
+import PricingEndings from "@/components/pages/PricingEndings";
+import SpendComponents from "@/components/pages/SpendComponents";
+import PotentialHub from "@/components/pages/PotentialHub";
+import StorePotential from "@/components/pages/StorePotential";
+import KpiCockpit from "@/components/pages/KpiCockpit";
+import GrossBridge from "@/components/pages/GrossBridge";
+import HappyHour from "@/components/pages/HappyHour";
+import DowHeatAll from "@/components/pages/DowHeatAll";
+import NetReserve from "@/components/pages/NetReserve";
+import RestyReserve from "@/components/pages/RestyReserve";
+import ProfitLoss from "@/components/pages/ProfitLoss";
+import LaborFl from "@/components/pages/LaborFl";
+import BillSpend from "@/components/pages/BillSpend";
+import Breakeven from "@/components/pages/Breakeven";
+import TimeExpense from "@/components/pages/TimeExpense";
+import ProfitDriver from "@/components/pages/ProfitDriver";
+import BudgetActualFw from "@/components/pages/BudgetActualFw";
+import TypeProfitBench from "@/components/pages/TypeProfitBench";
+import UpsidePotential from "@/components/pages/UpsidePotential";
+import ProfitLossYoy from "@/components/pages/ProfitLossYoy";
+import ProfitTrend from "@/components/pages/ProfitTrend";
+import DailyTrend from "@/components/pages/DailyTrend";
+import ExecDashboard from "@/components/pages/ExecDashboard";
+import StoreProfitCard from "@/components/pages/StoreProfitCard";
+import FlDecomp from "@/components/pages/FlDecomp";
+import ActionPlan from "@/components/pages/ActionPlan";
+import GenderHub from "@/components/pages/GenderHub";
+import MenuPareto from "@/components/pages/MenuPareto";
+import OtoshiPen from "@/components/pages/OtoshiPen";
+import BandTanka from "@/components/pages/BandTanka";
+import KpiTree from "@/components/pages/KpiTree";
+import BudgetAlloc from "@/components/pages/BudgetAlloc";
+import MediaRoi from "@/components/pages/MediaRoi";
+import ActionSheet from "@/components/pages/ActionSheet";
+import OppSummary from "@/components/pages/OppSummary";
+import BoardPack from "@/components/pages/BoardPack";
+import AutoInsights from "@/components/pages/AutoInsights";
+import WeekAgenda from "@/components/pages/WeekAgenda";
+import StoreNotes from "@/components/pages/StoreNotes";
+import PromoRegister from "@/components/pages/PromoRegister";
+import CouponMatch from "@/components/pages/CouponMatch";
+import StrategicItems from "@/components/pages/StrategicItems";
+import MenuWeekly from "@/components/pages/MenuWeekly";
+import ProfitBand from "@/components/pages/ProfitBand";
+import Forecast from "@/components/pages/Forecast";
+import YoyMatrix from "@/components/pages/YoyMatrix";
+import SpendDriver from "@/components/pages/SpendDriver";
+import HodaiContrib from "@/components/pages/HodaiContrib";
+import CostBench from "@/components/pages/CostBench";
+import PurchaseCost from "@/components/pages/PurchaseCost";
+import CostImpact from "@/components/pages/CostImpact";
+import CatBuyBench from "@/components/pages/CatBuyBench";
+import BuySalesLink from "@/components/pages/BuySalesLink";
+import BuySeason from "@/components/pages/BuySeason";
+import ProfitRecovery from "@/components/pages/ProfitRecovery";
+import RealFl from "@/components/pages/RealFl";
+import EffQuad from "@/components/pages/EffQuad";
+import RampUp from "@/components/pages/RampUp";
+import CostAlert from "@/components/pages/CostAlert";
+import BuyConcentration from "@/components/pages/BuyConcentration";
+import ProfitBridge from "@/components/pages/ProfitBridge";
+import StoreBridge from "@/components/pages/StoreBridge";
+import SgaDiag from "@/components/pages/SgaDiag";
+import GrossRecovery from "@/components/pages/GrossRecovery";
+import ActionBoard from "@/components/pages/ActionBoard";
+import TrendAlert from "@/components/pages/TrendAlert";
+import ProfitMap from "@/components/pages/ProfitMap";
+import SkuBench from "@/components/pages/SkuBench";
+import UnifiedAlert from "@/components/pages/UnifiedAlert";
+import HodaiDash from "@/components/pages/HodaiDash";
+import GrossRank from "@/components/pages/GrossRank";
+import HqSummary from "@/components/pages/HqSummary";
+import CatMix from "@/components/pages/CatMix";
+import ScoreCard from "@/components/pages/ScoreCard";
+import PromoEffect from "@/components/pages/PromoEffect";
+import NextAction from "@/components/pages/NextAction";
+import PromoCalendar from "@/components/pages/PromoCalendar";
+import CrossDeploy from "@/components/pages/CrossDeploy";
+import StoreAlerts from "@/components/pages/StoreAlerts";
+import CouponPromo from "@/components/pages/CouponPromo";
+import Campaigns from "@/components/pages/Campaigns";
+import StoreDossier from "@/components/pages/StoreDossier";
 import Drawings from "@/components/pages/Drawings";
 import CapexPage from "@/components/pages/Capex";
 import Properties from "@/components/pages/Properties";
@@ -52,6 +142,7 @@ import Manual from "@/components/pages/Manual";
 import Soon from "@/components/pages/Soon";
 import Placeholder from "@/components/pages/Placeholder";
 import Toast from "@/components/Toast";
+import Spotlight from "@/components/Spotlight";
 import { Icon } from "@/components/Icon";
 import type { Store, BuildInfo } from "@/lib/types";
 
@@ -88,17 +179,13 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [appTheme, setAppTheme] = useState<"ai-dark" | "ai">("ai-dark");
   const [drawerStore, setDrawerStore] = useState<Store | null>(null);
-  const [build, setBuild] = useState<{ commit: string; builtAt: string }>({ commit: "", builtAt: "" });
+  const [build, setBuild] = useState<{ commit: string; builtAt: string }>({ commit: "3ad5c9b", builtAt: "10/24 19:45" });
   const [updateAvailable, setUpdateAvailable] = useState(false);
-
-  useNavMemHydrate();
 
   useEffect(() => {
     const read = () => {
       const h = location.hash.slice(1);
-      const valid = VALID.has(h) ? h : "dashboard";
-      setPage(valid);
-      useNavMem.getState().pushRecent(valid);
+      setPage(VALID.has(h) ? h : "dashboard");
       window.scrollTo(0, 0);
       setMobileOpen(false);
     };
@@ -110,45 +197,6 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
   useEffect(() => {
     try {
       if (document.documentElement.hasAttribute("data-nav-collapsed")) setCollapsed(true);
-    } catch {}
-  }, []);
-
-  // キーボードショートカット：「/」で検索、「h」でホーム（入力中は無効）
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      const tag = (t?.tagName || "").toLowerCase();
-      if (tag === "input" || tag === "textarea" || tag === "select" || t?.isContentEditable) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "/") {
-        e.preventDefault();
-        const h = location.hash.slice(1);
-        if (h && h !== "dashboard") location.hash = "dashboard";
-        setTimeout(() => {
-          const el = document.querySelector<HTMLInputElement>(".gsearch input");
-          el?.focus();
-        }, 130);
-      } else if (e.key === "h" || e.key === "H") {
-        location.hash = "dashboard";
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  // テーマ記憶：前回選択したダーク/ライトを復元
-  useEffect(() => {
-    try {
-      const t = localStorage.getItem("app-theme");
-      if (t === "ai" || t === "ai-dark") setAppTheme(t);
-    } catch {}
-  }, []);
-
-  // ユーザーのテーマ切替は永続化（印刷時の一時トグルは setAppTheme を直接使い永続化しない）
-  const setTheme = useCallback((t: "ai-dark" | "ai") => {
-    setAppTheme(t);
-    try {
-      localStorage.setItem("app-theme", t);
     } catch {}
   }, []);
 
@@ -179,7 +227,6 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
     try {
       navigator.sendBeacon?.("/api/access", new Blob([JSON.stringify({ page: k, at: Date.now() })], { type: "application/json" }));
     } catch {}
-    useNavMem.getState().pushRecent(k);
     if (location.hash.slice(1) !== k) location.hash = k;
     else setPage(k);
   }, []);
@@ -202,27 +249,10 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
     onLogout();
   }, [onLogout]);
 
-  // 会議用エクスポート：印刷ダイアログ（PDF保存可）。印刷時は視認性のため一時的にライトへ。
-  const exportPrint = useCallback(() => {
-    setAppTheme((prev) => {
-      if (prev !== "ai") {
-        setTimeout(() => {
-          window.print();
-          setAppTheme(prev);
-        }, 300);
-        return "ai";
-      }
-      setTimeout(() => window.print(), 100);
-      return prev;
-    });
-  }, []);
-
   const renderPage = () => {
     switch (page) {
       case "dashboard": return <Dashboard />;
       case "stores": return <Stores onOpen={setDrawerStore} />;
-      case "storecard": return <StoreCard />;
-      case "compare": return <Compare />;
       case "schedule": return <Schedule />;
       case "change": return <Changes />;
       case "tasks": return <Tasks />;
@@ -233,25 +263,117 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "idpw": return <Credentials />;
       case "minutes": return <Minutes />;
       case "abc": return <AbcAnalysis />;
-      case "pop": return <Pop />;
+      case "neighbor": return <NeighborCompare />;
+      case "portfolio": return <PortfolioMap />;
+      case "trend": return <TrendPage />;
+      case "yoybreak": return <YoyBreakdown />;
+      case "heatmap": return <Heatmap />;
       case "timeband": return <Timeband />;
-      case "tbabc": return <TimebandAbc />;
-      case "menuhourly": return <MenuHourly />;
-      case "budget": return <Budget />;
-      case "dept": return <Dept />;
       case "dowtime": return <DowTime />;
-      case "unitprice": return <UnitPrice />;
-      case "drinkattach": return <DrinkAttach />;
-      case "benchmark": return <Benchmark />;
-      case "course": return <Course />;
-      case "bandmix": return <BandMix />;
-      case "catmap": return <CatMap />;
-      case "positioning": return <Positioning />;
-      case "deadstock": return <DeadStock />;
-      case "holiday": return <Holiday />;
-      case "weather": return <Weather />;
-      case "newmenu": return <NewMenu />;
-      case "promoroi": return <Promo />;
+      case "shifthint": return <ShiftHint />;
+      case "pricepoint": return <PricePoint />;
+      case "pricerollup": return <PriceRollup />;
+      case "menucross": return <MenuCrossRank />;
+      case "limitedmenu": return <LimitedMenu />;
+      case "targetsim": return <TargetSim />;
+      case "typebench": return <TypeBench />;
+      case "dataquality": return <DataQuality />;
+      case "seasoncurve": return <SeasonCurve />;
+      case "enkaipotential": return <EnkaiPotential />;
+      case "priceelasticity": return <PriceElasticity />;
+      case "bestpractice": return <BestPractice />;
+      case "weekdayuplift": return <WeekdayUplift />;
+      case "concentration": return <Concentration />;
+      case "menulifecycle": return <MenuLifecycle />;
+      case "catcostmatrix": return <CatCostMatrix />;
+      case "pricingendings": return <PricingEndings />;
+      case "spendcomponents": return <SpendComponents />;
+      case "potentialhub": return <PotentialHub />;
+      case "storepotential": return <StorePotential />;
+      case "kpicockpit": return <KpiCockpit />;
+      case "grossbridge": return <GrossBridge />;
+      case "happyhour": return <HappyHour />;
+      case "dowheatall": return <DowHeatAll />;
+      case "netreserve": return <NetReserve />;
+      case "restyreserve": return <RestyReserve />;
+      case "pl": return <ProfitLoss />;
+      case "labor": return <LaborFl />;
+      case "billspend": return <BillSpend />;
+      case "breakeven": return <Breakeven />;
+      case "timeexpense": return <TimeExpense />;
+      case "profitdriver": return <ProfitDriver />;
+      case "budgetfw": return <BudgetActualFw />;
+      case "typeprofit": return <TypeProfitBench />;
+      case "upside": return <UpsidePotential />;
+      case "plyoy": return <ProfitLossYoy />;
+      case "pltrend": return <ProfitTrend />;
+      case "dailytrend": return <DailyTrend />;
+      case "execdash": return <ExecDashboard />;
+      case "profitcard": return <StoreProfitCard />;
+      case "fldecomp": return <FlDecomp />;
+      case "actionplan": return <ActionPlan />;
+      case "genderhub": return <GenderHub />;
+      case "menupareto": return <MenuPareto />;
+      case "otoshipen": return <OtoshiPen />;
+      case "bandtanka": return <BandTanka />;
+      case "kpitree": return <KpiTree />;
+      case "menumatrix": return <MenuMatrix />;
+      case "menureform": return <MenuReform />;
+      case "strategicitems": return <StrategicItems />;
+      case "menuweekly": return <MenuWeekly />;
+      case "profitband": return <ProfitBand />;
+      case "gender": return <Gender />;
+      case "forecast": return <Forecast />;
+      case "yoymatrix": return <YoyMatrix />;
+      case "spenddriver": return <SpendDriver />;
+      case "hodaicontrib": return <HodaiContrib />;
+      case "costbench": return <CostBench />;
+      case "purchasecost": return <PurchaseCost />;
+      case "costimpact": return <CostImpact />;
+      case "catbuybench": return <CatBuyBench />;
+      case "buysaleslink": return <BuySalesLink />;
+      case "buyseason": return <BuySeason />;
+      case "recovery": return <ProfitRecovery />;
+      case "realfl": return <RealFl />;
+      case "effquad": return <EffQuad />;
+      case "rampup": return <RampUp />;
+      case "costalert": return <CostAlert />;
+      case "buyconcentration": return <BuyConcentration />;
+      case "profitbridge": return <ProfitBridge />;
+      case "storebridge": return <StoreBridge />;
+      case "sgadiag": return <SgaDiag />;
+      case "grossrecovery": return <GrossRecovery />;
+      case "actionboard": return <ActionBoard />;
+      case "trendalert": return <TrendAlert />;
+      case "profitmap": return <ProfitMap />;
+      case "skubench": return <SkuBench />;
+      case "unifiedalert": return <UnifiedAlert />;
+      case "hodaidash": return <HodaiDash />;
+      case "grossrank": return <GrossRank />;
+      case "hqsummary": return <HqSummary />;
+      case "monthlyreport": return <MonthlyReport />;
+      case "budget": return <BudgetActual />;
+      case "catmix": return <CatMix />;
+      case "scenario": return <ProfitScenario />;
+      case "scorecard": return <ScoreCard />;
+      case "momentum": return <Momentum />;
+      case "autoinsights": return <AutoInsights />;
+      case "weekagenda": return <WeekAgenda />;
+      case "oppsummary": return <OppSummary />;
+      case "boardpack": return <BoardPack />;
+      case "promoeffect": return <PromoEffect />;
+      case "promoregister": return <PromoRegister />;
+      case "nextaction": return <NextAction />;
+      case "promocal": return <PromoCalendar />;
+      case "crossdeploy": return <CrossDeploy />;
+      case "storealert": return <StoreAlerts />;
+      case "coupon": return <CouponPromo />;
+      case "couponmatch": return <CouponMatch />;
+      case "discountloss": return <DiscountLoss />;
+      case "budgetalloc": return <BudgetAlloc />;
+      case "mediaroi": return <MediaRoi />;
+      case "actionsheet": return <ActionSheet />;
+      case "storenotes": return <StoreNotes />;
       case "drawings": return <Drawings />;
       case "capex": return <CapexPage />;
       case "properties": return <Properties />;
@@ -261,7 +383,8 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       case "corp": return <CorpPage />;
       case "history": return <History />;
       case "manual": return <Manual />;
-      case "promo":
+      case "promo": return <Campaigns />;
+      case "dossier": return <StoreDossier />;
       case "workflow":
         return <Soon title={PAGE_TITLES[page]} />;
       default: {
@@ -282,7 +405,8 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
       )}
       <div className="mbar">
         <button onClick={() => setMobileOpen(true)} aria-label="メニューを開く"><Icon name="Menu" size={18} /></button>
-        <span className="t">販促ベース</span>
+        <span className="t">店舗情報管理</span>
+        <button onClick={() => window.dispatchEvent(new Event("spotlight:open"))} aria-label="横断検索"><Icon name="Search" size={18} /></button>
         <button aria-label="通知"><Icon name="Bell" size={18} /></button>
       </div>
 
@@ -293,26 +417,17 @@ function AppShell({ onLogout }: { onLogout: () => void }) {
         onNavigate={navigate}
         onToggleCollapse={toggleCollapse}
         onCloseMobile={() => setMobileOpen(false)}
-        onSetTheme={setTheme}
+        onSetTheme={setAppTheme}
         onLogout={doLogout}
         build={build}
       />
 
-      <main className="main">
-        {renderPage()}
-        {page !== "dashboard" && <RelatedLinks page={page} />}
-      </main>
-
-      {page !== "dashboard" && (
-        <button className="print-fab" onClick={exportPrint} title="この画面を印刷／PDFで保存（会議用）" aria-label="印刷・PDF出力">
-          <Icon name="Printer" size={16} />
-          <span>PDF / 印刷</span>
-        </button>
-      )}
+      <main className="main">{renderPage()}</main>
 
       {mobileOpen && <div className="scrim show" onClick={() => setMobileOpen(false)} style={{ zIndex: 35 }} />}
 
       <Drawer store={drawerStore} onClose={() => setDrawerStore(null)} />
+      <Spotlight />
       <Toast />
     </div>
   );

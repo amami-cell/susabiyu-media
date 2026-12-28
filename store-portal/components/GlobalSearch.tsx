@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
-import { NAV } from "@/lib/nav";
 
 type Item = Record<string, unknown>;
 interface Src {
@@ -14,45 +13,25 @@ interface Src {
 
 const S = (v: unknown) => String(v ?? "");
 
-// 横断検索の対象（実データ）。pageAccess で遮断されたコレクションはクライアント state に無いので自動的に対象外。
-// 自動取得できる実データ（店舗）のみに限定。議事録・予定は空運用のため検索対象外。
+// 横断検索の対象。pageAccess で遮断されたコレクションはクライアント state に無いので自動的に対象外。
 const SRC: Src[] = [
   { col: "stores", page: "stores", label: (x) => S(x.name), sub: (x) => `店舗 · ${S(x.dept)}/${S(x.area)}` },
+  { col: "vendors", page: "vendors", label: (x) => S(x.name), sub: (x) => `取引先 · ${S(x.category)}` },
+  { col: "credentials", page: "idpw", label: (x) => S(x.service), sub: (x) => `ID・PW · ${S(x.store)}` },
+  { col: "tasks", page: "tasks", label: (x) => S(x.title), sub: (x) => `タスク · ${S(x.status)}` },
+  { col: "changes", page: "change", label: (x) => `${S(x.store)}：${S(x.field)}`, sub: (x) => `変更申請 · ${S(x.status)}` },
+  { col: "properties", page: "properties", label: (x) => S(x.name), sub: (x) => `募集物件 · ${S(x.area)}` },
+  { col: "vehicles", page: "vehicles", label: (x) => S(x.name), sub: (x) => `社用車 · ${S(x.plate)}` },
+  { col: "equipment", page: "equipment", label: (x) => S(x.item), sub: (x) => `備品 · ${S(x.store)}` },
+  { col: "drawings", page: "drawings", label: (x) => S(x.title), sub: (x) => `図面・見積 · ${S(x.store)}` },
+  { col: "capex", page: "capex", label: (x) => S(x.title), sub: (x) => `CAPEX · ${S(x.store)}` },
+  { col: "minutes", page: "minutes", label: (x) => S(x.title), sub: () => "議事録" },
+  { col: "corp", page: "corp", label: (x) => S(x.name), sub: () => "法人マスタ" },
+  { col: "alerts", page: "alerts", label: (x) => S(x.kind), sub: (x) => `アラート · ${S(x.store)}` },
+  { col: "userreq", page: "userreq", label: (x) => S(x.name), sub: (x) => `ユーザー申請 · ${S(x.type)}` },
+  { col: "feedback", page: "feedback", label: (x) => S(x.text), sub: () => "改善要望" },
+  { col: "schedule", page: "schedule", label: (x) => S(x.title), sub: (x) => `予定 · ${S(x.date)}` },
 ];
-
-// ページ・指標の検索用シノニム（別名でもヒットさせる）
-const SYN: Record<string, string[]> = {
-  abc: ["売れ筋", "構成比", "ランク", "パレート", "重点商品"],
-  timeband: ["時間帯", "ピーク", "アイドル", "時間"],
-  tbabc: ["時間帯別abc", "帯別", "一人当たり"],
-  menuhourly: ["時間帯別メニュー", "粗利", "単価", "1時間"],
-  budget: ["予算", "実績", "達成率", "前年比", "予実"],
-  dept: ["部門", "カテゴリ", "分類"],
-  dowtime: ["曜日", "ヒートマップ", "曜日別"],
-  unitprice: ["客単価", "人単価", "単価", "品数"],
-  drinkattach: ["ドリンク", "アルコール", "杯数", "飲み物", "アタッチ"],
-  benchmark: ["ベンチマーク", "店舗間", "横比較", "ランキング", "比較"],
-  course: ["宴会", "コース", "季節", "忘年会", "歓送迎"],
-  bandmix: ["バンド", "昼", "夜", "深夜", "時間帯構成"],
-  catmap: ["店舗×カテゴリ", "強み", "ヒートマップ", "マトリクス"],
-  positioning: ["ポジショニング", "4象限", "散布", "単価×集客"],
-  deadstock: ["死に筋", "改廃", "低出数", "cランク", "整理"],
-  holiday: ["連休", "祝日", "祝前日", "休前日", "祭日"],
-  weather: ["天候", "天気", "雨", "寒波", "気温", "日商"],
-  newmenu: ["新メニュー", "新商品", "立ち上がり", "初速", "定着"],
-  stores: ["店舗", "一覧", "エリア"],
-  promoroi: ["販促", "roi", "クーポン", "値引", "効果"],
-  pop: ["pop", "販促物", "ポスター"],
-  schedule: ["スケジュール", "予定", "カレンダー"],
-};
-
-interface PageHit { kind: "page"; page: string; label: string; sub: string; id: string }
-interface DataHit { kind: "data"; page: string; label: string; sub: string; id: string }
-type Hit = PageHit | DataHit;
-
-const PAGE_INDEX = NAV.filter(
-  (n): n is Extract<(typeof NAV)[number], { k: string }> => "k" in n && !("soon" in n && n.soon) && !("ext" in n && n.ext)
-).map((n) => ({ k: n.k, t: n.t, syn: (SYN[n.k] ?? []).join(" ") }));
 
 export default function GlobalSearch() {
   const collections = useStore((s) => s.collections) as unknown as Record<string, Item[]>;
@@ -60,16 +39,8 @@ export default function GlobalSearch() {
 
   const results = useMemo(() => {
     const kw = q.trim().toLowerCase();
-    if (!kw) return { pages: [] as Hit[], data: [] as Hit[] };
-    // ページ・指標
-    const pages: Hit[] = [];
-    for (const p of PAGE_INDEX) {
-      const hay = (p.t + " " + p.syn + " " + p.k).toLowerCase();
-      if (hay.includes(kw)) pages.push({ kind: "page", page: p.k, label: p.t, sub: "分析ページへ", id: "page-" + p.k });
-      if (pages.length >= 8) break;
-    }
-    // 実データ（店舗）
-    const data: Hit[] = [];
+    if (!kw) return [];
+    const out: { page: string; label: string; sub: string; id: string }[] = [];
     for (const src of SRC) {
       const list = collections[src.col];
       if (!Array.isArray(list)) continue;
@@ -78,12 +49,12 @@ export default function GlobalSearch() {
           .filter((v) => typeof v === "string" || typeof v === "number")
           .join(" ")
           .toLowerCase();
-        if (hay.includes(kw)) data.push({ kind: "data", page: src.page, label: src.label(item), sub: src.sub(item), id: src.col + S(item.id) });
-        if (data.length >= 30) break;
+        if (hay.includes(kw)) out.push({ page: src.page, label: src.label(item), sub: src.sub(item), id: src.col + S(item.id) });
+        if (out.length >= 40) break;
       }
-      if (data.length >= 30) break;
+      if (out.length >= 40) break;
     }
-    return { pages, data };
+    return out;
   }, [collections, q]);
 
   const go = (page: string) => {
@@ -94,7 +65,10 @@ export default function GlobalSearch() {
     }
   };
 
-  const empty = results.pages.length === 0 && results.data.length === 0;
+  // 指標・しきい値・前年割れなどの分析系クエリは Spotlight（横断分析検索）へ引き継ぐ
+  const toSpotlight = () => {
+    try { window.dispatchEvent(new CustomEvent("spotlight:query", { detail: q.trim() })); } catch { /* no-op */ }
+  };
 
   return (
     <div className="card gsearch">
@@ -103,41 +77,35 @@ export default function GlobalSearch() {
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="ページ・指標・店舗から探す（例：客単価 / 死に筋 / 店舗名）"
+          placeholder="横断検索：店舗・取引先・ID/PW・タスクなど、すべてから探す"
           aria-label="横断検索"
         />
-        {!q && <kbd className="search-kbd" title="「/」で検索にフォーカス">/</kbd>}
       </div>
       {q.trim() && (
         <div className="gsearch-res">
-          {empty ? (
-            <div className="dt-empty">該当する項目がありません</div>
+          {results.length === 0 ? (
+            <div className="dt-empty" style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
+              <span>マスタ（店舗・取引先・ID/PW・タスク等）に該当なし。</span>
+              <button className="gsearch-item" onClick={toSpotlight} style={{ width: "100%" }}>
+                <span className="gi-label">「{q.trim()}」を分析横断検索（Spotlight）で探す</span>
+                <span className="gi-sub">指標・しきい値・前年割れ・偏差値・AND/OR に対応</span>
+                <Icon name="ChevronsRight" size={14} />
+              </button>
+            </div>
           ) : (
             <>
-              {results.pages.length > 0 && (
-                <>
-                  <div className="gsearch-cat">分析ページ</div>
-                  {results.pages.map((r) => (
-                    <button className="gsearch-item" key={r.id} onClick={() => go(r.page)}>
-                      <span className="gi-label">{r.label}</span>
-                      <span className="gi-sub">{r.sub}</span>
-                      <Icon name="ChevronsRight" size={14} />
-                    </button>
-                  ))}
-                </>
-              )}
-              {results.data.length > 0 && (
-                <>
-                  <div className="gsearch-cat">店舗</div>
-                  {results.data.map((r) => (
-                    <button className="gsearch-item" key={r.id} onClick={() => go(r.page)}>
-                      <span className="gi-label">{r.label}</span>
-                      <span className="gi-sub">{r.sub}</span>
-                      <Icon name="ChevronsRight" size={14} />
-                    </button>
-                  ))}
-                </>
-              )}
+              {results.map((r) => (
+                <button className="gsearch-item" key={r.id} onClick={() => go(r.page)}>
+                  <span className="gi-label">{r.label}</span>
+                  <span className="gi-sub">{r.sub}</span>
+                  <Icon name="ChevronsRight" size={14} />
+                </button>
+              ))}
+              <button className="gsearch-item" onClick={toSpotlight}>
+                <span className="gi-label">この語で分析横断検索（Spotlight）も開く</span>
+                <span className="gi-sub">指標・しきい値・前年割れ・偏差値・AND/OR に対応</span>
+                <Icon name="ChevronsRight" size={14} />
+              </button>
             </>
           )}
         </div>

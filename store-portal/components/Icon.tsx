@@ -5,10 +5,10 @@ import {
   ListChecks, Bell, ClipboardCheck, FilePenLine, Workflow, UserPlus, Lightbulb,
   BookOpen, Database, History, Instagram, ExternalLink, ChevronsLeft, ChevronsRight,
   X, Menu, Plus, Search, TriangleAlert, Square, Zap, Activity, PencilRuler, LogOut,
-  BarChart3, Soup, Info, Clock, Clock4, Images, TicketPercent, PieChart, CalendarClock,
-  Coins, Tag, Users, Wine, GlassWater, Beer, TableProperties, Trophy, LayoutGrid, Target, CloudRain, TrendingUp,
-  ChevronDown, ChevronRight, ArrowUpRight, ArrowDownRight, ArrowRight, TrendingDown, Download, Printer,
-  Sparkles, Flame, CheckCircle2, Sun, CloudSun, Droplets, Snowflake, IdCard, Star, Clock3, Rows3,
+  BarChart3, Scale, Ticket, Target, Download, Printer, ClipboardList,
+  ChevronDown, ChevronRight, ArrowLeft, SplitSquareHorizontal, Maximize2, CalendarClock, PieChart, Gauge, TrendingUp, Clock, Grid3x3, ScatterChart, Star, Coins, Beer,
+  Wand2, RotateCcw, Calculator, SlidersHorizontal, FileBarChart, Flag,
+  Scissors, Rocket, Sparkles, Users, UsersRound, Network, Wallet, Gem,
   type LucideProps,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -19,13 +19,15 @@ const MAP: Record<string, ComponentType<LucideProps>> = {
   ListChecks, Bell, ClipboardCheck, FilePenLine, Workflow, UserPlus, Lightbulb,
   BookOpen, Database, History, Instagram, ExternalLink, ChevronsLeft, ChevronsRight,
   X, Menu, Plus, Search, TriangleAlert, Square, Zap, Activity, PencilRuler, LogOut,
-  BarChart3, Soup, Info, Clock, Clock4, Images, TicketPercent, PieChart, CalendarClock,
-  Coins, Tag, Users, Wine, GlassWater, Beer, TableProperties, Trophy, LayoutGrid, Target, CloudRain, TrendingUp,
-  ChevronDown, ChevronRight, ArrowUpRight, ArrowDownRight, ArrowRight, TrendingDown, Download, Printer,
-  Sparkles, Flame, CheckCircle2, Sun, CloudSun, Droplets, Snowflake, IdCard, Star, Clock3, Rows3,
+  BarChart3, Scale, Ticket, Target, Download, Printer, ClipboardList,
+  ChevronDown, ChevronRight, ArrowLeft, SplitSquareHorizontal, Maximize2, CalendarClock, PieChart, Gauge, TrendingUp, Clock, Grid3x3, ScatterChart, Star, Coins, Beer,
+  Wand2, RotateCcw, Calculator, SlidersHorizontal, FileBarChart, Flag,
+  Scissors, Rocket, Sparkles, Users, UsersRound, Network, Wallet, Gem,
 };
 
 export function Icon({ name, size = 17, strokeWidth = 1.7, ...rest }: { name: string } & LucideProps) {
   const C = MAP[name] ?? Square;
-  return <C size={size} strokeWidth={strokeWidth} {...rest} />;
+  // アイコンは常にテキストラベルや aria-label 付きボタンに付随する装飾。
+  // 既定で支援技術から隠す（rest を後置するため呼び出し側で上書き可能）。
+  return <C size={size} strokeWidth={strokeWidth} aria-hidden="true" focusable={false} {...rest} />;
 }

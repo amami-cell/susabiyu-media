@@ -1,0 +1,29 @@
+[
+  {
+    "pattern": "yoshokudish",
+    "url": "https://cdn.jsdelivr.net/gh/amami-cell/susabiyu-media@b082bc9edfcb01221e645783d67d7b67cc8a4fec/preview/20261228121800_0063.mp4",
+    "poster": "https://cdn.jsdelivr.net/gh/amami-cell/susabiyu-media@e84696cd4da7ace68568b05a213c9acfd09b674c/preview/20261228121808_4016.jpg",
+    "label": "洋食おしゃれ・本日の一皿",
+    "caption": "今夜は、肉。",
+    "music": "1990",
+    "enabled": 1
+  },
+  {
+    "pattern": "yoshokumag",
+    "url": "https://cdn.jsdelivr.net/gh/amami-cell/susabiyu-media@8c2c95054c93512da841272a9894b21a02c45e59/preview/20261228121923_0712.mp4",
+    "poster": "https://cdn.jsdelivr.net/gh/amami-cell/susabiyu-media@50f97d8af1527f47218d9fd67bf9d9888858bef0/preview/20261228121929_9393.jpg",
+    "label": "洋食おしゃれ・雑誌エディトリアル",
+    "caption": "旨いを、遠慮なく。",
+    "music": "Melody_of_the_Festival",
+    "enabled": 1
+  },
+  {
+    "pattern": "yoshokutype",
+    "url": "https://cdn.jsdelivr.net/gh/amami-cell/susabiyu-media@10692be27d5d75eb3ebf8aeee65c4da548035443/preview/20261228122043_6536.mp4",
+    "poster": "https://cdn.jsdelivr.net/gh/amami-cell/susabiyu-media@f3efe3cc7f280d739ef7e0940f953df00ad7b183/preview/20261228122049_3938.jpg",
+    "label": "洋食おしゃれ・大見出しタイポ",
+    "caption": "いい夜の、はじまり。",
+    "music": "おまつりばやし",
+    "enabled": 1
+  }
+]

@@ -1,0 +1,99 @@
+{
+ "store": "hiyoko",
+ "cats": {
+  "料理": [
+   {
+    "name": "ひよこまん",
+    "thumb": "f_313054c7fa.thumb.webp",
+    "full": "f_313054c7fa.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "キャラまん",
+    "thumb": "f_d8dad0539b.thumb.webp",
+    "full": "f_d8dad0539b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "キャラまん盛り",
+    "thumb": "f_65bda2a8cc.thumb.webp",
+    "full": "f_65bda2a8cc.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "キャラまん（ペンギン＆ひよこ）",
+    "thumb": "f_01f591e1ca.thumb.webp",
+    "full": "f_01f591e1ca.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "キャラ肉まん（トラ）",
+    "thumb": "f_3e59937c6a.thumb.webp",
+    "full": "f_3e59937c6a.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "ペンギンまん",
+    "thumb": "f_371780ac9b.thumb.webp",
+    "full": "f_371780ac9b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "点心（蒸し物）",
+    "thumb": "f_b848286399.thumb.webp",
+    "full": "f_b848286399.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "蒸し餃子",
+    "thumb": "f_9b9fb54c1f.thumb.webp",
+    "full": "f_9b9fb54c1f.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "麻辣料理",
+    "thumb": "f_24924748cd.thumb.webp",
+    "full": "f_24924748cd.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "int_06.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_05.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_04.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_03.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_02.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_01.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}

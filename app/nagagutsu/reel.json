@@ -1,0 +1,69 @@
+{
+ "store": "nagagutsu",
+ "count": 7,
+ "items": [
+  {
+   "vid": "dv_01.mp4",
+   "poster": "dv_01_poster.jpg",
+   "t": "洋食・音ハメ(小節で切る)",
+   "cap": "今夜は、肉。",
+   "tags": "",
+   "music": "swing_swing",
+   "pattern": "yoshokubattere"
+  },
+  {
+   "vid": "dv_02.mp4",
+   "poster": "dv_02_poster.jpg",
+   "t": "洋食・音ハメ(別の曲A)",
+   "cap": "旨いを、遠慮なく。",
+   "tags": "",
+   "music": "楽しげなアコーディオン曲　10秒～",
+   "pattern": "yoshokuritmo"
+  },
+  {
+   "vid": "dv_03.mp4",
+   "poster": "dv_03_poster.jpg",
+   "t": "洋食・音ハメ(別の曲C)",
+   "cap": "日常に、ひと皿の贅沢。",
+   "tags": "",
+   "music": "49秒～　Take_Me_To_The_Top",
+   "pattern": "yoshokuonda"
+  },
+  {
+   "vid": "dv_04.mp4",
+   "poster": "dv_04_poster.jpg",
+   "t": "洋食・おすすめ3品",
+   "cap": "日常に、ひと皿の贅沢。",
+   "tags": "",
+   "music": "swing_swing",
+   "pattern": "yoshokutrio"
+  },
+  {
+   "vid": "dv_05.mp4",
+   "poster": "dv_05_poster.jpg",
+   "t": "洋食・黒板トラットリア",
+   "cap": "この一皿に乾杯を。",
+   "tags": "",
+   "music": "49秒～　Take_Me_To_The_Top",
+   "pattern": "yoshokuchalk"
+  },
+  {
+   "vid": "dv_06.mp4",
+   "poster": "dv_06_poster.jpg",
+   "t": "洋食・鉄板ジュ〜っと",
+   "cap": "肉と、赤と、いい夜と。",
+   "tags": "",
+   "music": "swing_swing",
+   "pattern": "yoshokusizzle"
+  },
+  {
+   "vid": "dv_07.mp4",
+   "poster": "dv_07_poster.jpg",
+   "t": "洋食・本日OPEN案内",
+   "cap": "〜コスパ良く日常に贅沢を〜",
+   "tags": "",
+   "music": "49秒～　Take_Me_To_The_Top",
+   "pattern": "yoshokuopen"
+  }
+ ]
+}

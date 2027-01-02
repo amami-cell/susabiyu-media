@@ -1,0 +1,93 @@
+{
+ "store": "goldyokohama",
+ "cats": {
+  "料理": [
+   {
+    "name": "ふわ熱たまごのコンソメロワイヤル",
+    "thumb": "f_7989f8ddcc.thumb.webp",
+    "full": "f_7989f8ddcc.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "アンチョビキャベツ",
+    "thumb": "f_cd0fe34a18.thumb.webp",
+    "full": "f_cd0fe34a18.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "エリンギのグリル トリュフバター",
+    "thumb": "f_f6930c5fb4.thumb.webp",
+    "full": "f_f6930c5fb4.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "ニンニクトマトスパゲッティ",
+    "thumb": "f_3dceccf20c.thumb.webp",
+    "full": "f_3dceccf20c.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "ビストロの和牛ビフカツ",
+    "thumb": "f_5e255b1158.thumb.webp",
+    "full": "f_5e255b1158.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "極薄生ハム",
+    "thumb": "f_a6ef185f2d.thumb.webp",
+    "full": "f_a6ef185f2d.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "牛肩ロースの黒胡椒ステーキ",
+    "thumb": "f_00fe836fdf.thumb.webp",
+    "full": "f_00fe836fdf.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "禁断のシウマイ",
+    "thumb": "f_307586244d.thumb.webp",
+    "full": "f_307586244d.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "gyk_naikan_12.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "gyk_naikan_11.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "gyk_naikan_10.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "gyk_naikan_09.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "gyk_naikan_08.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "gyk_naikan_07.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}

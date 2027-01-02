@@ -1,0 +1,117 @@
+{
+ "store": "chachan",
+ "cats": {
+  "料理": [
+   {
+    "name": "おでん大根",
+    "thumb": "f_8e0af315da.thumb.webp",
+    "full": "f_8e0af315da.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "つみれ",
+    "thumb": "f_49bfa90c79.thumb.webp",
+    "full": "f_49bfa90c79.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "みんなで、わいわい。",
+    "thumb": "f_7fa7b7d865.thumb.webp",
+    "full": "f_7fa7b7d865.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "チーズボール",
+    "thumb": "f_cc4fb40640.thumb.webp",
+    "full": "f_cc4fb40640.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "チーズボール盛り",
+    "thumb": "f_9545497257.thumb.webp",
+    "full": "f_9545497257.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "今夜は贅沢に乾杯。",
+    "thumb": "f_b8fed95b7a.thumb.webp",
+    "full": "f_b8fed95b7a.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "味しみ大根",
+    "thumb": "f_d11e82c693.thumb.webp",
+    "full": "f_d11e82c693.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "宴会はおまかせ。",
+    "thumb": "f_0ccf9a83bc.thumb.webp",
+    "full": "f_0ccf9a83bc.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "揚げたて、盛りだくさん。",
+    "thumb": "f_f464df21f9.thumb.webp",
+    "full": "f_f464df21f9.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "玉子豆腐",
+    "thumb": "f_dd13001f70.thumb.webp",
+    "full": "f_dd13001f70.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "餃子",
+    "thumb": "f_9b1c255a3b.thumb.webp",
+    "full": "f_9b1c255a3b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "餅巾着",
+    "thumb": "f_0eb703df06.thumb.webp",
+    "full": "f_0eb703df06.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "int_06.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_05.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_04.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_03.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_02.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "int_01.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}

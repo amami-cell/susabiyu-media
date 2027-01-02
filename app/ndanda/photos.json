@@ -1,0 +1,207 @@
+{
+ "store": "ndanda",
+ "cats": {
+  "料理": [
+   {
+    "name": "あれこれ少しずつ。",
+    "thumb": "f_00472afa85.thumb.webp",
+    "full": "f_00472afa85.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "いか造り",
+    "thumb": "f_3871a4b358.thumb.webp",
+    "full": "f_3871a4b358.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "かけそば",
+    "thumb": "f_cc1b83d39d.thumb.webp",
+    "full": "f_cc1b83d39d.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "かま塩焼き",
+    "thumb": "f_43c2c769e5.thumb.webp",
+    "full": "f_43c2c769e5.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "ざるうどん",
+    "thumb": "f_730539ae48.thumb.webp",
+    "full": "f_730539ae48.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "ざるそば",
+    "thumb": "f_04214d8052.thumb.webp",
+    "full": "f_04214d8052.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "だし巻き玉子",
+    "thumb": "f_cd47d57113.thumb.webp",
+    "full": "f_cd47d57113.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "つくね串",
+    "thumb": "f_6a88bd6617.thumb.webp",
+    "full": "f_6a88bd6617.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "今日のおすすめ、勢ぞろい。",
+    "thumb": "f_cfea01978a.thumb.webp",
+    "full": "f_cfea01978a.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "本日の鮮魚盛り",
+    "thumb": "f_c49fa6c806.thumb.webp",
+    "full": "f_c49fa6c806.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "海鮮ユッケ",
+    "thumb": "f_c4047ddd7f.thumb.webp",
+    "full": "f_c4047ddd7f.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "海鮮丼（卵黄）",
+    "thumb": "f_7a06cb198f.thumb.webp",
+    "full": "f_7a06cb198f.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "海鮮刺し盛り",
+    "thumb": "f_fbd6127cf6.thumb.webp",
+    "full": "f_fbd6127cf6.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "海鮮漬け（卵黄）",
+    "thumb": "f_519cd1e149.thumb.webp",
+    "full": "f_519cd1e149.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "焼きおにぎり",
+    "thumb": "f_7830650b02.thumb.webp",
+    "full": "f_7830650b02.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "焼き筍",
+    "thumb": "f_8f87f7d96b.thumb.webp",
+    "full": "f_8f87f7d96b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "玉子豆腐",
+    "thumb": "f_dd13001f70.thumb.webp",
+    "full": "f_dd13001f70.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "玉子豆腐盛り",
+    "thumb": "f_a75ecdd90c.thumb.webp",
+    "full": "f_a75ecdd90c.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "玉子豆腐（冷）",
+    "thumb": "f_a7201ca329.thumb.webp",
+    "full": "f_a7201ca329.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "肉豆腐",
+    "thumb": "f_9f7436a26b.thumb.webp",
+    "full": "f_9f7436a26b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "肉豆腐小鉢",
+    "thumb": "f_84b6c3fca5.thumb.webp",
+    "full": "f_84b6c3fca5.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "肴いろいろ、ちょい飲みに。",
+    "thumb": "f_ec746dd95b.thumb.webp",
+    "full": "f_ec746dd95b.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "豚バラ串",
+    "thumb": "f_0d92713d04.thumb.webp",
+    "full": "f_0d92713d04.jpg",
+    "cat": "料理"
+   },
+   {
+    "name": "鶏の照り焼き串",
+    "thumb": "f_6cfd372e9c.thumb.webp",
+    "full": "f_6cfd372e9c.jpg",
+    "cat": "料理"
+   }
+  ],
+  "内観外観": [
+   {
+    "name": "ndanda_naikan_09.jpg",
+    "thumb": "ph/int_00.webp",
+    "full": "f_int_00.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_08.jpg",
+    "thumb": "ph/int_01.webp",
+    "full": "f_int_01.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_07.jpg",
+    "thumb": "ph/int_02.webp",
+    "full": "f_int_02.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_06.jpg",
+    "thumb": "ph/int_03.webp",
+    "full": "f_int_03.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_05.jpg",
+    "thumb": "ph/int_04.webp",
+    "full": "f_int_04.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_04.jpg",
+    "thumb": "ph/int_05.webp",
+    "full": "f_int_05.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_03.jpg",
+    "thumb": "ph/int_06.webp",
+    "full": "f_int_06.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_02.jpg",
+    "thumb": "ph/int_07.webp",
+    "full": "f_int_07.jpg",
+    "cat": "内観外観"
+   },
+   {
+    "name": "ndanda_naikan_01.jpg",
+    "thumb": "ph/int_08.webp",
+    "full": "f_int_08.jpg",
+    "cat": "内観外観"
+   }
+  ]
+ }
+}
